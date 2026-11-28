@@ -2482,6 +2482,10 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
  const _f7=finish;finish=function(){_f7();lbl();tiles();};lbl();
 }
 
+// ---------- 最新5曲以外は最初から解放 ----------
+{const DEF=['secret4','saikyo','kizuite','shuden','aikudasaimase'];let ch=0;store.unl=store.unl||{};
+ if(!store.unl4){store.unl4=1;ch=1;}for(const id of DEF)if(!store.unl[id]){store.unl[id]=1;ch=1;}
+ if(ch){save();try{renderSel();}catch(e){}}}
 // ---------- Claude版：WEB版（アプリ版）への移行案内 ----------
 if(!/github\.io$/.test(location.hostname)){
   const NEWURL='https://papasneo.github.io/satoko-neon-live/';
