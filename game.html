@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-0044';</script>
+<head><script>window.SNL_BUILD='2026.11.29-0050';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2872,7 +2872,7 @@ PRICE.card.DY=1200;
 // ---------- デバッグ：タイトルのさとこ10回タップで +10000 SatoCoin ----------
 {let n=0,t0=0;const H=$('home');if(H)H.addEventListener('click',e=>{if(e.target.closest('button,a,input,label,.spop'))return;const r=H.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
  if(fx<0.2||fx>0.8||fy<0.22||fy>0.72)return;const now=Date.now();if(now-t0>5000)n=0;if(!n)t0=now;n++;
- if(n>=10){n=0;addCoin(10000);showCoin();toast('🛠 デバッグ：+10,000 SatoCoin');try{fxSound('fever');}catch(e){}}});}
+ if(n>=10){n=0;addCoin(10000);showCoin();toast('🛠 デバッグ：+10,000 SatoCoin');try{fxSound('fever');}catch(e){}}},true);}
 // ---------- 両手の親指で無理なく取れる譜面に補正（EASY/NORMAL/HARD） ----------
 // 左親指＝レーン0・1、右親指＝レーン2・3。ロング中の手は他を押せない／同じ手で同時押しにしない。
 {const SIDE=l=>l<2?0:1,ALT=[[0,1],[2,3]],MIR=[3,2,1,0],NEAR=0.12,EPS=0.03;
@@ -2932,16 +2932,17 @@ PRICE.card.DY=1200;
 {const H=$('home'),im=$('hmChara');if(H&&im){
  const c14=document.createElement('style');c14.textContent=`
 #home.stg .hm-top{position:relative;z-index:2}
-#home.stg .hm-cw{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);height:min(39vh,370px);z-index:1;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+#home.stg .hm-menu,#home.stg .hm-bot,#home.stg .gear{position:relative;z-index:3}
+#home.stg .hm-cw{position:absolute;left:50%;top:40%;transform:translateX(-50%);height:30%;z-index:1;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
 #home.stg .hm-cw .bob{height:100%;display:flex;align-items:flex-end;animation:hcBob 2.4s ease-in-out infinite;transform-origin:50% 100%}
 #home.stg .hm-chara{display:block!important;height:100%;width:auto;animation:none;pointer-events:auto;cursor:pointer;transition:opacity .14s;filter:drop-shadow(0 0 14px rgba(255,120,230,.7)) drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 #home.stg .hm-chara.pp{animation:hcPop .45s cubic-bezier(.3,1.6,.5,1)}
 #home.stg .hm-chara.jp{animation:hcJump .6s cubic-bezier(.3,1.4,.5,1)}
 #home.stg .hm-ring{position:absolute;left:50%;bottom:-3%;width:150%;height:16%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(255,160,240,.55),rgba(140,80,255,.25) 45%,transparent 70%);animation:hcRing 2.4s ease-in-out infinite;z-index:-1}
-.hm-hrt{position:absolute;z-index:3;pointer-events:none;font-size:var(--s);color:var(--c);text-shadow:0 0 10px var(--c);animation:hcHrt 1s ease-out forwards}
+#home .hm-hrt{position:absolute!important;margin:0!important;z-index:4;pointer-events:none;font-size:var(--s);color:var(--c);text-shadow:0 0 10px var(--c);animation:hcHrt 1s ease-out forwards}
 @keyframes hcBob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-7px) scale(.99,1.01)}}
 @keyframes hcPop{0%{transform:scale(.92) translateY(6px);opacity:.4}100%{transform:none;opacity:1}}
-@keyframes hcJump{0%{transform:scale(1.04,.94)}35%{transform:translateY(-34px) scale(.97,1.04)}70%{transform:translateY(0) scale(1.04,.96)}100%{transform:none}}
+@keyframes hcJump{0%{transform:scale(1.03,.96)}35%{transform:translateY(-14px) scale(.98,1.02)}70%{transform:translateY(0) scale(1.02,.98)}100%{transform:none}}
 @keyframes hcRing{0%,100%{opacity:.75;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.08)}}
 @keyframes hcHrt{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}`;document.head.appendChild(c14);
  H.style.setProperty('--bg','url("art/home_stage.webp")');H.classList.add('stg');
@@ -2952,12 +2953,21 @@ PRICE.card.DY=1200;
   (pre.decode?pre.decode():Promise.resolve()).then(go,go);};
  window.hmPose=setP;
  setInterval(()=>{if(H.classList.contains('hidden')||document.hidden)return;pi=(pi+1)%PO.length;setP(PO[pi]);},3400);
- im.addEventListener('click',e=>{setP(['jump','yatta','kick'][Math.floor(Math.random()*3)],'jp');
+ im.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();setP(['jump','yatta','kick'][Math.floor(Math.random()*3)],'jp');
   const r=H.getBoundingClientRect();for(let i=0;i<6;i++){const h=document.createElement('i');h.className='hm-hrt';h.textContent=['♥','♡','✦'][i%3];
    h.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;--s:${16+Math.random()*14}px;--c:${['#ff6ad5','#fff27a','#9be7ff'][i%3]};--dx:${(Math.random()-.5)*160}px;--dy:${-60-Math.random()*120}px`;H.appendChild(h);setTimeout(()=>h.remove(),1100);}
   try{fxSound('cheer');}catch(err){}});
  // きせかえで衣装を変えたら即反映
  {const _ae=applyEq;applyEq=function(){_ae.apply(this,arguments);try{setP('heart');}catch(e){}};}
+ // ロゴとボタンの間の空きにぴったり収める（文字・ボタンと重ならない）
+ const lay=()=>{if(H.classList.contains('hidden'))return;const hr=H.getBoundingClientRect(),lg=H.querySelector('.hm-logo'),mn=H.querySelector('.hm-menu')||$('hmLive');if(!lg||!mn)return;
+  const top=lg.getBoundingClientRect().bottom-hr.top+2,bot=mn.getBoundingClientRect().top-hr.top-8,h=bot-top;
+  if(h<90){w.style.display='none';return;}w.style.display='';w.style.top=top+'px';w.style.height=Math.min(h,460)+'px';w.style.transform=`translateX(-50%) translateY(${Math.max(0,h-460)}px)`;};
+ addEventListener('resize',lay);new MutationObserver(lay).observe(H,{attributes:true,attributeFilter:['class']});
+ {const lg=H.querySelector('.hm-logo');if(lg&&!lg.complete)lg.addEventListener('load',lay);}
+ setTimeout(lay,0);setTimeout(lay,600);setTimeout(lay,2000);
+ // 横幅もはみ出さない
+ im.style.maxWidth='92vw';im.style.objectFit='contain';im.style.objectPosition='bottom';
  setP('heart');}}
 
 // ---------- Claude版：WEB版（アプリ版）への移行案内 ----------
