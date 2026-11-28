@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-0050';</script>
+<head><script>window.SNL_BUILD='2026.11.29-0137';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2931,8 +2931,12 @@ PRICE.card.DY=1200;
 // ---------- タイトルのさとこ＝いま着ている衣装（背景は無人ステージ） ----------
 {const H=$('home'),im=$('hmChara');if(H&&im){
  const c14=document.createElement('style');c14.textContent=`
-#home.stg .hm-top{position:relative;z-index:2}
-#home.stg .hm-menu,#home.stg .hm-bot,#home.stg .gear{position:relative;z-index:3}
+#home.stg .hm-top{position:relative;z-index:2;margin-top:calc(26px + env(safe-area-inset-top))!important}
+#home.stg .hm-top .kicker{font-size:11px!important;margin-bottom:0!important}
+#home.stg .hm-menu,#home.stg .hm-bot{position:relative;z-index:3}
+#home.stg .gear{position:absolute!important;top:calc(8px + env(safe-area-inset-top))!important;right:10px!important;left:auto!important;width:38px!important;height:38px!important;margin:0!important;font-size:17px!important;z-index:5}
+#home.stg #homeCoin{position:absolute!important;top:calc(12px + env(safe-area-inset-top))!important;left:10px!important;right:auto!important;margin:0!important;transform:none!important;font-size:12px!important;padding:4px 10px!important;z-index:5}
+#home.stg{padding-top:calc(8px + env(safe-area-inset-top))!important}
 #home.stg .hm-cw{position:absolute;left:50%;top:40%;transform:translateX(-50%);height:30%;z-index:1;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
 #home.stg .hm-cw .bob{height:100%;display:flex;align-items:flex-end;animation:hcBob 2.4s ease-in-out infinite;transform-origin:50% 100%}
 #home.stg .hm-chara{display:block!important;height:100%;width:auto;animation:none;pointer-events:auto;cursor:pointer;transition:opacity .14s;filter:drop-shadow(0 0 14px rgba(255,120,230,.7)) drop-shadow(0 8px 10px rgba(0,0,0,.45))}
