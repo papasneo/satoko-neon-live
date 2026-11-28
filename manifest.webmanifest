@@ -1,6 +1,6 @@
 {
-  "name": "Satoko Neon Live",
-  "short_name": "さとこLIVE",
+  "name": "Satoko Fever",
+  "short_name": "さとこフィーバー",
   "description": "ペンライトでさとこを推すリズムゲーム",
   "start_url": "./",
   "scope": "./",

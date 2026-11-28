@@ -1,4 +1,4 @@
-# Satoko Neon Live
+# Satoko Fever
 
 ペンライトでさとこを推すリズムゲーム（スマホ向け）。
 
