@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
 <title>Satoko Fever</title>
-<style>#title:not(.sel){display:none!important}</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -13,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="さとこフィーバー">
+<style>#title:not(.sel){display:none!important}</style>
 <style>
 /*
 VOICE: 推し会ライブ会場。全力で持ち上げる、明るく騒がしい応援
@@ -2439,6 +2439,43 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
  $('closetBtn').onclick=()=>{CL.sel=null;CL.cf=false;renderCloset();$('closet').classList.remove('hidden');clearInterval(clT);clT=setInterval(()=>{if($('closet').classList.contains('hidden')){clearInterval(clT);return;}CL.pi++;setImg();},1600);};
  // 先読み（サムネ）
  setTimeout(()=>{for(const it of OUTFITS)if(it.th){const im=new Image();im.src=it.th;}},3000);
+}
+
+// ---------- 戻るボタン整理（上に「もどる」＋リザルトのボタン整理） ----------
+{const c11=document.createElement('style');c11.textContent=`
+.tback{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:30;height:40px;min-height:0!important;padding:0 16px!important;font-size:14px!important;font-weight:900;letter-spacing:.04em;color:#fff;background:none!important;border:0 solid transparent!important;border-image:url('art/ui/btn_cyan.webp') 80 fill / 50% 20px stretch!important;box-shadow:0 0 10px rgba(0,229,255,.5)!important;text-shadow:0 1px 0 rgba(0,40,80,.9);border-radius:999px;cursor:pointer;font-family:inherit}
+.has-tback{padding-top:calc(58px + env(safe-area-inset-top))!important}
+#cardsClose,#cClose,#stClose,#rkClose,#dlClose,#bdClose,#syClose,#shopClose,#failBack,#shClose{min-width:min(70vw,260px)!important;min-height:54px!important;font-size:17px!important;padding:12px 28px!important}
+#result .r-act{display:flex;flex-direction:column;gap:9px;width:min(94vw,400px);margin:6px auto 8px}
+#result .r-a1{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#result .r-a1 .btn{width:100%!important;min-height:58px!important;font-size:18px!important;padding:8px 6px!important;margin:0!important;white-space:nowrap}
+#result .r-a2{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#result .r-a2>*{margin:0!important;min-width:0!important;width:100%!important;height:56px!important;min-height:0!important;padding:4px 2px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ font-size:11px!important;font-weight:900!important;line-height:1.15!important;letter-spacing:0!important;white-space:nowrap;border-image:none!important;border:1.5px solid var(--tc,#ff2bd6)!important;border-radius:14px!important;
+ background:rgba(20,0,40,.78)!important;box-shadow:0 0 10px color-mix(in srgb,var(--tc,#ff2bd6) 55%,transparent)!important;color:#fff!important;text-decoration:none!important;text-shadow:none!important}
+#result .r-a2 .ti{font-size:20px;line-height:1}
+#result.clean .tback{display:none}
+#mpClose{display:none!important}
+#mpOv.has-tback{padding-top:0!important}
+#mpOv .tback{position:absolute!important;left:auto!important;right:12px;top:calc(8px + env(safe-area-inset-top))}
+#shopOv.has-tback{padding-top:calc(54px + env(safe-area-inset-top))!important}`;document.head.appendChild(c11);
+ const OVS=[['cards','cardsClose'],['calib','cClose'],['settings','stClose'],['rankOv','rkClose'],['dailyOv','dlClose'],['badgeOv','bdClose'],['storyOv','syClose'],['shopOv','shopClose'],['shareOv','shClose'],['failOv','failBack','選曲へ'],['mpOv','mpClose']];
+ for(const [ov,cl,lb] of OVS){const o=$(ov),c=$(cl);if(!o||!c)continue;
+  o.insertAdjacentHTML('afterbegin',`<button class="tback" data-for="${cl}">‹ ${lb||'もどる'}</button>`);o.classList.add('has-tback');}
+ document.addEventListener('click',e=>{const b=e.target.closest('.tback');if(!b||!b.dataset.for)return;e.stopPropagation();const c=$(b.dataset.for);if(c)c.click();},true);
+ // リザルト
+ const R=$('result');R.insertAdjacentHTML('afterbegin','<button class="tback ctrl" id="rTopBack">‹ 曲選択へ</button>');R.classList.add('has-tback');
+ $('rTopBack').onclick=e=>{e.stopPropagation();$('backBtn').click();};
+ const inner=R.querySelector('.inner'),act=document.createElement('div');act.className='r-act ctrl';
+ act.innerHTML='<div class="r-a1"></div><div class="r-a2"></div>';inner.appendChild(act);
+ const a1=act.firstChild,a2=act.lastChild,rb=$('retryBtn'),bb=$('backBtn'),oldRow=rb.parentElement;
+ rb.innerHTML='🔁 もう一回';bb.className='btn cyan';a1.append(rb,bb);
+ const tile=(el,ic,tx,c)=>{if(!el)return;el.style.setProperty('--tc',c);el.innerHTML=`<span class="ti">${ic}</span>${tx}`;a2.appendChild(el);};
+ const tiles=()=>{tile($('shareBtn'),'📸','画像でシェア','#ffb800');tile($('rkSend'),'🏆','ランキング登録↗','#ffe600');tile($('cleanBtn'),'🖼','スクショモード','#00e5ff');};tiles();
+ const rk=$('rkSend');if(rk)rk.addEventListener('click',()=>setTimeout(tiles,60));
+ if(oldRow&&!oldRow.children.length)oldRow.remove();
+ const lbl=()=>{const st=!!window.STORYPLAY;bb.innerHTML=st?'📖 ストーリーへ':'🎵 曲選択へ';$('rTopBack').textContent=st?'‹ ストーリーへ':'‹ 曲選択へ';};
+ const _f7=finish;finish=function(){_f7();lbl();tiles();};lbl();
 }
 
 // ---------- Claude版：WEB版（アプリ版）への移行案内 ----------
