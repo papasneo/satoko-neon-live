@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.28-1807';</script>
+<head><script>window.SNL_BUILD='2026.11.28-2046';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -1479,6 +1479,38 @@ $('rkSend').onclick=e=>{const R=LASTRES,b=$('rkSend');
   if(!b.getAttribute('href'))rkHref();
   toast('登録ページを別タブで開きます');setTimeout(()=>{b.textContent='✅ 登録ページを開きました';},300);};
 const _fin=finish;finish=function(){_fin();if(LASTRES&&!LASTRES.rid)LASTRES.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);const b=$('rkSend');if(b)b.textContent='🏆 ランキングに登録 ↗';setTimeout(rkHref,0);};
+// ---- 自動ランキング登録（自己ベスト更新時） ----
+store.rkBest=store.rkBest||{};if(store.autoRk===undefined)store.autoRk=1;
+let RKS={st:'',msg:''};
+window.rkLab=()=>{const R=LASTRES;if(!store.autoRk)return ['🏆','ランキング登録↗'];
+  if(!store.name)return ['✏️','名前を入れて登録'];
+  return RKS.st==='send'?['⏳','登録中…']:RKS.st==='ok'?['🏆',RKS.msg]:RKS.st==='fail'?['⚠️','手動で登録↗']:RKS.st==='same'?['🏆','ランキングを見る↗']:RKS.st==='na'?['🏆','ランキングを見る↗']:['🏆','ランキング↗'];};
+const rkTile=()=>{try{window.rTiles&&rTiles();}catch(e){}};
+const rkBody=R=>({rid:R.rid,pid:store.pid,name:store.name,song:R.song,title:R.title,diff:R.diff,score:R.score,noteSc:R.noteSc,bonus:R.bonus,swings:R.swings,cnt:R.cnt,maxCombo:R.maxCombo,rank:R.rank,badge:window.myBadge?window.myBadge():''});
+async function autoSend(R){RKS={st:'send',msg:''};rkTile();
+  try{const d=await api(null,rkBody(R));if(LASTRES!==R)return;
+    if(!d||!d.ok)throw new Error(d&&d.err||'');
+    store.rkBest[R.song+'_'+R.diff]=Math.max(store.rkBest[R.song+'_'+R.diff]||0,R.score);save();
+    RKS={st:'ok',msg:d.me?`${d.total}人中 ${d.me.pos}位↗`:'登録完了↗'};toast(d.me?`🏆 ランキング登録！ ${d.total}人中 ${d.me.pos}位`:'🏆 ランキングに登録したよ');}
+  catch(e){if(LASTRES!==R)return;RKS={st:'fail',msg:''};toast('自動登録できなかった…「手動で登録」から登録してね');}
+  const b=$('rkSend');if(b&&RKS.st==='ok')b.href=viewUrl(songIdx,R.diff);if(RKS.st==='fail')rkHref();rkTile();}
+const _fin2=finish;finish=function(){_fin2();const R=LASTRES,b=$('rkSend');RKS={st:'',msg:''};
+  if(!store.autoRk||!R||window.STORYPLAY||!RANK_URL){rkTile();return;}
+  setTimeout(()=>{if(b){b.removeAttribute('href');}
+    if(!store.name){rkTile();return;}
+    if(R.cnt.reduce((a,c)=>a+c,0)!==R.N){RKS={st:'na',msg:''};if(b)b.href=viewUrl(songIdx,R.diff);rkTile();return;}
+    if(R.score<=(store.rkBest[R.song+'_'+R.diff]||0)){RKS={st:'same',msg:''};if(b)b.href=viewUrl(songIdx,R.diff);rkTile();return;}
+    autoSend(R);},30);};
+$('rkSend').addEventListener('click',e=>{if(!store.autoRk)return;const R=LASTRES;
+  if(!store.name){e.preventDefault();e.stopImmediatePropagation();toast('先に「せってい」で名前を入れてね。次のプレイから自動で登録されるよ');$('settings').classList.remove('hidden');return;}
+  if(RKS.st==='fail'&&R){if(!$('rkSend').getAttribute('href'))rkHref();e.stopImmediatePropagation();store.rkBest[R.song+'_'+R.diff]=Math.max(store.rkBest[R.song+'_'+R.diff]||0,R.score);save();toast('登録ページを別タブで開きます');return;}
+  if(RKS.st==='send'){e.preventDefault();e.stopImmediatePropagation();return;}
+  if($('rkSend').getAttribute('href')){e.stopImmediatePropagation();toast('ランキングを別タブで開きます');return;}
+  e.preventDefault();e.stopImmediatePropagation();},true);
+$('rkSend').addEventListener('pointerdown',e=>{if(store.autoRk)e.stopImmediatePropagation();},true);
+// 設定：自動登録のオン・オフ
+$('stClose').insertAdjacentHTML('beforebegin',`<div class="st-box" id="stAuto"><div class="st-h">ランキング</div><label style="display:flex;align-items:center;gap:8px;justify-content:center;font-weight:800;font-size:14px"><input type="checkbox" id="autoRk" style="width:22px;height:22px"${store.autoRk?' checked':''}>自己ベストを自動でランキングに登録</label></div>`);
+$('autoRk').onchange=e=>{store.autoRk=e.target.checked?1:0;save();toast(store.autoRk?'自己ベストを自動で登録するよ':'自動登録をオフにしたよ（手動で登録できます）');};
 }
 /* ---------- サロン向け：称号・デイリーチャレンジ・イベント ---------- */
 {
@@ -2475,7 +2507,7 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
  const a1=act.firstChild,a2=act.lastChild,rb=$('retryBtn'),bb=$('backBtn'),oldRow=rb.parentElement;
  rb.innerHTML='🔁 もう一回';bb.className='btn cyan';a1.append(rb,bb);
  const tile=(el,ic,tx,c)=>{if(!el)return;el.style.setProperty('--tc',c);el.innerHTML=`<span class="ti">${ic}</span>${tx}`;a2.appendChild(el);};
- const tiles=()=>{tile($('shareBtn'),'📸','画像でシェア','#ffb800');tile($('rkSend'),'🏆','ランキング登録↗','#ffe600');tile($('cleanBtn'),'🖼','スクショモード','#00e5ff');};tiles();
+ const tiles=()=>{tile($('shareBtn'),'📸','画像でシェア','#ffb800');{const L=window.rkLab?rkLab():['🏆','ランキング登録↗'];tile($('rkSend'),L[0],L[1],'#ffe600');}tile($('cleanBtn'),'🖼','スクショモード','#00e5ff');};tiles();window.rTiles=tiles;
  const rk=$('rkSend');if(rk)rk.addEventListener('click',()=>setTimeout(tiles,60));
  if(oldRow&&!oldRow.children.length)oldRow.remove();
  const lbl=()=>{const st=!!window.STORYPLAY;bb.innerHTML=st?'📖 ストーリーへ':'🎵 曲選択へ';$('rTopBack').textContent=st?'‹ ストーリーへ':'‹ 曲選択へ';};

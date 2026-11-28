@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;background:#05000f;color:#fff;font-family:system-
 <div id="b"><img id="lg" src="art/logo_title.webp" alt="Satoko Fever"><div id="pc">0%</div><div id="bar"><i></i></div><div id="tx">NOW LOADING</div>
 <div id="er">読み込みに失敗しました。<br>電波のいい所でもう一度試してね。<br><button onclick="location.reload()">もう一度</button></div></div>
 <script>
-(function(){var TOTAL=4191436,pc=document.getElementById('pc'),bar=document.querySelector('#bar i'),shown=0;
+(function(){var TOTAL=4195213,pc=document.getElementById('pc'),bar=document.querySelector('#bar i'),shown=0;
 var IMG=['art/home.webp','art/logo_title.webp'],imgDone=0;
 function set(p){p=Math.max(shown,Math.min(100,p));shown=p;pc.textContent=Math.floor(p)+'%';bar.style.width=p+'%';}
 IMG.forEach(function(u){var i=new Image();i.onload=i.onerror=function(){imgDone++;};i.src=u;});
