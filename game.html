@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.28-2303';</script>
+<head><script>window.SNL_BUILD='2026.11.28-2316';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2687,8 +2687,19 @@ const c12=document.createElement('style');c12.textContent=`
 .ga-caps{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:min(92vw,420px)}
 .ga-caps .ga-cap{position:relative;left:auto;top:auto;margin:0;width:100%}
 .ga-caps .ga-cap.drop{animation:gaDrop2 .5s cubic-bezier(.3,0,.4,1) both;animation-delay:calc(var(--i)*.07s)}
-.ga-btns{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9px;width:min(94vw,400px)}
-.ga-btns button{border:0;border-radius:18px;padding:10px 6px;font:inherit;font-weight:900;color:#fff;line-height:1.2;font-size:17px}
+.ga-btns{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(96vw,440px);margin-bottom:4px}
+.ga-btns button{position:relative;overflow:hidden;border:2.5px solid rgba(255,255,255,.85);border-radius:22px;padding:16px 6px 14px;font:inherit;font-weight:900;color:#fff;line-height:1.15;font-size:clamp(20px,6.2vw,26px);letter-spacing:.02em;text-shadow:0 2px 0 rgba(0,0,0,.25);animation:gaBtn 1.6s ease-in-out infinite}
+.ga-btns button:nth-child(2){animation-delay:.8s}
+.ga-btns button::after{content:'';position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:gaShine 2.4s ease-in-out infinite}
+.ga-btns button:nth-child(2)::after{animation-delay:1.2s}
+.ga-btns button small{font-size:12px!important;margin-top:3px}
+.ga-btns button em{position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;background:#fff;color:#ff2b8a;border-radius:0 0 10px 10px;padding:1px 10px;text-shadow:none;letter-spacing:.05em}
+.ga-btns button.free{padding-top:22px;background:linear-gradient(180deg,#7dffb0,#00b86b)!important;box-shadow:0 0 22px #3dff9a,inset 0 2px 0 rgba(255,255,255,.5)!important;color:#fff}
+.ga-btns button:disabled{animation:none}
+.ga-btns button:disabled::after{display:none}
+.ga-tab{position:relative}.ga-tab.free::before{content:'無料';position:absolute;top:-6px;right:-4px;z-index:2;font-size:9px;font-weight:900;background:#00d27a;color:#fff;border-radius:6px;padding:1px 5px;box-shadow:0 0 8px #3dff9a;animation:gaBlink 1s infinite}
+@keyframes gaBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes gaShine{0%{left:-60%}55%,100%{left:130%}}
 .ga-btns button small{display:block;font-size:11px;opacity:.95}
 .ga-b1{background:linear-gradient(180deg,#ff6ad5,#d4148f);box-shadow:0 0 14px #ff2bd6,inset 0 2px 0 rgba(255,255,255,.4)}
 .ga-b10{background:linear-gradient(180deg,#ffe46a,#ff9d00);color:#3a1400!important;box-shadow:0 0 14px #ffb800,inset 0 2px 0 rgba(255,255,255,.5)}
@@ -2728,7 +2739,7 @@ document.body.insertAdjacentHTML('beforeend',`<div id="gachaOv" class="hidden"><
  <div class="ga-btns"><button class="ga-b1" id="ga1">1回まわす<small>🪙 ${GP.one.toLocaleString()}</small></button><button class="ga-b10" id="ga10">10連ガチャ<small>🪙 ${GP.ten.toLocaleString()}（SR以上確定）</small></button></div>
  <div class="ga-res" id="gaRes"></div><div class="ga-fl" id="gaFl"></div><div class="ga-ssr" id="gaSsr"><div class="bg"></div><img alt=""><b>SSR</b></div><button class="ga-skip" id="gaSkip">スキップ ▶▶</button></div>`);
 const $g=$;let busy=false,skip=false;
-const upd=()=>{$g('gaCoin').textContent=(store.coin||0).toLocaleString();$g('ga1').disabled=busy||store.coin<GP.one;$g('ga10').disabled=busy||store.coin<GP.ten;};
+const upd=()=>{const fr=!store.gacha;$g('gaCoin').textContent=(store.coin||0).toLocaleString();$g('ga1').classList.toggle('free',fr);$g('ga1').innerHTML=fr?'<em>初回無料!!</em>1回まわす<small>🎁 タダで1回</small>':`1回まわす<small>🪙 ${GP.one.toLocaleString()}</small>`;document.querySelectorAll('.ga-tab').forEach(b=>b.classList.toggle('free',fr));$g('ga1').disabled=busy||(!fr&&store.coin<GP.one);$g('ga10').disabled=busy||store.coin<GP.ten;};
 const wait=ms=>new Promise(r=>{const t0=performance.now();(function w(){if(skip||performance.now()-t0>=ms)r();else requestAnimationFrame(w);})();});
 const tone=(f,dur,type,vol,dl)=>{try{if(!AC)return;const t=AC.currentTime+(dl||0);sOsc(t,type||'triangle',f,0,dur,vol||0.08,AC.destination);}catch(e){}};
 const sfx={lever:()=>{for(let i=0;i<6;i++)tone(900+i*60,0.04,'square',0.025,i*0.08);},drop:()=>{try{sOsc(AC.currentTime,'sine',220,60,0.25,0.25,AC.destination);}catch(e){}},
@@ -2742,12 +2753,13 @@ const fakeR=r=>r==='SSR'&&Math.random()<0.35?'SR':r==='SR'&&Math.random()<0.25?'
 const capHTML=(r,i)=>`<div class="ga-cap drop" data-i="${i||0}" style="--c:${RCLR[r]};--i:${i||0}"><div class="tp"></div><div class="bt"></div><div class="bd"></div></div>`;
 const itemHTML=(x,i)=>`<div class="ga-it ${x.r}" style="--rc:${RCLR[x.r]};--i:${i||0}"><div class="rk">${x.r}</div>${visual(x)}<div class="kd">${KLB[x.kind]||''}</div><div class="nm">${esc(x.nm)}</div>${x.nw?'<div class="nw">NEW!</div>':''}</div>`;
 function resBtns(){return `<div class="ga-rb"><button id="gaAgain" class="ag">もう一度</button><button id="gaOk">OK</button></div>`;}
-function bindRes(n){$g('gaOk').onclick=()=>{$g('gaRes').classList.remove('on');$g('gaRes').innerHTML='';};
- $g('gaAgain').onclick=()=>{$g('gaRes').classList.remove('on');$g('gaRes').innerHTML='';spin(n);};
+const clean=()=>{$g('gaMc').querySelectorAll('.ga-cap,.ga-tap,.ga-burst,.ga-caps,.ga-rt').forEach(e=>e.remove());$g('gaMach').style.opacity='';};
+function bindRes(n){$g('gaOk').onclick=()=>{$g('gaRes').classList.remove('on');$g('gaRes').innerHTML='';clean();};
+ $g('gaAgain').onclick=()=>{$g('gaRes').classList.remove('on');$g('gaRes').innerHTML='';clean();spin(n);};
  $g('gaRes').querySelectorAll('.ga-it').forEach((el,i)=>el.onclick=()=>{const x=el._it;if(x&&x.kind==='se')playSe(x.n);});}
-async function spin(n){const cost=n===10?GP.ten:GP.one;if(busy)return;if(store.coin<cost){toast('SatoCoinが足りないよ');return;}
+async function spin(n){const cost=n===10?GP.ten:(store.gacha?GP.one:0);if(busy)return;if(store.coin<cost){toast('SatoCoinが足りないよ');return;}
  initAudio();try{if(AC.state!=='running')AC.resume();}catch(e){}
- busy=true;skip=false;addCoin(-cost);const res=draw(n);upd();showCoin();
+ busy=true;skip=false;if(cost)addCoin(-cost);const res=draw(n);upd();showCoin();
  const best=RORD[Math.max(...res.map(x=>RORD.indexOf(x.r)))];
  const M=$g('gaMach'),MC=$g('gaMc');MC.querySelectorAll('.ga-cap,.ga-tap,.ga-burst,.ga-caps,.ga-rt').forEach(e=>e.remove());
  $g('gaSkip').classList.add('on');
@@ -2782,10 +2794,10 @@ async function spin(n){const cost=n===10?GP.ten:GP.one;if(busy)return;if(store.c
 $g('ga1').onclick=()=>spin(1);$g('ga10').onclick=()=>spin(10);
 $g('gaSkip').onclick=()=>{skip=true;};
 $g('gaBack').onclick=()=>{if(busy)return;$g('gachaOv').classList.add('hidden');$g('gaRes').classList.remove('on');showCoin();};
-window.openGacha=()=>{$g('gachaOv').classList.remove('hidden');upd();};
+window.openGacha=()=>{clean();$g('gaRes').classList.remove('on');$g('gachaOv').classList.remove('hidden');upd();};
 // ショップに「ガチャ」タブ＋入口
 $('shTabs').insertAdjacentHTML('afterbegin','<button data-t="gacha" class="ga-tab"><img src="art/shop/ic_gacha.webp" alt="">ガチャ</button>');
-$('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t=gacha]');if(!b)return;e.stopImmediatePropagation();openGacha();},true);
+$('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t=gacha]');if(!b)return;e.stopImmediatePropagation();openGacha();},true);upd();
 }
 // ---------- デバッグ：タイトルのさとこ10回タップで +10000 SatoCoin ----------
 {let n=0,t0=0;const H=$('home');if(H)H.addEventListener('click',e=>{if(e.target.closest('button,a,input,label,.spop'))return;const r=H.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
