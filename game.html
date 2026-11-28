@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.28-2217';</script>
+<head><script>window.SNL_BUILD='2026.11.28-2303';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2617,14 +2617,20 @@ const visual=it=>{const A=window.SATOKO_ART||{jacket:{}};
 const KLB={card:'カード',song:'楽曲',out:'衣装',light:'ペンライト',stage:'ステージ',note:'ノーツの形',se:'タップ音',coin:'SatoCoin'};
 // ===== 画面 =====
 const c12=document.createElement('style');c12.textContent=`
-#gachaOv{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 30%,#4a0a78,#14002a 55%,#05000f);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(58px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));gap:8px}
+#gachaOv{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,rgba(10,0,25,.55),rgba(10,0,25,0) 30%,rgba(10,0,25,0) 62%,rgba(10,0,25,.85)),url('art/gacha/bg.webp') center bottom/cover no-repeat #14002a;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(58px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));gap:8px}
 #gachaOv.hidden{display:none}
-#gachaOv .ga-rays{position:absolute;left:50%;top:36%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(rgba(255,255,255,.05) 0 8deg,transparent 8deg 20deg);animation:gaSpin 40s linear infinite;pointer-events:none}
+#gachaOv .ga-rays{opacity:.5;position:absolute;left:50%;top:36%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(rgba(255,255,255,.05) 0 8deg,transparent 8deg 20deg);animation:gaSpin 40s linear infinite;pointer-events:none}
 .ga-ttl{position:relative;font-size:clamp(26px,8vw,36px);font-weight:900;font-style:italic;text-shadow:0 0 8px #ff2bd6,0 0 22px #ff2bd6;line-height:1}
 .ga-ttl small{display:block;font-size:11px;letter-spacing:.35em;font-style:normal;color:#fff27a;text-shadow:0 0 8px #ffb800;margin-bottom:4px;text-align:center}
 .ga-coin{position:relative;font-weight:900;font-size:15px;color:#fff27a;background:rgba(0,0,0,.4);border-radius:999px;padding:4px 14px;border:1px solid rgba(255,230,0,.4)}
 .ga-mc{position:relative;flex:1 1 auto;min-height:220px;width:100%;display:flex;align-items:center;justify-content:center}
-.ga-mach{position:relative;width:min(64vw,250px);aspect-ratio:.72;transform-origin:50% 100%}
+.ga-mach{position:relative;height:min(46vh,390px);aspect-ratio:391/700;transform-origin:50% 100%;transition:opacity .3s}
+.ga-mach img{width:100%;height:100%;display:block;filter:drop-shadow(0 0 22px rgba(255,43,214,.65)) drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.ga-glint{position:absolute;left:53%;top:62%;width:26%;aspect-ratio:1;margin:-13% 0 0 -13%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,230,0,.4) 40%,transparent 70%);opacity:0;pointer-events:none}
+.ga-mach.turn .ga-glint{animation:gaGlint .7s ease-out}
+.ga-mach.turn img{animation:gaPulse .7s ease-out}
+@keyframes gaGlint{0%{opacity:0;transform:rotate(0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:rotate(540deg) scale(1.3)}}
+@keyframes gaPulse{0%,100%{filter:drop-shadow(0 0 22px rgba(255,43,214,.65)) brightness(1)}40%{filter:drop-shadow(0 0 40px #ffe600) brightness(1.25)}}
 .ga-mach.shk{animation:gaShake .09s linear 7}
 .ga-dome{position:absolute;left:4%;right:4%;top:0;height:62%;border-radius:50% 50% 44% 44%/58% 58% 42% 42%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),rgba(255,255,255,.08) 22%,rgba(160,90,255,.14) 60%,rgba(255,255,255,.12));border:3px solid rgba(255,255,255,.65);box-shadow:inset 0 0 30px rgba(255,255,255,.25),0 0 30px rgba(255,43,214,.5);overflow:hidden}
 .ga-dome i{position:absolute;width:24%;aspect-ratio:1;border-radius:50%;background:linear-gradient(180deg,var(--c) 0 50%,#fff 50% 100%);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 0 8px var(--c);animation:gaBob 2.4s ease-in-out infinite}
@@ -2635,7 +2641,7 @@ const c12=document.createElement('style');c12.textContent=`
 .ga-lever::after{content:'';position:absolute;left:44%;top:-6%;width:12%;height:112%;border-radius:6px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.3)}
 .ga-mach.turn .ga-lever{transform:rotate(540deg)}
 .ga-chute{position:absolute;right:12%;top:40%;width:30%;height:42%;border-radius:14px;background:#2a0040;box-shadow:inset 0 6px 12px rgba(0,0,0,.6)}
-.ga-cap{position:absolute;left:50%;top:50%;width:min(36vw,140px);aspect-ratio:1;margin:calc(min(36vw,140px)/-2) 0 0 calc(min(36vw,140px)/-2);z-index:3;cursor:pointer}
+.ga-cap{position:absolute;left:50%;top:58%;width:min(36vw,140px);aspect-ratio:1;margin:calc(min(36vw,140px)/-2) 0 0 calc(min(36vw,140px)/-2);z-index:3;cursor:pointer}
 .ga-cap .tp,.ga-cap .bt{position:absolute;left:0;right:0;height:50%;background:var(--c);border:3px solid rgba(255,255,255,.8)}
 .ga-cap .tp{top:0;border-radius:999px 999px 0 0;border-bottom:0;background:linear-gradient(160deg,rgba(255,255,255,.75),var(--c) 45%);transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .45s}
 .ga-cap .bt{bottom:0;border-radius:0 0 999px 999px;border-top:0;background:linear-gradient(180deg,#fff,#d9d9ef)}
@@ -2700,7 +2706,7 @@ const c12=document.createElement('style');c12.textContent=`
 @keyframes gaBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes gaJostle{0%{transform:translate(0,0)}25%{transform:translate(4px,-8px) rotate(20deg)}50%{transform:translate(-3px,-3px)}75%{transform:translate(-5px,-9px) rotate(-20deg)}100%{transform:translate(0,0)}}
 @keyframes gaShake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-5px) rotate(-1.5deg)}75%{transform:translateX(5px) rotate(1.5deg)}}
-@keyframes gaDrop{0%{transform:translate(28%,-40vh) scale(.4)}55%{transform:translate(0,0) scale(1.05,.92)}70%{transform:translate(0,-14%) scale(.97,1.03)}85%{transform:translate(0,0) scale(1.02,.98)}100%{transform:none}}
+@keyframes gaDrop{0%{transform:translate(0,40%) scale(.15);opacity:0}15%{opacity:1}55%{transform:translate(0,0) scale(1.05,.92)}70%{transform:translate(0,-14%) scale(.97,1.03)}85%{transform:translate(0,0) scale(1.02,.98)}100%{transform:none}}
 @keyframes gaDrop2{0%{transform:translateY(-60vh) scale(.6);opacity:0}60%{transform:translateY(0) scale(1.08,.9);opacity:1}80%{transform:translateY(-12%)}100%{transform:none}}
 @keyframes gaWig{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 @keyframes gaFlow{to{background-position:-200% 0}}
@@ -2717,8 +2723,7 @@ const c12=document.createElement('style');c12.textContent=`
 const capC=['#ff2bd6','#00e5ff','#ffe600','#7dff5a','#b04cff','#ff8a3d'];
 document.body.insertAdjacentHTML('beforeend',`<div id="gachaOv" class="hidden"><div class="ga-rays"></div><button class="tback" id="gaBack">‹ もどる</button>
  <div class="ga-ttl"><small>SATOKO GACHA</small>さとこガチャ</div><div class="ga-coin">🪙 <span id="gaCoin">0</span></div>
- <div class="ga-mc" id="gaMc"><div class="ga-mach" id="gaMach"><div class="ga-dome">${Array.from({length:14},(_,i)=>`<i style="--c:${capC[i%6]};left:${(i*37)%78+4}%;top:${30+((i*53)%55)}%;animation-delay:${-(i*0.3)}s"></i>`).join('')}</div>
-  <div class="ga-base"><b>♡ SATOKO ♡</b><div class="ga-lever"></div><div class="ga-chute"></div></div></div></div>
+ <div class="ga-mc" id="gaMc"><div class="ga-mach" id="gaMach"><img src="art/gacha/machine.webp" alt=""><i class="ga-glint"></i></div></div>
  <div class="ga-rate">出る確率：N <b>60%</b>／R <b>28%</b>／SR <b>10%</b>／<span style="color:#ffd23a">SSR <b>2%</b></span><br>10連は <b>SR以上1つ確定</b>・持ってるものは出ない（全部そろうとコインで返ってくる）</div>
  <div class="ga-btns"><button class="ga-b1" id="ga1">1回まわす<small>🪙 ${GP.one.toLocaleString()}</small></button><button class="ga-b10" id="ga10">10連ガチャ<small>🪙 ${GP.ten.toLocaleString()}（SR以上確定）</small></button></div>
  <div class="ga-res" id="gaRes"></div><div class="ga-fl" id="gaFl"></div><div class="ga-ssr" id="gaSsr"><div class="bg"></div><img alt=""><b>SSR</b></div><button class="ga-skip" id="gaSkip">スキップ ▶▶</button></div>`);
@@ -2732,7 +2737,7 @@ const sfx={lever:()=>{for(let i=0;i<6;i++)tone(900+i*60,0.04,'square',0.025,i*0.
  up:()=>{[0,3,7,12].forEach((n,i)=>tone(660*Math.pow(2,n/12),0.12,'square',0.03,i*0.05));}};
 const parts=(x,y,c,n)=>{for(let i=0;i<n;i++){const p=document.createElement('i');p.className='ga-pt';const a=Math.random()*Math.PI*2,d=80+Math.random()*220;p.style.cssText=`left:${x}px;top:${y}px;--c:${c};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-duration:${0.7+Math.random()*0.6}s`;document.body.appendChild(p);setTimeout(()=>p.remove(),1400);}};
 const flash=cls=>{const f=$g('gaFl');f.className='ga-fl '+cls;void f.offsetWidth;f.classList.add('on');};
-async function ssrCut(){const s=$g('gaSsr');try{s.querySelector('img').src=SKX().yatta.d;}catch(e){}s.classList.add('on');flash('rb');sfx.rar('SSR');await wait(1600);s.classList.remove('on');}
+async function ssrCut(){const s=$g('gaSsr');s.querySelector('img').src='art/gacha/cutin.webp';s.classList.add('on');flash('rb');sfx.rar('SSR');await wait(1600);s.classList.remove('on');}
 const fakeR=r=>r==='SSR'&&Math.random()<0.35?'SR':r==='SR'&&Math.random()<0.25?'R':r;
 const capHTML=(r,i)=>`<div class="ga-cap drop" data-i="${i||0}" style="--c:${RCLR[r]};--i:${i||0}"><div class="tp"></div><div class="bt"></div><div class="bd"></div></div>`;
 const itemHTML=(x,i)=>`<div class="ga-it ${x.r}" style="--rc:${RCLR[x.r]};--i:${i||0}"><div class="rk">${x.r}</div>${visual(x)}<div class="kd">${KLB[x.kind]||''}</div><div class="nm">${esc(x.nm)}</div>${x.nw?'<div class="nw">NEW!</div>':''}</div>`;
@@ -2750,7 +2755,7 @@ async function spin(n){const cost=n===10?GP.ten:GP.one;if(busy)return;if(store.c
  M.classList.add('shk');if(best==='SSR'&&Math.random()<0.7){flash('w');}await wait(650);M.classList.remove('shk');
  if(n===1){const x=res[0],fr=fakeR(x.r);
   MC.insertAdjacentHTML('beforeend',capHTML(fr)+'<div class="ga-burst"></div><div class="ga-tap">TAP!</div>');const cap=MC.querySelector('.ga-cap');sfx.drop();
-  M.style.opacity=.25;await wait(750);cap.classList.remove('drop');cap.classList.add('wig');
+  M.style.opacity=.3;await wait(750);cap.classList.remove('drop');cap.classList.add('wig');
   await new Promise(r=>{if(skip)return r();cap.onclick=r;MC.querySelector('.ga-tap').onclick=r;$g('gaSkip').onclick=()=>{skip=true;r();};});
   MC.querySelector('.ga-tap').remove();
   if(fr!==x.r&&!skip){cap.style.setProperty('--c',RCLR[x.r]);sfx.up();flash('w');MC.insertAdjacentHTML('beforeend',`<div class="ga-rt" style="--c:${RCLR[x.r]}">RANK UP!!</div>`);void MC.offsetWidth;MC.querySelector('.ga-rt').classList.add('on');await wait(900);}
@@ -2779,7 +2784,7 @@ $g('gaSkip').onclick=()=>{skip=true;};
 $g('gaBack').onclick=()=>{if(busy)return;$g('gachaOv').classList.add('hidden');$g('gaRes').classList.remove('on');showCoin();};
 window.openGacha=()=>{$g('gachaOv').classList.remove('hidden');upd();};
 // ショップに「ガチャ」タブ＋入口
-$('shTabs').insertAdjacentHTML('afterbegin','<button data-t="gacha" class="ga-tab"><span style="display:block;font-size:min(9vw,36px);line-height:min(13vw,52px);height:min(13vw,52px)">🎰</span>ガチャ</button>');
+$('shTabs').insertAdjacentHTML('afterbegin','<button data-t="gacha" class="ga-tab"><img src="art/shop/ic_gacha.webp" alt="">ガチャ</button>');
 $('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t=gacha]');if(!b)return;e.stopImmediatePropagation();openGacha();},true);
 }
 // ---------- デバッグ：タイトルのさとこ10回タップで +10000 SatoCoin ----------
