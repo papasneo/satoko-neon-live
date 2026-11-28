@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head>
+<head><script>window.SNL_BUILD='2026.11.28-1807';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2720,6 +2720,24 @@ function movie(){
 
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>
+// ---------- WEB版：アップデート確認＆「更新して再起動」 ----------
+(function(){var B=window.SNL_BUILD||'';if(location.protocol!=='https:'&&location.hostname!=='localhost')return;
+ var cs=document.createElement('style');cs.textContent='#updBar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:10px;width:min(92vw,400px);padding:10px 12px;border-radius:16px;background:rgba(25,0,45,.95);border:1.5px solid #ffd24a;box-shadow:0 0 18px rgba(255,210,74,.6);color:#fff;font-weight:900;font-size:13px;animation:updIn .4s ease-out}#updBar span{flex:1;line-height:1.35}#updBar button{border:0;border-radius:999px;font:inherit;font-weight:900}#updGo{padding:9px 14px;color:#3a1400;background:linear-gradient(180deg,#fff27a,#ffb800)}#updX{background:none;color:#fff;font-size:18px;padding:4px 6px}@keyframes updIn{from{transform:translate(-50%,30px);opacity:0}}#stUpd .sx-row{margin-top:6px}#updVer{font-size:11px;color:#c9b8f0;font-weight:700}';document.head.appendChild(cs);
+ function restart(btn){if(btn){btn.disabled=true;btn.textContent='最新版を読み込み中…';}
+  fetch('game.html?fresh='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(){location.replace('./');})
+  .catch(function(){if(btn){btn.disabled=false;btn.textContent='🔄 最新版に更新して再起動';}alert('更新に失敗しました。電波のいい所でもう一度試してね');});}
+ window.snlRestart=restart;
+ function bar(){if(document.getElementById('updBar'))return;var h=document.getElementById('home');if(h&&h.classList.contains('hidden')&&document.getElementById('title').classList.contains('hidden'))return;
+  document.body.insertAdjacentHTML('beforeend','<div id="updBar"><span>✨ 新しいバージョンがあります</span><button id="updGo">更新して再起動</button><button id="updX">✕</button></div>');
+  document.getElementById('updGo').onclick=function(){restart(this);};document.getElementById('updX').onclick=function(){document.getElementById('updBar').remove();};}
+ var last=0;function check(){if(Date.now()-last<5*60*1000)return;last=Date.now();
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){if(v&&v.build&&B&&v.build!==B)bar();}).catch(function(){});}
+ setTimeout(check,3000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check();});
+ var c=document.getElementById('stClose');if(c){c.insertAdjacentHTML('beforebegin','<div class="st-box" id="stUpd"><div class="st-h">アップデート</div><div id="updVer">いまのバージョン：'+B+'</div><div class="sx-row"><button class="btn sm cyan" id="updNow">🔄 最新版に更新して再起動</button></div></div>');
+  document.getElementById('updNow').onclick=function(){restart(this);};}
+})();
+</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
