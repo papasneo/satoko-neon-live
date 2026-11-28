@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-0137';</script>
+<head><script>window.SNL_BUILD='2026.11.29-0144';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2931,7 +2931,7 @@ PRICE.card.DY=1200;
 // ---------- タイトルのさとこ＝いま着ている衣装（背景は無人ステージ） ----------
 {const H=$('home'),im=$('hmChara');if(H&&im){
  const c14=document.createElement('style');c14.textContent=`
-#home.stg .hm-top{position:relative;z-index:2;margin-top:calc(26px + env(safe-area-inset-top))!important}
+#home.stg .hm-top{position:relative;z-index:2;margin-top:calc(40px + env(safe-area-inset-top))!important}
 #home.stg .hm-top .kicker{font-size:11px!important;margin-bottom:0!important}
 #home.stg .hm-menu,#home.stg .hm-bot{position:relative;z-index:3}
 #home.stg .gear{position:absolute!important;top:calc(8px + env(safe-area-inset-top))!important;right:10px!important;left:auto!important;width:38px!important;height:38px!important;margin:0!important;font-size:17px!important;z-index:5}
@@ -2973,6 +2973,102 @@ PRICE.card.DY=1200;
  // 横幅もはみ出さない
  im.style.maxWidth='92vw';im.style.objectFit='contain';im.style.objectPosition='bottom';
  setP('heart');}}
+
+// ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
+{const CLOG=[
+ {d:'11.29',t:'タイトル画面リニューアル＆新曲',i:[
+  '🆕 タイトル画面に「更新履歴」を追加',
+  '🎤 STORYとLIVEのボタンを左右に並べてリニューアル',
+  '✨ タイトルのさとこが、いま着ている衣装で登場（タップで反応・ポーズが変わる）',
+  '🌟 タイトル画面にスポットライト・キラキラ・流れ星の演出',
+  '📐 ロゴを上に、コインと設定は角へ移動して、さとこを大きく',
+  '🎵 新曲「BREAK THE RULES」追加（LOVE & MONEYクリアで解放／ショップで購入OK）＋カード「BR-001」',
+  '👍 両手の親指で無理なく取れるよう、EASY・NORMAL・HARDの譜面を調整（EXPERTはそのまま）',
+  '🎰 10連ガチャを4,500コインに値下げ、ショップに大きなガチャボタン']},
+ {d:'11.28',t:'さとこガチャ登場',i:[
+  '🎰 さとこガチャ（1回500／10連はSR以上1つ確定）。初回1回無料',
+  '🎬 ガチャ演出：レバーを回すさとこ・SSRの前ぶれ・RANK UP!!・カプセル開封・さとこのリアクション',
+  '💎 かぶった時は何が出たか表示して、コインに交換',
+  '✨ ノーツの形10種・タップ音9種を追加（きせかえで変更できる）',
+  '👗 紫オーラ・ホワイトグロー・ゲーマーヘッドホン・ゴールドオーラに専用の絵',
+  '🛍 ショップで買ったものを「GET!」で表示、デイリーカードも販売開始',
+  '🔥 フィーバー中にノーツがブレて見にくいのを修正',
+  '🏆 曲が終わったら自己ベストを自動でランキングに登録（設定でオフにできる）',
+  '🔓 最新5曲以外は最初から全部遊べるように',
+  '🛠 「歌あり」表記に統一、きせかえのポーズ切り替えをなめらかに']},
+ {d:'11.28',t:'Satoko Fever 誕生',i:[
+  '🌟 ゲーム名を「Satoko Fever」に変更、新しいロゴとアイコン',
+  '📱 WEB版（アプリ版）を公開。ホーム画面に追加して遊べる＆セーブデータの引っ越し',
+  '⚡ 2回目から一瞬で起動。新しい版が出たら「更新して再起動」でお知らせ',
+  '⏳ 起動時の読み込み％表示、曲の読み込み画面を豪華に',
+  '👗 ショップ・きせかえ画面をリニューアル、新衣装10着（サンタ・振袖・メイド・浴衣など）',
+  '↩️ どの画面にも上に「もどる」ボタン、リザルト画面のボタンを整理']},
+ {d:'〜11.27',t:'コイン・ショップ・新曲3曲',i:[
+  '🪙 SatoCoin・毎日のログインボーナス・ショップ',
+  '🎧 ミュージックプレイヤー（コインで解放）',
+  '🎵 新曲「MY WAY, MY LIFE」「SATOKO FEVER」（コイン限定）「LOVE & MONEY」',
+  '📣 新曲のお知らせポップアップ',
+  '🔗 ランキングなど外部リンクが1回のタップで開くように']},
+ {d:'〜11.27',t:'遊びやすさアップデート',i:[
+  '📸 リザルト画像のシェア',
+  '⏩ ハイスピード（ノーツの速さ）設定',
+  '🥁 「気づいてよ」「愛くださいませ」「宴じゃ！人生」の譜面を曲のリズムに合わせて作り直し',
+  '⏱ 全曲2分以内に（ミステリアスなさとこ・宴じゃ！人生はフル）',
+  '🏠 タイトルにSTORY／LIVE／音ズレ調整のメニュー',
+  '📊 ゲージを左の縦バーに（80%以上でクリア）、EXPERTはゲージ0でFAILED']},
+ {d:'〜11.27',t:'ストーリー＆イベント',i:[
+  '📖 ストーリーモード全10話（1話ずつ解放、エンディングCGつき）',
+  '🏆 イベントランキング「第1回 さとこ推し杯」',
+  '🎖 称号とバッジ',
+  '📅 デイリーチャレンジ＆DAYカード10枚',
+  '🌈 サビで曲ごとの背景が出る演出',
+  '🎵 新曲「Satoko Night Drive」、「宴じゃ！人生」のダンス']},
+ {d:'はじまり',t:'さとこ推し会 NEON LIVE',i:[
+  '💜 ペンライトでさとこを応援するリズムゲームとして誕生',
+  '🎵 オリジナル曲10曲、4つの難易度',
+  '🏆 オンラインランキング、カード図鑑、きせかえ']}];
+ const KEYV=CLOG[0].d+'#'+CLOG[0].i.length;
+ const c15=document.createElement('style');c15.textContent=`
+#home.stg #hmClog{position:absolute;top:calc(12px + env(safe-area-inset-top));right:56px;z-index:5;border:1.5px solid rgba(255,255,255,.7);background:rgba(30,0,60,.7);color:#fff;font:inherit;font-weight:900;font-size:11.5px;border-radius:999px;padding:6px 11px;box-shadow:0 0 10px #c77dff}
+#hmClog i{position:absolute;top:-5px;right:-4px;width:12px;height:12px;border-radius:50%;background:#ff2bd6;box-shadow:0 0 8px #ff2bd6;animation:gaBlink 1s infinite}
+#clogOv{z-index:26;background:radial-gradient(ellipse at 50% 0%,#3a0060,#0a0018 60%);overflow-y:auto;padding:calc(62px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));display:block}
+#clogOv.hidden{display:none}
+#clogOv .cl-h{text-align:center;font-size:clamp(24px,7vw,30px);font-weight:900;text-shadow:0 0 8px #ff2bd6,0 0 20px #ff2bd6;margin-bottom:10px}
+#clogOv .cl-h small{display:block;font-size:10px;letter-spacing:.35em;color:#fff27a}
+#clogOv .cv{max-width:480px;margin:0 auto 12px;background:rgba(20,0,40,.75);border:1.5px solid rgba(255,255,255,.2);border-radius:16px;padding:10px 12px;box-shadow:0 0 14px rgba(199,125,255,.25)}
+#clogOv .cv.new{border-color:#ff9ad8;box-shadow:0 0 16px rgba(255,43,214,.5)}
+#clogOv .cv b{text-align:left;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;margin-bottom:6px}
+#clogOv .cv b span{font-size:11px;color:#fff27a;background:rgba(255,230,0,.12);border:1px solid rgba(255,230,0,.4);border-radius:8px;padding:1px 7px;white-space:nowrap}
+#clogOv .cv b em{font-style:normal;font-size:10px;background:#ff2bd6;color:#fff;border-radius:6px;padding:1px 6px;margin-left:auto}
+#clogOv .cv ul{margin:0;padding:0;list-style:none;text-align:left;display:flex;flex-direction:column;gap:5px}
+#clogOv .cv li{font-size:12.5px;line-height:1.45;color:#eee4ff;padding-left:2px}
+#clogOv .cl-close{display:block;margin:6px auto 0;min-width:200px}
+/* STORY / LIVE を左右に */
+#home .hm-main{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(94vw,440px)}
+#home .hm-main .hm-w{position:relative;display:block;width:100%}
+#home .hm-main button.mb{position:relative;overflow:hidden;width:100%!important;height:clamp(84px,12vh,104px)!important;min-height:0!important;margin:0!important;padding:8px 4px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2.5px solid rgba(255,255,255,.9)!important;border-image:none!important;border-radius:22px!important;color:#fff!important;font:inherit!important;font-weight:900!important;line-height:1.05!important;text-shadow:0 2px 0 rgba(0,0,0,.25)!important;cursor:pointer}
+#home .hm-main button.mb .ic{font-size:clamp(28px,8vw,36px);line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+#home .hm-main button.mb .lb{font-size:clamp(20px,6vw,26px);font-style:italic;letter-spacing:.04em}
+#home .hm-main button.mb .sb{font-size:10.5px;font-weight:800;opacity:.95;letter-spacing:.05em}
+#home .hm-main button.mb::after{content:'';position:absolute;top:-30%;bottom:-30%;left:-60%;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:gaShine 3.2s ease-in-out infinite}
+#home .hm-main #hmStory{background:linear-gradient(160deg,#7ff3ff,#00b8e6 55%,#0077c8)!important;box-shadow:0 0 18px rgba(0,229,255,.75),inset 0 3px 0 rgba(255,255,255,.45)!important}
+#home .hm-main #hmLive{background:linear-gradient(160deg,#ff9ad8,#ff2bd6 55%,#c0128f)!important;box-shadow:0 0 18px rgba(255,43,214,.8),inset 0 3px 0 rgba(255,255,255,.45)!important}
+#home .hm-main #hmLive::after{animation-delay:1.6s}
+#home .hm-main button.mb:active{transform:scale(.96)}
+#home .hm-main .sb-new{position:absolute;top:-8px;right:-4px;z-index:2}`;document.head.appendChild(c15);
+ // ボタン並べ替え
+ const st=$('hmStory'),lv=$('hmLive'),w=st&&st.parentElement;
+ if(st&&lv&&w){const row=document.createElement('div');row.className='hm-main';w.parentNode.insertBefore(row,w);row.appendChild(w);const w2=document.createElement('div');w2.className='hm-w';w2.appendChild(lv);row.appendChild(w2);
+  st.className='mb';lv.className='mb';st.innerHTML='<span class="ic">📖</span><span class="lb">STORY</span><span class="sb">ものがたり</span>';lv.innerHTML='<span class="ic">🎤</span><span class="lb">LIVE</span><span class="sb">曲を選んでライブ</span>';}
+ // 更新履歴
+ const H=$('home');H.insertAdjacentHTML('beforeend',`<button id="hmClog">📢 更新履歴${store.clogSeen!==KEYV?'<i></i>':''}</button>`);
+ document.body.insertAdjacentHTML('beforeend',`<div id="clogOv" class="ov hidden"><button class="tback" id="clogBack">‹ もどる</button><div class="cl-h"><small>UPDATE HISTORY</small>更新履歴</div>
+  ${CLOG.map((c,k)=>`<div class="cv${k===0?' new':''}"><b><span>${esc(c.d)}</span>${esc(c.t)}${k===0?'<em>NEW</em>':''}</b><ul>${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
+  <button class="btn cl-close" id="clogClose">とじる</button></div>`);
+ const close=()=>$('clogOv').classList.add('hidden');
+ $('hmClog').onclick=e=>{e.stopPropagation();$('clogOv').classList.remove('hidden');$('clogOv').scrollTop=0;store.clogSeen=KEYV;save();const d=$('hmClog').querySelector('i');if(d)d.remove();};
+ $('clogBack').onclick=close;$('clogClose').onclick=close;
+ setTimeout(()=>{try{window.dispatchEvent(new Event('resize'));}catch(e){}},50);}
 
 // ---------- Claude版：WEB版（アプリ版）への移行案内 ----------
 if(!/github\.io$/.test(location.hostname)){
