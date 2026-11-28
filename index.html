@@ -2362,7 +2362,7 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
 .cl-top b small{display:block;font-size:10px;letter-spacing:.3em;color:#fff27a}
 .cl-x{border:1.5px solid rgba(255,255,255,.5);background:rgba(20,0,40,.6);color:#fff;border-radius:999px;padding:7px 16px;font:inherit;font-weight:900;font-size:13px}
 .cl-stage{position:relative;flex:1 1 auto;min-height:150px;width:100%;max-width:480px;display:flex;align-items:flex-end;justify-content:center}
-.cl-stage img{height:min(96%,46vh);max-width:80%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 6px 12px rgba(0,0,0,.4));margin-bottom:6px}
+.cl-stage img{transition:opacity .12s;height:min(96%,46vh);max-width:80%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 6px 12px rgba(0,0,0,.4));margin-bottom:6px}
 .cl-stage img.pp{animation:clPop .45s cubic-bezier(.3,1.6,.5,1)}
 .cl-nm{position:absolute;left:12px;top:8px;text-align:left;font-weight:900;font-size:16px;text-shadow:0 0 6px #000,0 0 14px var(--c);max-width:60%}
 .cl-nm small{display:block;font-size:11px;color:#fff27a}
@@ -2415,7 +2415,11 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
  const POSES=['heart','peace','point','clap','jump','yatta','guts','turn','kick'];
  const priceOf=(t,it)=>t==='out'?(it.p||(it.spr?PRICE.outSp:PRICE.out)):PRICE[t];
  const setImg=()=>{const it=CL.t==='out'?CL.sel:OUT,S=it&&it.spr&&SKINS[it.spr]?SKINS[it.spr]:SPRD,k=POSES[CL.pi%POSES.length],im=$('clImg');
-  if(!S[k])return;im.src=S[k].d;im.classList.remove('pp');void im.offsetWidth;im.classList.add('pp');};
+  if(!S[k])return;const tok=++clTok,src=S[k].d,pre=new Image();pre.src=src;
+  const go=()=>{if(tok!==clTok)return;im.classList.remove('pp');im.style.opacity=0;setTimeout(()=>{if(tok!==clTok)return;im.src=src;void im.offsetWidth;im.style.opacity='';im.classList.add('pp');},130);};
+  (pre.decode?pre.decode():Promise.resolve()).then(go,go);
+  for(const p of POSES)if(S[p]){const x=new Image();x.src=S[p].d;}};
+ let clTok=0;
  let clT=null;
  renderCloset=function(){showCoin();const L=LST[CL.t],cur=CURK[CL.t]();if(!CL.sel||!L.includes(CL.sel))CL.sel=cur;
   document.querySelectorAll('#clTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===CL.t));
