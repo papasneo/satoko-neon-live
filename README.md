@@ -1,4 +1,4 @@
-# さとこ推し会 NEON LIVE
+# Satoko Neon Live
 
 ペンライトでさとこを推すリズムゲーム（スマホ向け）。
 
