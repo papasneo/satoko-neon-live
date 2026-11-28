@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.28-2316';</script>
+<head><script>window.SNL_BUILD='2026.11.28-2326';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2110,7 +2110,7 @@ let SHT='song',SHCF=null;
 const buyKey={out:OUTFITS,light:LIGHTS,stage:STAGES};
 function shopItems(t){
   if(t==='song')return SONGS.filter(s=>s.lock&&!songOk(s)&&s.unlockBy).map(s=>({k:'song:'+s.id,c:s.col,th:`background-image:url('${(window.SATOKO_ART||{jacket:{}}).jacket[s.id]||''}')`,nm:s.title,ds:s.coinOnly?'★ SatoCoin限定の曲':'クリアしなくても今すぐ解放',p:s.coinOnly?PRICE.fever:PRICE.song}));
-  if(t==='card')return CARDS.filter(c=>!store.cards[c.id]&&PRICE.card[c.r]).map(c=>({k:'card:'+c.id,c:RCOL[c.r]||'#fff',th:'',ic:c.r,nm:(c.no?c.no+' ':'')+c.nm,ds:'未入手のカード（'+(c.r==='SP'?'SPECIAL':c.r==='SK'?'SAIKYO':c.r==='L'?'LEGEND':c.r==='SL'?'SECRET':c.r)+'）',p:PRICE.card[c.r]}));
+  if(t==='card')return CARDS.filter(c=>!store.cards[c.id]&&PRICE.card[c.r]).map(c=>({k:'card:'+c.id,c:RCOL[c.r]||'#fff',th:'',ic:c.r,nm:(c.no?c.no+' ':'')+c.nm,ds:'未入手のカード（'+(c.r==='DY'?'DAILY':c.r==='SP'?'SPECIAL':c.r==='SK'?'SAIKYO':c.r==='L'?'LEGEND':c.r==='SL'?'SECRET':c.r)+'）',p:PRICE.card[c.r]}));
   const L=buyKey[t];return L.filter(it=>!unlocked(it)).map(it=>({k:t+':'+it.id,c:it.c||it.line,th:`background:${it.c||it.line}`,nm:it.nm,ds:'条件：'+it.cond[2]+'　→ 今すぐ解放',p:t==='out'?(it.spr?PRICE.outSp:PRICE.out):PRICE[t]}));}
 function renderShop(){showCoin();
   document.querySelectorAll('#shTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===SHT));
@@ -2798,6 +2798,23 @@ window.openGacha=()=>{clean();$g('gaRes').classList.remove('on');$g('gachaOv').c
 // ショップに「ガチャ」タブ＋入口
 $('shTabs').insertAdjacentHTML('afterbegin','<button data-t="gacha" class="ga-tab"><img src="art/shop/ic_gacha.webp" alt="">ガチャ</button>');
 $('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t=gacha]');if(!b)return;e.stopImmediatePropagation();openGacha();},true);upd();
+// ---- ショップ購入時：何をゲットしたか表示＋デイリーカードも販売 ----
+PRICE.card.DY=1200;
+{const rv=document.createElement('div');rv.className='ga-res';rv.id='buyRev';rv.style.zIndex=75;document.body.appendChild(rv);
+ const HINT={card:'カード図鑑で見られるよ',song:'選曲画面からすぐ遊べるよ',out:'きせかえで着替えられるよ',light:'きせかえで選べるよ',stage:'きせかえで選べるよ',mp:'選曲画面の「MUSIC」から聴けるよ'};
+ const show=x=>{const c=x.c||'#ffd23a';rv.innerHTML=`<div class="ga-ttl" style="font-size:26px">🎉 GET!</div><div class="ga-it" style="--rc:${c}"><div class="rk">${x.kind==='card'&&x.cr?esc(x.cr==='DY'?'DAILY':x.cr):'NEW'}</div>${x.kind==='mp'?`<div class="gv img fit" style="background-image:url('art/shop/ic_music.webp')"></div>`:visual(x)}<div class="kd">${x.kind==='mp'?'機能':KLB[x.kind]||''}</div><div class="nm">${esc(x.nm)}</div></div><div class="ga-rate">${HINT[x.kind]||''}</div><div class="ga-rb"><button class="ag" id="bvOk">OK</button></div>`;
+  rv.classList.add('on');try{sfx.rar(x.kind==='song'||x.cr==='L'||x.cr==='SL'?'SSR':'SR');}catch(e){}
+  const r=rv.querySelector('.ga-it').getBoundingClientRect();parts(r.left+r.width/2,r.top+r.height/2,c,30);
+  $('bvOk').onclick=()=>{rv.classList.remove('on');rv.innerHTML='';};};
+ const _db=doBuy;doBuy=function(k,p){const [t,id]=k.split(':');if(store.coin<p){toast('SatoCoinが足りないよ');return;}
+  let x=null;
+  if(t==='card'){addCoin(-p);store.cards[id]=(store.cards[id]||0)+1;save();try{checkBadges();}catch(e){}try{renderShop();}catch(e){}
+   const c=CARDS.find(v=>v.id===id);if(c)x={kind:'card',id,nm:(c.no?c.no+' ':'')+c.nm,c:RCOL[c.r]||'#ffd23a',img:c.img,cr:c.r};}
+  else{const before=store.coin;_db(k,p);if(store.coin===before)return;
+   if(t==='song'){const s=SONGS.find(v=>v.id===id);if(s)x={kind:'song',id,nm:s.title,c:s.col,s};}
+   else if(t==='mp')x={kind:'mp',id,nm:'ミュージックプレイヤー',c:'#00e5ff'};
+   else{const L={out:OUTFITS,light:LIGHTS,stage:STAGES}[t],o=L&&L.find(v=>v.id===id);if(o)x={kind:t,id,nm:o.nm,c:o.c||o.line,o};}}
+  if(x)show(x);};}
 }
 // ---------- デバッグ：タイトルのさとこ10回タップで +10000 SatoCoin ----------
 {let n=0,t0=0;const H=$('home');if(H)H.addEventListener('click',e=>{if(e.target.closest('button,a,input,label,.spop'))return;const r=H.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
