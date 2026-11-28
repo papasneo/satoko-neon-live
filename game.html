@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.28-2101';</script>
+<head><script>window.SNL_BUILD='2026.11.28-2217';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2782,6 +2782,10 @@ window.openGacha=()=>{$g('gachaOv').classList.remove('hidden');upd();};
 $('shTabs').insertAdjacentHTML('afterbegin','<button data-t="gacha" class="ga-tab"><span style="display:block;font-size:min(9vw,36px);line-height:min(13vw,52px);height:min(13vw,52px)">🎰</span>ガチャ</button>');
 $('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t=gacha]');if(!b)return;e.stopImmediatePropagation();openGacha();},true);
 }
+// ---------- デバッグ：タイトルのさとこ10回タップで +10000 SatoCoin ----------
+{let n=0,t0=0;const H=$('home');if(H)H.addEventListener('click',e=>{if(e.target.closest('button,a,input,label,.spop'))return;const r=H.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+ if(fx<0.2||fx>0.8||fy<0.22||fy>0.72)return;const now=Date.now();if(now-t0>5000)n=0;if(!n)t0=now;n++;
+ if(n>=10){n=0;addCoin(10000);showCoin();toast('🛠 デバッグ：+10,000 SatoCoin');try{fxSound('fever');}catch(e){}}});}
 // ---------- Claude版：WEB版（アプリ版）への移行案内 ----------
 if(!/github\.io$/.test(location.hostname)){
   const NEWURL='https://papasneo.github.io/satoko-neon-live/';
