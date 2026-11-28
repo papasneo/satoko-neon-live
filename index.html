@@ -2257,6 +2257,41 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
   try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){toast('保存できませんでした');return;}
   toast('読み込みました！再起動します');setTimeout(()=>location.reload(),800);};
 
+
+// ---------- Claude版：WEB版（アプリ版）への移行案内 ----------
+if(!/github\.io$/.test(location.hostname)){
+  const NEWURL='https://papasneo.github.io/satoko-neon-live/';
+  {const c11=document.createElement('style');c11.textContent=`
+#mgPop .pc{border-color:#00e5ff;box-shadow:0 0 30px rgba(0,229,255,.55)}
+.mg-tx{font-size:14px;font-weight:800;line-height:1.7;color:#fff;margin:6px 0 10px;text-align:left}
+.mg-tx b{color:#fff27a}
+.mg-step{text-align:left;background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px;font-weight:800;line-height:1.6;color:#e6dcff}
+.mg-step .n{display:inline-block;width:22px;height:22px;border-radius:50%;background:#ff2bd6;color:#fff;text-align:center;line-height:22px;font-size:12px;margin-right:6px}
+.mg-url{display:block;margin:4px 0 2px;font-size:12px;color:#7ff6ff;word-break:break-all;user-select:text;-webkit-user-select:text}
+.mg-rk{font-size:12px;font-weight:800;color:#5dffb0;line-height:1.6;margin:8px 0 12px;text-align:left}
+#mgBar{position:relative;z-index:3;margin:6px auto 0;padding:7px 14px;border-radius:999px;border:1.5px solid #00e5ff;background:rgba(0,30,50,.75);color:#fff;font:inherit;font-weight:900;font-size:12px;box-shadow:0 0 12px rgba(0,229,255,.6)}`;document.head.appendChild(c11);}
+  document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="mgPop"><div class="pc"><div class="pk">お知らせ</div><div class="pt">📱 WEB版に引っ越しました</div>
+   <div class="mg-tx">さとこ推し会 NEON LIVE は、<b>WEB版（アプリ版）</b>に移行しました！<br>ホーム画面に追加すると、アプリのように全画面で遊べます。これからの新曲やアップデートは、WEB版に届きます。</div>
+   <a class="btn big" id="mgOpen" target="_blank" rel="noopener" href="${NEWURL}" style="text-decoration:none;display:inline-flex">WEB版をひらく ↗</a>
+   <span class="mg-url">${NEWURL}</span>
+   <div class="mg-step"><span class="n">1</span>セーブデータを引き継ぎたい方は、下の「引っ越しコードをコピー」を押す</div>
+   <div class="mg-step"><span class="n">2</span>WEB版をひらいて、⚙（せってい）→いちばん下の「セーブデータの引っ越し」に貼り付けて「読み込む」</div>
+   <div class="mg-rk">🏆 ランキングに登録したスコアは、そのまま保存されています。引っ越しコードを使うと、同じプレイヤーとして続きから記録が残ります。<br>🪙 コイン・カード・称号・ストーリーの進み具合も、すべて引き継げます。</div>
+   <button class="btn cyan" id="mgCopy">📋 引っ越しコードをコピー</button>
+   <textarea class="sx-ta" id="mgTa" readonly style="display:none"></textarea>
+   <button class="btn sm" id="mgClose" style="margin-top:10px">あとで</button></div></div>`);
+  $('homeCoin').insertAdjacentHTML('afterend','<button id="mgBar">📱 WEB版に引っ越しました（タップで案内）</button>');
+  const mgShow=()=>{$('mgPop').classList.remove('hidden');};
+  $('mgBar').onclick=e=>{e.stopPropagation();mgShow();};
+  $('mgCopy').onclick=async()=>{const t=sxEnc(),ta=$('mgTa');ta.value=t;ta.style.display='block';ta.focus();ta.select();
+    let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){try{ok=document.execCommand('copy');}catch(e2){}}
+    toast(ok?'📋 コピーしたよ！WEB版のせっていに貼り付けてね':'下のコードを長押しして全部コピーしてね');};
+  $('mgOpen').onclick=()=>toast('WEB版を別タブで開きます');
+  $('mgClose').onclick=()=>{$('mgPop').classList.add('hidden');};
+  // 起動時はログインボーナス等より先に案内を出す
+  setTimeout(mgShow,400);
+}
+
 // 結果画面：後編が解放されたら案内
 const _f2=finish;finish=function(){const prev=LASTRES,sp=!!(G&&G.story),bk=SONG.id+'_'+diff,b0=store.best[bk];_f2();const R=LASTRES;if(!R||R===prev)return;
   if(sp){if(b0===undefined)delete store.best[bk];else store.best[bk]=b0;if(R.clr)store.story.c[R.song]=1;save();R.story=1;
