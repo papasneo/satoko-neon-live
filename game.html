@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-2126';</script>
+<head><script>window.SNL_BUILD='2026.11.29-2320';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3008,6 +3008,10 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'11.29',t:'育成モードにBGMとかわいい効果音',i:[
+  '🎵 育成中は専用BGM「Satoko Growing Days」がうすく流れるように',
+  '🔔 レッスンのミニゲームに効果音をたっぷり追加（タップ・成功・ピント合わせ・ペンライトなど）',
+  '🎉 評価・お仕事・おやすみ・イベント・ライブ審査の結果にもそれぞれの音']},
  {d:'11.29',t:'育成モード β 登場',i:[
   '🌟 タイトルに「育成」モード（β版）を追加。新人アイドルのさとこを24週でドームへ！',
   '🎮 レッスンは4種のミニゲーム（ボーカル・ダンス・ビジュアル・ファンサ）',
@@ -3321,13 +3325,13 @@ function render(){const W=$('ikW'),r=R();
 function confirmTap(b){if(b.dataset.cf)return true;b.dataset.cf=1;b.textContent='本当にやり直す？（もう一度タップ）';setTimeout(()=>{if(b.isConnected){delete b.dataset.cf;b.textContent='最初からやり直す';}},2500);return false;}
 // ---- 行動 ----
 async function act(a){const r=R();
- if(a==='rest'){r.hp=Math.min(100,r.hp+45);nextWeek('ぐっすり休んで体力が回復した！（体力 +45）');return;}
- if(a==='work'){const f=Math.round((200+Math.random()*300)*(1+r.stg*0.9)),c=100;r.fans+=f;r.coin+=c;addCoin(c);r.hp=Math.max(0,r.hp-20);
+ if(a==='rest'){KS.zzz();r.hp=Math.min(100,r.hp+45);nextWeek('ぐっすり休んで体力が回復した！（体力 +45）');return;}
+ if(a==='work'){const f=Math.round((200+Math.random()*300)*(1+r.stg*0.9)),c=100;r.fans+=f;r.coin+=c;addCoin(c);KS.coin();r.hp=Math.max(0,r.hp-20);
   nextWeek(`${['握手会','生配信','ゲーム実況','雑誌の撮影','ラジオ出演'][Math.floor(Math.random()*5)]}のお仕事をがんばった！<br>ファン +${f.toLocaleString()}人 ／ 🪙 +${c} ／ 体力 -20`);return;}
  const ratio=await MG[a]();const gr=grade(ratio),ob=outStat();
  let mul=1+(ob===a?0.3:ob==='all'?0.15:0);if(r.hp<30)mul*=0.6;
  const g1=Math.round(GAIN[gr]*mul*(1+r.stg*0.15)),others=Object.keys(ST).filter(k=>k!==a),o=others[Math.floor(Math.random()*3)],g2=gr==='S'?6:gr==='A'?3:0;
- r.s[a]=Math.min(MAX,r.s[a]+g1);if(g2)r.s[o]=Math.min(MAX,r.s[o]+g2);r.hp=Math.max(0,r.hp-15);
+ r.s[a]=Math.min(MAX,r.s[a]+g1);setTimeout(KS.up,250);if(g2)r.s[o]=Math.min(MAX,r.s[o]+g2);r.hp=Math.max(0,r.hp-15);
  nextWeek(`${ST[a].n}レッスン：<b>${gr}</b> 評価！<br>${ST[a].ic} ${ST[a].n} +${g1}${g2?`　${ST[o].ic} ${ST[o].n} +${g2}`:''}${ob===a?'<br>（衣装ボーナス！）':''}${r.hp<15?'<br>⚠ 体力が少ないよ。休ませてあげて！':''}`);}
 function nextWeek(msg){const r=R();r.w++;sv();const ev=Math.random()<0.3?EVS[Math.floor(Math.random()*EVS.length)]:null;
  showMsg(msg,()=>{if(ev)showEv(ev);else render();});render();}
@@ -3342,18 +3346,60 @@ const EVS=[
  {t:'雨の日',q:'外は大雨。レッスン場までの道で、さとこがずぶぬれに…',p:'turn',a:[['タクシーで送る',{hp:15}],['雨の中で発声練習！',{vo:14,hp:-10}]]},
  {t:'紫のオーラ',q:'撮影中、カメラマンが「なんか紫のオーラが見える…！」とざわついている。',p:'yatta',a:[['オーラ全開で撮影続行',{vi:16}],['ちょっと落ち着く',{hp:15,vi:5}]]},
  {t:'影の支え役',q:'スタッフが困っていたのを、さとこがさりげなく手伝っていた。',p:'clap',a:[['ありがとう、と伝える',{fa:10,hp:10}],['すごいね！とほめる',{vi:8,fa:6}]]}];
-function showEv(ev){const E=$('ikEv');E.innerHTML=`<div class="ev-c"><div class="t">💬 ${esc(ev.t)}</div><div class="im"><img src="${sat(ev.p)}" alt=""></div><div class="q">${esc(ev.q)}</div>${ev.a.map((x,i)=>`<button data-i="${i}">▶ ${esc(x[0])}</button>`).join('')}</div>`;E.classList.remove('hidden');
- E.querySelectorAll('button').forEach(b=>b.onclick=()=>{const fx=ev.a[+b.dataset.i][1],r=R(),out=[];
+function showEv(ev){const E=$('ikEv');E.innerHTML=`<div class="ev-c"><div class="t">💬 ${esc(ev.t)}</div><div class="im"><img src="${sat(ev.p)}" alt=""></div><div class="q">${esc(ev.q)}</div>${ev.a.map((x,i)=>`<button data-i="${i}">▶ ${esc(x[0])}</button>`).join('')}</div>`;E.classList.remove('hidden');KS.ev();
+ E.querySelectorAll('button').forEach(b=>b.onclick=()=>{const fx=ev.a[+b.dataset.i][1],r=R(),out=[];setTimeout(KS.up,150);
   for(const[k,v]of Object.entries(fx)){if(ST[k]){r.s[k]=Math.min(MAX,r.s[k]+v);out.push(`${ST[k].ic} ${ST[k].n} +${v}`);}else if(k==='hp'){r.hp=Math.max(0,Math.min(100,r.hp+v));out.push(`💪 体力 ${v>0?'+':''}${v}`);}else if(k==='fans'){r.fans+=v;out.push(`ファン +${v}人`);}}
   sv();E.innerHTML=`<div class="ev-c"><div class="t">💬 ${esc(ev.t)}</div><div class="rs">${out.join('<br>')}</div><button id="evOk" style="text-align:center">OK</button></div>`;$('evOk').onclick=()=>{E.classList.add('hidden');render();};});}
 // ---- ミニゲーム ----
 const mgOpen=(k,title,how)=>{const M=$('ikMg');M.style.setProperty('--c',ST[k].c);M.innerHTML=`<div class="mg-h">${ST[k].ic} ${title}<small>${how}</small></div><div class="mg-a" id="mgA"></div><div class="mg-f" id="mgF"></div>`;M.classList.remove('hidden');return $('mgA');};
-const mgReady=A=>new Promise(res=>{A.insertAdjacentHTML('beforeend','<div class="mg-res" id="mgRd"><button class="mg-start">スタート！</button></div>');A.querySelector('.mg-start').onclick=async e=>{e.stopPropagation();$('mgRd').remove();for(const c of['3','2','1']){A.insertAdjacentHTML('beforeend',`<div class="mg-big mg-cnt">${c}</div>`);await sleep(550);A.querySelector('.mg-cnt').remove();}res();};});
+const mgReady=A=>new Promise(res=>{A.insertAdjacentHTML('beforeend','<div class="mg-res" id="mgRd"><button class="mg-start">スタート！</button></div>');A.querySelector('.mg-start').onclick=async e=>{e.stopPropagation();$('mgRd').remove();for(const c of['3','2','1']){A.insertAdjacentHTML('beforeend',`<div class="mg-big mg-cnt">${c}</div>`);KS.count();await sleep(550);A.querySelector('.mg-cnt').remove();}KS.go();res();};});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const tone=(f,d,t)=>{try{initAudio();const o=AC.createOscillator(),v=AC.createGain();o.type=t||'triangle';o.frequency.value=f;v.gain.setValueAtTime(0.0001,AC.currentTime);v.gain.exponentialRampToValueAtTime(0.12,AC.currentTime+0.01);v.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+d);o.connect(v);v.connect(AC.destination);o.start();o.stop(AC.currentTime+d+0.05);}catch(e){}};
+const kOut=()=>{initAudio();if(AC.state==='suspended')AC.resume();if(!window.__ksG){const g=AC.createGain();g.gain.value=1;g.connect(AC.destination);window.__ksG=g;}return window.__ksG;};
+const NN=n=>440*Math.pow(2,(n-69)/12);
+const kb=(f,at,d,v,ty)=>{try{const o=kOut(),t=AC.currentTime+(at||0);d=d||0.35;v=v||0.1;[[1,1],[2.005,0.3],[4.01,0.1]].forEach(([m,a])=>{const os=AC.createOscillator(),g=AC.createGain();os.type=m===1?(ty||'sine'):'sine';os.frequency.value=f*m;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v*a,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+d/Math.sqrt(m));os.connect(g);g.connect(o);os.start(t);os.stop(t+d+0.05);});}catch(e){}};
+const kg=(f1,f2,d,at,v,ty,vib)=>{try{const o=kOut(),t=AC.currentTime+(at||0);const os=AC.createOscillator(),g=AC.createGain();os.type=ty||'sine';os.frequency.setValueAtTime(f1,t);os.frequency.exponentialRampToValueAtTime(f2,t+d*0.8);
+ if(vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=vib;lg.gain.value=f2*0.06;l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+d+0.05);}
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||0.1,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);os.connect(g);g.connect(o);os.start(t);os.stop(t+d+0.05);}catch(e){}};
+const knz=(at,d,v,hp)=>{try{const o=kOut(),t=AC.currentTime+(at||0),s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=hp||3000;g.gain.setValueAtTime(v||0.08,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(o);s.start(t,Math.random()*0.5);s.stop(t+d+0.02);}catch(e){}};
+const PENT=[72,74,76,79,81,84,86,88,91,93,96,98,100];
+const KS={
+ pop:()=>{kg(520,1250,0.07,0,0.09);kb(NN(96),0.04,0.16,0.035);},
+ kira:at=>{[0,4,7,11,12,16].forEach((n,i)=>kb(NN(96+n),(at||0)+i*0.035,0.28,0.03));},
+ good:()=>{kb(NN(88),0,0.3,0.09);kb(NN(93),0.08,0.45,0.09);},
+ perfect:()=>{[84,88,91,96].forEach((n,i)=>kb(NN(n),i*0.06,0.45,0.085));KS.kira(0.22);},
+ miss:()=>{kg(460,200,0.34,0,0.09,'triangle',9);},
+ sing:p=>{kg(NN(76+Math.round((1-p)*12)),NN(79+Math.round((1-p)*12)),0.32,0,0.07,'triangle',6);},
+ mar:f=>{kb(f*2,0,0.28,0.11);kb(f*8,0,0.04,0.02);},
+ shutter:()=>{knz(0,0.06,0.12,2500);knz(0.07,0.05,0.07,4000);kb(NN(100),0.02,0.12,0.03);},
+ focus:()=>{kb(NN(105),0,0.06,0.025);kb(NN(105),0.08,0.06,0.025);},
+ heart:i=>{kb(NN(PENT[Math.min(PENT.length-1,i)]),0,0.3,0.09);kb(NN(PENT[Math.min(PENT.length-1,i)]+12),0.03,0.18,0.03);},
+ fade:()=>{kg(900,600,0.12,0,0.025,'sine');},
+ count:()=>{kb(NN(81),0,0.18,0.08);},
+ go:()=>{kg(700,1500,0.1,0,0.08);kb(NN(93),0.08,0.5,0.09);kb(NN(100),0.12,0.5,0.05);},
+ fanfare:gr=>{const A={S:[72,76,79,84,88,91,96],A:[72,76,79,84,88],B:[72,76,79,84],C:[79,76,72]}[gr]||[79,76,72];A.forEach((n,i)=>kb(NN(n),i*(gr==='C'?0.16:0.075),gr==='C'?0.5:0.4,0.085));if(gr==='S'||gr==='A')KS.kira(A.length*0.075);},
+ up:()=>{kg(500,1700,0.22,0,0.06,'triangle');KS.kira(0.16);},
+ coin:()=>{kb(NN(83),0,0.12,0.08,'triangle');kb(NN(88),0.08,0.45,0.08,'triangle');},
+ zzz:()=>{[79,76,72,67].forEach((n,i)=>kb(NN(n),i*0.26,0.7,0.07));},
+ ev:()=>{kg(800,1600,0.08,0,0.07);kb(NN(96),0.09,0.45,0.07);kb(NN(91),0.2,0.45,0.05);},
+ win:()=>{[72,76,79,84,79,84,88,91,96].forEach((n,i)=>kb(NN(n),i*0.09,0.5,0.08));KS.kira(0.85);},
+ lose:()=>{[76,74,72].forEach((n,i)=>kb(NN(n),i*0.22,0.6,0.07));}};
+window.KS=KS;
+// 育成BGM（うすく流す）
+{const BG=new Audio('iku_bgm.mp3');BG.loop=true;BG.preload='none';let gn=null,on=false,lv=0;
+ const vis=id=>{const e=$(id);return e&&!e.classList.contains('hidden');};
+ const want=()=>vis('ikRes')||(!window.IKU&&(vis('ikOv')||vis('ikMg')||vis('ikEv')));
+ const route=()=>{if(gn)return true;try{initAudio();const s=AC.createMediaElementSource(BG);gn=AC.createGain();gn.gain.value=0;s.connect(gn);gn.connect(AC.destination);return true;}catch(e){return false;}};
+ const set=v=>{if(gn){gn.gain.cancelScheduledValues(AC.currentTime);gn.gain.setTargetAtTime(v,AC.currentTime,0.35);}else BG.volume=v;};
+ const tick=()=>{const w=want();if(w){const v=vis('ikMg')?0.11:0.2;if(!on){on=true;route();if(AC&&AC.state==='suspended')AC.resume();const p=BG.play();if(p&&p.catch)p.catch(()=>{on=false;});}if(v!==lv){lv=v;set(v);}}
+  else if(on){on=false;lv=0;set(0);setTimeout(()=>{if(!on)BG.pause();},900);}};
+ setInterval(tick,250);document.addEventListener('pointerdown',()=>{if(want()&&BG.paused){on=false;tick();}},true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){BG.pause();on=false;}});}
+// ボタンを押したときの「ぷにっ」
+['ikOv','ikEv','ikRes','ikMg'].forEach(id=>$(id).addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.closest('.da-g')&&!b.disabled)KS.pop();}));
 const mgEnd=(A,ratio)=>new Promise(res=>{const gr=grade(ratio),gc={S:'#ffe600',A:'#ff6ad5',B:'#00e5ff',C:'#bbb'}[gr];
  A.insertAdjacentHTML('beforeend',`<div class="mg-res" style="--gc:${gc}"><div class="g">${gr}</div><div class="d">せいこう率 ${Math.round(ratio*100)}%</div><button class="mg-start">OK</button></div>`);
- [0,4,7,12].forEach((n,i)=>setTimeout(()=>tone(660*Math.pow(2,n/12),0.25),i*80));
+ KS.fanfare(gr);
  A.querySelector('.mg-res .mg-start').onclick=()=>{$('ikMg').classList.add('hidden');$('ikMg').innerHTML='';res(ratio);};});
 const MG={
  vo:async()=>{const A=mgOpen('vo','ボーカルレッスン','音程マーカーが緑のゾーンに入った瞬間にタップ！（5回）');
@@ -3361,24 +3407,24 @@ const MG={
   const Z=$('voZ'),Mk=$('voM'),tr=A.querySelector('.vo-tr');let sum=0,round=0,zc=0.5,zh=0.24,t0=performance.now(),sp=1.5,run=true,pos=0;
   const nz=()=>{zh=Math.max(0.1,0.24-round*0.03);zc=zh/2+Math.random()*(1-zh);Z.style.top=((zc-zh/2)*100)+'%';Z.style.height=(zh*100)+'%';sp=1.4+round*0.35;};nz();
   (function lp(){if(!run)return;const t=(performance.now()-t0)/1000;pos=(Math.sin(t*sp*Math.PI)+1)/2;Mk.style.top=(pos*100)+'%';requestAnimationFrame(lp);})();
-  await new Promise(done=>{A.onclick=()=>{const d=Math.abs(pos-zc),q=d<=zh/2?1-0.5*(d/(zh/2)):0;sum+=q;round++;$('mgF').textContent=q>0.8?'🎵 パーフェクト！':q>0?'🎶 グッド！':'💦 ずれちゃった…';tone(q>0?520+q*400:180,0.2,q>0?'sine':'sawtooth');
+  await new Promise(done=>{A.onclick=()=>{const d=Math.abs(pos-zc),q=d<=zh/2?1-0.5*(d/(zh/2)):0;sum+=q;round++;$('mgF').textContent=q>0.8?'🎵 パーフェクト！':q>0?'🎶 グッド！':'💦 ずれちゃった…';if(q>0)KS.sing(pos);if(q>0.8)KS.perfect();else if(q>0)KS.good();else KS.miss();
    if(round>=5){run=false;A.onclick=null;done();}else nz();};});
   return mgEnd(A,sum/5);},
  da:async()=>{const A=mgOpen('da','ダンスレッスン','光ったステップを覚えて、同じ順番でタップ！');
   const AR=[['↑',1],['←',3],['→',5],['↓',7]];A.innerHTML=`<div class="da-g">${[0,1,2,3,4,5,6,7,8].map(i=>{const a=AR.find(x=>x[1]===i);return a?`<button data-k="${i}">${a[0]}</button>`:i===4?`<div class="ct"><img src="${sat('kick')}" alt=""></div>`:'<div></div>';}).join('')}</div>`;
   await mgReady(A);const B=[...A.querySelectorAll('.da-g button')],F={1:523,3:587,5:659,7:784};let ok=0,total=0;
   for(const len of[3,4,5,6]){const seq=Array.from({length:len},()=>AR[Math.floor(Math.random()*4)][1]);$('mgF').textContent=`👀 ${len}ステップ、よく見て…`;B.forEach(b=>b.disabled=true);await sleep(500);
-   for(const k of seq){const b=A.querySelector(`[data-k="${k}"]`);b.classList.add('lit');tone(F[k],0.25);await sleep(420);b.classList.remove('lit');await sleep(130);}
+   for(const k of seq){const b=A.querySelector(`[data-k="${k}"]`);b.classList.add('lit');KS.mar(F[k]);await sleep(420);b.classList.remove('lit');await sleep(130);}
    $('mgF').textContent='👉 同じ順番でタップ！';B.forEach(b=>b.disabled=false);
    const got=await new Promise(done=>{let i=0;B.forEach(b=>b.onclick=()=>{const k=+b.dataset.k;b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),150);
-    if(k===seq[i]){tone(F[k],0.18);i++;if(i>=seq.length){B.forEach(x=>x.onclick=null);done(i);}}else{tone(150,0.3,'sawtooth');B.forEach(x=>x.onclick=null);done(i);}});});
-   ok+=got;total+=len;$('mgF').textContent=got===len?'✨ ばっちり！':'💦 まちがえちゃった…';await sleep(700);}
+    if(k===seq[i]){KS.mar(F[k]);i++;if(i>=seq.length){B.forEach(x=>x.onclick=null);done(i);}}else{KS.miss();B.forEach(x=>x.onclick=null);done(i);}});});
+   ok+=got;total+=len;if(got===len)setTimeout(KS.perfect,150);$('mgF').textContent=got===len?'✨ ばっちり！':'💦 まちがえちゃった…';await sleep(700);}
   return mgEnd(A,ok/total);},
  vi:async()=>{const A=mgOpen('vi','ビジュアルレッスン','ピントがピタッと合った瞬間に「パシャ」！（4枚）');
   A.innerHTML=`<div class="vi-v"><img id="viI" src="${sat('peace')}" alt=""></div><div class="vi-c"><i></i><i></i><i></i><i></i></div><div class="vi-r" id="viR"></div><div class="vi-fl" id="viFl"></div>`;await mgReady(A);
   const I=$('viI'),Rg=$('viR');let sum=0,n=0,t0=performance.now(),run=true,bl=0,sp=1.2;const P=['peace','heart','point','yatta'];
-  (function lp(){if(!run)return;const t=(performance.now()-t0)/1000;bl=Math.abs(Math.sin(t*sp*Math.PI))*10;I.style.filter=`blur(${bl.toFixed(1)}px)`;Rg.style.setProperty('--rc',bl<1.6?'#7dffb0':'#fff');Rg.style.transform=`scale(${1+bl*0.06})`;requestAnimationFrame(lp);})();
-  await new Promise(done=>{A.onclick=()=>{const q=bl<1?1:bl<2.5?0.75:bl<4.5?0.4:0;sum+=q;n++;const fl=$('viFl');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');tone(1800,0.08,'square');
+  (function lp(){if(!run)return;const t=(performance.now()-t0)/1000;bl=Math.abs(Math.sin(t*sp*Math.PI))*10;if(bl<1.2&&!lp.f){lp.f=1;KS.focus();}else if(bl>3)lp.f=0;I.style.filter=`blur(${bl.toFixed(1)}px)`;Rg.style.setProperty('--rc',bl<1.6?'#7dffb0':'#fff');Rg.style.transform=`scale(${1+bl*0.06})`;requestAnimationFrame(lp);})();
+  await new Promise(done=>{A.onclick=()=>{const q=bl<1?1:bl<2.5?0.75:bl<4.5?0.4:0;sum+=q;n++;const fl=$('viFl');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');KS.shutter();setTimeout(()=>{if(q>=1)KS.perfect();else if(q>0.5)KS.good();else if(q>0)KS.heart(2);else KS.miss();},140);
    $('mgF').textContent=q>=1?'📸 最高の1枚！':q>0.5?'📸 いい感じ！':q>0?'📸 ちょっとブレた':'📸 ピンぼけ…';
    if(n>=4){run=false;A.onclick=null;I.style.filter='';done();}else{sp=1.2+n*0.35;I.src=sat(P[n]);}};});
   return mgEnd(A,sum/4);},
@@ -3386,8 +3432,8 @@ const MG={
   await mgReady(A);const C=['#ff2bd6','#00e5ff','#ffe600','#7dff5a','#c77dff'];let hit=0,sp=0;
   await new Promise(done=>{const N=18;let i=0;const tick=()=>{if(i>=N){setTimeout(done,1100);return;}i++;sp++;
    const p=document.createElement('div');p.className='fa-p';p.textContent='🔦';p.style.cssText=`left:${10+Math.random()*80}%;top:${12+Math.random()*76}%;--c:${C[i%5]}`;
-   let gone=false;p.onpointerdown=e=>{e.stopPropagation();if(gone)return;gone=true;hit++;p.classList.add('hit');tone(700+Math.random()*500,0.12);$('mgF').textContent=`💜 ファンサ ${hit}回！`;setTimeout(()=>p.remove(),300);};
-   A.appendChild(p);setTimeout(()=>{if(gone)return;gone=true;p.classList.add('miss');setTimeout(()=>p.remove(),300);},Math.max(700,1200-i*25));setTimeout(tick,Math.max(380,620-i*12));};tick();});
+   let gone=false;p.onpointerdown=e=>{e.stopPropagation();if(gone)return;gone=true;hit++;p.classList.add('hit');KS.heart(hit-1);if(hit%5===0)KS.kira(0.1);$('mgF').textContent=`💜 ファンサ ${hit}回！`;setTimeout(()=>p.remove(),300);};
+   A.appendChild(p);setTimeout(()=>{if(gone)return;gone=true;KS.fade();p.classList.add('miss');setTimeout(()=>p.remove(),300);},Math.max(700,1200-i*25));setTimeout(tick,Math.max(380,620-i*12));};tick();});
   return mgEnd(A,hit/sp);}};
 // ---- ライブ審査 ----
 let SEL={i:-1,d:1};
@@ -3420,7 +3466,7 @@ const _fi=finish;finish=function(){const I=window.IKU,was=state==='play';_fi();i
   <div class="q">ライブのスコア ${base.toLocaleString()}<br>育成ボーナス <b style="color:#fff27a">+${bonus.toLocaleString()}</b><br><span style="font-size:22px;font-weight:900">合計 ${tot.toLocaleString()}</span><br>目標 ${I.tgt.toLocaleString()}</div>
   <div class="rs" style="font-size:16px;color:${ok?'#7dffb0':'#ff9ad8'}">${msg}</div><div class="q">ファン +${fans.toLocaleString()}人</div>
   <button id="ikRet" style="text-align:center">${fin?'エンディングへ ▶':'育成にもどる ▶'}</button></div>`;
- setTimeout(()=>E.classList.remove('hidden'),1600);
+ setTimeout(()=>{E.classList.remove('hidden');ok?KS.win():KS.lose();},1600);
  $('ikRet').onclick=()=>{E.classList.add('hidden');window.__noSB=1;toTitle();$('title').classList.add('hidden');$('ikOv').classList.remove('hidden');$('home').classList.add('hidden');if(fin)ending();else render();};};
 const _tq=toTitle;toTitle=function(){const back=!!window.IKU;window.IKU=null;_tq();if(back){$('title').classList.add('hidden');$('home').classList.add('hidden');$('ikOv').classList.remove('hidden');render();}};
 // ---- エンディング ----
