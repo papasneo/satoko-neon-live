@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-1259';</script>
+<head><script>window.SNL_BUILD='2026.11.29-1314';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -775,7 +775,7 @@ function drawStage(vt,I,pulse,fever,wall,sec){
   }
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
   if(state==='title')return;
-  drawFigure(vt,pulse,I,fever,sec);
+  if(!(window.HWA<0.75))drawFigure(vt,pulse,I,fever,sec);
   const sy=SIGNY(),flick=(I<0.4&&Math.random()<0.04)?0.4:1;
   if(!topBusy(vt))neonText('SATOKO',cx,sy,signFs,fever?hsl(wall*160,1):'#ff2bd6',flick,true);
   g.font=`800 ${Math.max(11,signFs*0.22)}px ${FONT}`;g.fillStyle='#7ff6ff';g.textAlign='center';g.fillText('さとこフィーバー',cx,sy-signFs*0.68);
@@ -869,7 +869,7 @@ function drawFigure(vt,pulse,I,fever,sec){
 function drawHighway(vt,ap,pulse,fever,wall){
   const bot=judgeY+16,hwB=hwJ+(hwJ-hwH)*16/(judgeY-horizonY);
   g.beginPath();g.moveTo(cx-hwH,horizonY);g.lineTo(cx+hwH,horizonY);g.lineTo(cx+hwB,bot);g.lineTo(cx-hwB,bot);g.closePath();
-  const gr=g.createLinearGradient(0,horizonY,0,bot);if(fever){gr.addColorStop(0,`hsla(${wall*120%360},90%,22%,.8)`);gr.addColorStop(1,`hsla(${(wall*120+90)%360},90%,18%,.92)`);}else{gr.addColorStop(0,'rgba(15,0,35,.75)');gr.addColorStop(1,'rgba(45,0,80,.92)');}g.fillStyle=gr;g.fill();
+  const gr=g.createLinearGradient(0,horizonY,0,bot);if(fever){gr.addColorStop(0,`hsla(${wall*120%360},90%,22%,.8)`);gr.addColorStop(1,`hsla(${(wall*120+90)%360},90%,18%,.92)`);}else{gr.addColorStop(0,'rgba(15,0,35,.75)');gr.addColorStop(1,'rgba(45,0,80,.92)');}g.fillStyle=gr;g.globalAlpha=window.HWA==null?1:HWA;g.fill();g.globalAlpha=1;
   g.globalCompositeOperation='lighter';
   const k0=Math.floor(vt/BEAT),k1=k0+Math.ceil(ap/BEAT)+1;
   for(let k=k0;k<=k1;k++){const s=1-(k*BEAT-vt)/ap;if(s<0||s>1)continue;const f=persp(s),y=horizonY+(judgeY-horizonY)*f,hw=hwH+(hwJ-hwH)*f;
@@ -1111,9 +1111,9 @@ function frame(ts){
     const chor=sec==='drop'||sec==='rush';window.BGA=window.BGA==null?0.2:window.BGA;BGA+=((chor?0.8:0.2)-BGA)*Math.min(1,dt*2.5);
     if(chor&&!window.BGC&&state==='play'){flash=Math.max(flash,0.7);flashCol='255,255,255';}window.BGC=chor;
     const z=1.05+0.03*Math.sin(wall*0.18)+(chor?0.015*pulse:0),sc=Math.max(W/bi.naturalWidth,H/bi.naturalHeight)*z,iw=bi.naturalWidth*sc,ih=bi.naturalHeight*sc;
-    g.globalAlpha=BGA;g.drawImage(bi,(W-iw)/2+Math.sin(wall*0.11)*W*0.015,(H-ih)/2,iw,ih);g.globalAlpha=1;
-    if(BGA>0.25){const k=(BGA-0.2)/0.6,gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(10,0,25,'+(0.15*k)+')');gr.addColorStop(0.42,'rgba(10,0,25,'+(0.3*k)+')');gr.addColorStop(1,'rgba(6,0,18,'+(0.72*k)+')');g.fillStyle=gr;g.fillRect(0,0,W,H);}
-    if(window.sideP)sideP(bi,BGA,chor,pulse,wall);}}
+    const SK=window.SATBG&&SATBG[SONG.id]&&bi===SONGBG[SONG.id],kk=SK?Math.max(0,(BGA-0.2)/0.6):0;window.HWA=1-0.6*kk;
+    g.globalAlpha=BGA;g.drawImage(bi,(W-iw)/2+Math.sin(wall*0.11)*W*0.015,(H-ih)/2+H*0.07*kk,iw,ih);g.globalAlpha=1;
+    if(BGA>0.25){const k=(BGA-0.2)/0.6*(window.HWA<1?0.55:1),gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(10,0,25,'+(0.15*k)+')');gr.addColorStop(0.42,'rgba(10,0,25,'+(0.3*k)+')');gr.addColorStop(1,'rgba(6,0,18,'+(0.72*k)+')');g.fillStyle=gr;g.fillRect(0,0,W,H);}}}
   if(shake>0)g.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);
   drawStage(vt,I,pulse*I+0.15,fever,wall,sec);
   if(shake>0)g.setTransform(DPR,0,0,DPR,0,0);
@@ -2997,7 +2997,7 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
  {d:'11.29',t:'ガチャのレア演出に音楽',i:[
   '✨ ガチャでSR・SSRが出るときは専用の音楽が流れて、演出がちょっとためてから開く']},
  {d:'11.29',t:'サビの演出',i:[
-  '📺 サビで背景が明るくなる時、譜面の左右に「さとこスクリーン」が出て、さとこが見えるように']},
+  '🌟 背景にさとこが映る曲は、サビの時に譜面が透けて、背景のさとこが見えるように']},
  {d:'11.29',t:'総合ランキング',i:[
   '👑 総合ランキングを追加（全曲の平均点・遊んだ曲の数・カードの枚数で評価。さいとうロジック）',
   '🕒 ランキングにスコアを登録した日付と時間を表示']},
@@ -3114,7 +3114,8 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
    if(home&&!home.classList.contains('hidden')&&!busy&&!document.getElementById('boot')){$('sorryPop').classList.remove('hidden');try{fxSound('fever');}catch(e){}}
    else if(Date.now()-t0<120000)setTimeout(tick,600);};setTimeout(tick,1500);}
  $('sorryOk').onclick=()=>{store.gifts=store.gifts||{};if(!store.gifts[ID]){store.gifts[ID]=1;addCoin(AMT);save();showCoin();toast(`🪙 ${AMT.toLocaleString()} SatoCoin を受け取ったよ`);}$('sorryPop').classList.add('hidden');};}
-// ---------- サビ中：譜面の左右に「さとこスクリーン」 ----------
+window.SATBG={kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,fever:1,lovemoney:1};
+// ---------- （旧）サビ中：譜面の左右に「さとこスクリーン」※未使用 ----------
 {let SPA=0;
  const rr2=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
  const JK={};const jkImg=id=>{if(!JK[id]){const u=((window.SATOKO_ART||{}).jacket||{})[id];if(!u)return null;const i=new Image();i.src=u;JK[id]=i;}return JK[id];};
