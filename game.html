@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-1103';</script>
+<head><script>window.SNL_BUILD='2026.11.29-1118';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -1490,7 +1490,7 @@ $('rankBtn').addEventListener('pointerdown',rkView);
 $('rankBtn').onclick=()=>{rkView();toast('ランキングを別タブで開きます');};
 const rkHref=()=>{const R=LASTRES,b=$('rkSend');if(!b)return;
   if(!R||!store.name||R.cnt.reduce((a,c)=>a+c,0)!==R.N){b.removeAttribute('href');return;}
-  b.href=RANK_URL+'?'+new URLSearchParams({mode:'submit',data:JSON.stringify({rid:R.rid,pid:store.pid,name:store.name,song:R.song,title:R.title,diff:R.diff,score:R.score,noteSc:R.noteSc,bonus:R.bonus,swings:R.swings,cnt:R.cnt,maxCombo:R.maxCombo,rank:R.rank,badge:window.myBadge?window.myBadge():''})});};
+  b.href=RANK_URL+'?'+new URLSearchParams({mode:'submit',data:JSON.stringify({rid:R.rid,pid:store.pid,name:store.name,song:R.song,title:R.title,diff:R.diff,score:R.score,noteSc:R.noteSc,bonus:R.bonus,swings:R.swings,cnt:R.cnt,maxCombo:R.maxCombo,rank:R.rank,badge:window.myBadge?window.myBadge():'',cards:Object.keys(store.cards||{}).length})});};
 window.__rkHref=rkHref;
 $('rkSend').addEventListener('pointerdown',rkHref);
 $('rkSend').onclick=e=>{const R=LASTRES,b=$('rkSend');
@@ -1507,7 +1507,7 @@ window.rkLab=()=>{const R=LASTRES;if(!store.autoRk)return ['🏆','ランキン�
   if(!store.name)return ['✏️','名前を入れて登録'];
   return RKS.st==='send'?['⏳','登録中…']:RKS.st==='ok'?['🏆',RKS.msg]:RKS.st==='fail'?['⚠️','手動で登録↗']:RKS.st==='same'?['🏆','ランキングを見る↗']:RKS.st==='na'?['🏆','ランキングを見る↗']:['🏆','ランキング↗'];};
 const rkTile=()=>{try{window.rTiles&&rTiles();}catch(e){}};
-const rkBody=R=>({rid:R.rid,pid:store.pid,name:store.name,song:R.song,title:R.title,diff:R.diff,score:R.score,noteSc:R.noteSc,bonus:R.bonus,swings:R.swings,cnt:R.cnt,maxCombo:R.maxCombo,rank:R.rank,badge:window.myBadge?window.myBadge():''});
+const rkBody=R=>({rid:R.rid,pid:store.pid,name:store.name,song:R.song,title:R.title,diff:R.diff,score:R.score,noteSc:R.noteSc,bonus:R.bonus,swings:R.swings,cnt:R.cnt,maxCombo:R.maxCombo,rank:R.rank,badge:window.myBadge?window.myBadge():'',cards:Object.keys(store.cards||{}).length});
 async function autoSend(R){RKS={st:'send',msg:''};rkTile();
   try{const d=await api(null,rkBody(R));if(LASTRES!==R)return;
     if(!d||!d.ok)throw new Error(d&&d.err||'');
@@ -2991,6 +2991,9 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'11.29',t:'総合ランキング',i:[
+  '👑 総合ランキングを追加（全曲の平均点・遊んだ曲の数・カードの枚数で評価。さいとうロジック）',
+  '🕒 ランキングにスコアを登録した日付と時間を表示']},
  {d:'11.29',t:'季節のカード「さとこの1年」',i:[
   '🃏 新カード「さとこの1年」シリーズ10枚（お正月・バレンタイン・お花見・梅雨・夏祭り・海・ハロウィン・読書の秋・クリスマス・誕生日）',
   '🎰 ガチャで出る（クリスマスと誕生日はSSR）＆ショップでも買える']},
