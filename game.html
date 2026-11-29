@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-2332';</script>
+<head><script>window.SNL_BUILD='2026.11.29-2343';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3012,6 +3012,9 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
  {d:'11.29',t:'育成モードの改善',i:[
   '👗 ライブ審査では、いつもの着せ替え・ペンライト・ステージは使わず、育成の衣装で出演',
   '🧭 育成画面がスクロールなしで全部見えるように。右上に「？説明」ボタン',
+  '🏟 背景が会場ごとに変化：ライブハウス → ホール → アリーナ → 武道館 → ドーム',
+  '🎤 ライブ審査まで「あと何回」予定をこなせばいいか、丸でわかるように',
+  '📊 能力バーの長さを数値どおりに（目盛りはランクの区切り）',
   '📝 ライブ審査は「ランク○以上 ＆ 合計○点以上」の両方クリアで合格（ステージごとに条件アップ）',
   '🔙 審査のリザルト画面から曲選択に戻るボタンをなくして、審査結果へもどるボタンに']},
  {d:'11.29',t:'育成モードにBGMとかわいい効果音',i:[
@@ -3184,7 +3187,9 @@ window.SATBG={kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,fe
  window.gRare=()=>{try{GR.currentTime=0;GR.muted=false;GR.play().catch(()=>{});}catch(e){}};}
 // ========== 育成モード β ==========
 {
-const STG=[{n:'地下ライブ',e:'🕯'},{n:'ライブハウス',e:'🎸'},{n:'ホール',e:'🏛'},{n:'武道館',e:'🏯'},{n:'ドーム',e:'🏟'}];
+const STG=[{n:'ライブハウス',e:'🎸'},{n:'ホール',e:'🏛'},{n:'アリーナ',e:'🎪'},{n:'武道館',e:'🏯'},{n:'ドーム',e:'🏟'}];
+const IKBG=['#ff5ab4,#5a1a3a,#1a0610','#ffb35a,#4a1a5a,#14061e','#5ad8ff,#1a2a6a,#060a24','#ffd54a,#6a1a1a,#1e0606','#c77dff,#2a0a6a,#06001e'];
+const bgOf=st=>{const c=IKBG[st].split(',');return `url(art/iku/bg${st}.webp) center/cover no-repeat,radial-gradient(ellipse at 50% 108%,${c[0]}88,transparent 55%),radial-gradient(ellipse at 20% 0%,${c[0]}44,transparent 45%),radial-gradient(ellipse at 80% 0%,${c[0]}44,transparent 45%),linear-gradient(180deg,${c[1]},${c[2]})`;};
 const TGT=[700000,850000,1000000,1150000,1300000];
 const ST={vo:{n:'ボーカル',ic:'🎤',c:'#ff6ad5',d:'ノーツの点アップ',h:'音程マーカーが緑ゾーンに入った瞬間にタップ（5回）'},da:{n:'ダンス',ic:'💃',c:'#00e5ff',d:'コンボ中に加点',h:'光ったステップを覚えて同じ順にタップ（3→6歩）'},vi:{n:'ビジュアル',ic:'✨',c:'#ffe600',d:'フィーバー中に加点',h:'ピントが合った瞬間に「パシャ」（4枚）'},fa:{n:'ファンサ',ic:'💜',c:'#c77dff',d:'ペンライトで加点',h:'光ったペンライトを消える前にタップ（18本）'}};
 const OUTB={maid:'fa',santa:'fa',magical:'vo',fever:'vo',lovemoney:'vo',cyber:'da',esports:'da',gamer:'da',catgamer:'da',denim:'da',gold:'vi',white:'vi',purple:'vi',furisode:'vi',yukata:'vi'};
@@ -3193,6 +3198,8 @@ const newRun=()=>({w:1,stg:0,s:{vo:50,da:50,vi:50,fa:50},hp:100,fans:100,coin:0,
 const R=()=>store.iku;
 const sv=()=>save();
 const RK=[[0,'F'],[80,'E'],[160,'D'],[260,'C'],[380,'B'],[520,'A'],[700,'S'],[900,'SS']];
+const bw=v=>Math.max(4,Math.sqrt(Math.min(MAX,v)/MAX)*100);
+const ticks=()=>RK.slice(1).map(([t,l])=>`<u style="left:${bw(t)}%"><s>${l}</s></u>`).join('');
 const rk=v=>{let i=0;while(i<RK.length-1&&v>=RK[i+1][0])i++;const lo=RK[i][0],hi=i<RK.length-1?RK[i+1][0]:MAX;return {l:RK[i][1],p:Math.min(1,(v-lo)/Math.max(1,hi-lo))};};
 const RQ=['C','C','B','B','A'],RORD=['D','C','B','A','S','S+'],rOK=(have,need)=>RORD.indexOf(have)>=RORD.indexOf(need);
 const cond=st=>`ランク<b>${RQ[st]}</b>以上 ＆ 合計<b>${TGT[st].toLocaleString()}</b>点以上`;
@@ -3217,6 +3224,9 @@ const css=document.createElement('style');css.textContent=`
 .ik-help{position:absolute;right:0;top:0;height:40px;min-width:56px;border:1.5px solid #fff27a;border-radius:999px;background:rgba(40,0,70,.85);color:#fff27a;font:inherit;font-weight:900;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 10px;box-shadow:0 0 10px rgba(255,230,0,.5)}
 .ik-help small{font-size:11px}
 .ik-cos{position:absolute;right:8px;bottom:6px;font-style:normal;font-size:10px;font-weight:800;color:#e8dcff;background:rgba(20,0,40,.6);border-radius:8px;padding:2px 6px}
+.ik-prog .nx{font-size:14px;color:#fff;font-weight:900;display:inline-flex;align-items:center;gap:6px}.ik-prog .nx b{font-size:18px;color:#fff27a;text-shadow:0 0 8px #ffb800}
+.ik-prog .cy{display:inline-flex;align-items:center;gap:4px;font-style:normal}.ik-prog .cy i{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff27a;display:block}.ik-prog .cy i.on{background:#fff27a;box-shadow:0 0 6px #ffe600}.ik-prog .cy i.now{animation:ikNow 1s ease-in-out infinite}.ik-prog .cy em{font-style:normal;font-size:14px}
+@keyframes ikNow{50%{background:rgba(255,242,122,.5)}}
 .ik-prog .cd{font-size:11.5px;color:#fff}.ik-prog .cd b{color:#fff27a}
 .ik-st .nm{white-space:nowrap}
 .ik-st .bar .ds{position:absolute;right:7px;top:0;bottom:0;display:flex;align-items:center;font-size:9.5px;font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
@@ -3226,7 +3236,24 @@ const css=document.createElement('style');css.textContent=`
 .ik-hp .qt{font-size:11.5px!important;padding:7px!important;opacity:.75}
 .ik-cnd{font-size:13px!important;font-weight:900!important}
 #result.ikres #retryBtn,#result.ikres #backBtn,#result.ikres #rTopBack{display:none!important}
-#ikBk{display:none}#result.ikres #ikBk{display:block}
+#ikBk{display:none}
+.ik-top>div{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 4px 8px!important;border:1.5px solid var(--tc)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 30%,#1a0033),rgba(15,0,35,.9) 70%)!important;box-shadow:0 0 10px color-mix(in srgb,var(--tc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+.ik-top>div::before{content:'';position:absolute;left:-30%;top:0;width:30%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:skewX(-20deg);animation:ikShine 4.5s ease-in-out infinite}
+@keyframes ikShine{0%,70%{left:-40%}100%{left:130%}}
+.ik-top .tw{--tc:#00e5ff}.ik-top .ts{--tc:#ff2bd6}.ik-top .tf{--tc:#c77dff}
+.ik-top>div small{font-size:9px!important;letter-spacing:.12em;color:#fff!important;opacity:.85}
+.ik-top>div b{font-size:17px;line-height:1.15;white-space:nowrap;text-shadow:0 0 8px var(--tc)}
+.ik-top .ts b{font-size:clamp(11px,3.6vw,15px)}
+.ik-top>div b em{font-style:normal;font-size:11px;opacity:.75;margin-left:1px}
+.ik-top .pg{position:absolute;left:8px;right:8px;bottom:4px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);display:block}.ik-top .pg i{display:block;height:100%;border-radius:4px;background:var(--tc);box-shadow:0 0 6px var(--tc)}
+.ik-top .pp{position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center;gap:4px}.ik-top .pp i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2)}.ik-top .pp i.on{background:#fff27a;box-shadow:0 0 5px #ffe600}
+.ik-top .fu{position:absolute;right:6px;bottom:3px;font-style:normal;font-size:9px;opacity:.7}
+.ik-ven{position:absolute;left:8px;top:7px;font-style:normal;font-size:10px;font-weight:900;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:2px 7px;z-index:2}
+.ik-stage{background-size:cover}
+.ik-st .bar .tr{position:relative;display:block;height:100%}
+.ik-st .bar .tr>i{position:relative;display:block;height:100%;min-width:6px;border-radius:9px;background:var(--c);box-shadow:0 0 8px var(--c);transition:width .6s}
+.ik-st .bar u{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.35);text-decoration:none;pointer-events:none}
+.ik-st .bar u s{display:none}#result.ikres #ikBk{display:block}
 .ik-wrap{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .ik-h{text-align:center;font-weight:900;font-size:clamp(22px,7vw,30px);text-shadow:0 0 8px #ff2bd6,0 0 20px #ff2bd6;line-height:1.1}
 .ik-h small{display:block;font-size:10px;letter-spacing:.35em;color:#fff27a}
@@ -3334,7 +3361,7 @@ function render(){const W=$('ikW'),r=R();W.classList.remove('fit');
  if(!r||r.done){const best=store.ikBest||{};
   W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE MODE</small>さとこ育成<b>β</b></div>
    <div class="ik-stage"><div class="bub">プロデューサーさん、よろしくお願いします！ いっしょにドームを目指そうね♡</div><img src="${sat('heart')}" alt=""></div>
-   <div class="ev-c" style="width:auto"><div class="t">あそびかた</div><div class="q">・全${WEEKS}週。毎週ひとつ予定を選んで、さとこを育てよう<br>・レッスンはミニゲーム。うまくいくほど能力がぐんと伸びる<br>・4週ごとに「ライブ審査」。いつものライブで、能力の分だけ点数にボーナス！<br>・目標スコアを越えたらステージアップ：地下ライブ → ライブハウス → ホール → 武道館 → ドーム<br>・ステージが上がると、さとこの衣装もグレードアップ！</div></div>
+   <div class="ev-c" style="width:auto"><div class="t">あそびかた</div><div class="q">・全${WEEKS}週。毎週ひとつ予定を選んで、さとこを育てよう<br>・レッスンはミニゲーム。うまくいくほど能力がぐんと伸びる<br>・4週ごとに「ライブ審査」。いつものライブで、能力の分だけ点数にボーナス！<br>・目標スコアを越えたらステージアップ：ライブハウス → ホール → アリーナ → 武道館 → ドーム<br>・ステージが上がると、さとこの衣装もグレードアップ！</div></div>
    ${r&&r.done?`<div class="ik-prog">前回の結果：<b>${esc(r.endName||'')}</b>（ファン ${r.fans.toLocaleString()}人）</div>`:''}
    ${best.fans?`<div class="ik-prog">最高記録：ファン <b>${best.fans.toLocaleString()}</b>人 ／ ${esc(best.end||'')}</div>`:''}
    <button class="ik-big" id="ikNew">育成スタート！<small>新人アイドル さとこ、デビュー！</small></button>
@@ -3342,11 +3369,11 @@ function render(){const W=$('ikW'),r=R();W.classList.remove('fit');
   $('ikNew').onclick=()=>{store.iku=newRun();sv();render();};return;}
  const st=STG[r.stg],aud=r.w%4===0&&r.aud<r.w/4;W.classList.add('fit');
  W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE β</small>さとこ育成</div><button class="ik-help" id="ikHelp">？<small>説明</small></button>
-  <div class="ik-top"><div><small>週</small>${r.w} / ${WEEKS}</div><div><small>ステージ</small>${st.e} ${st.n}</div><div><small>ファン</small>${r.fans.toLocaleString()}</div></div>
-  <div class="ik-stage"><div class="bub">${aud?'いよいよライブ審査…！ がんばるね！':r.hp<30?'ちょっと疲れちゃったかも…':SAY[(r.w*7)%SAY.length]}</div><img src="${sat(aud?'guts':r.hp<30?'turn':'peace')}" alt=""><em class="ik-cos">👗 ${IKCN[Math.min(4,r.stg)]}</em></div>
-  <div class="ik-prog">${aud?'<b>今週はライブ審査！</b>':`次のライブ審査まで あと<b>${4-(r.w%4)}</b>週`}<br><span class="cd">合格条件：${cond(r.stg)}</span></div>
-  <div class="ik-stats">${Object.entries(ST).map(([k,v])=>{const q=rk(r.s[k]);return `<div class="ik-st" style="--c:${v.c}"><div class="nm">${v.ic} ${v.n}</div><div class="bar rb"><em class="rl">${q.l}</em><i style="width:${Math.max(8,q.p*100)}%"></i><span class="ds">${v.d}</span></div><div class="v">${r.s[k]}</div></div>`;}).join('')}
-   <div class="ik-st" style="--c:${r.hp<30?'#ff5a5a':'#7dffb0'}"><div class="nm">💪 体力</div><div class="bar"><i style="width:${r.hp}%"></i><span class="ds">少ないとレッスン効果ダウン</span></div><div class="v">${r.hp}</div></div></div>
+  <div class="ik-top"><div class="tw"><small>📅 WEEK</small><b>${r.w}<em>/${WEEKS}</em></b><i class="pg"><i style="width:${Math.min(100,r.w/WEEKS*100)}%"></i></i></div><div class="ts"><small>${st.e} STAGE</small><b>${st.n}</b><i class="pp">${STG.map((_,i)=>`<i class="${i<=r.stg?'on':''}"></i>`).join('')}</i></div><div class="tf"><small>💜 FANS</small><b>${r.fans.toLocaleString()}</b><em class="fu">人</em></div></div>
+  <div class="ik-stage" style="background:${bgOf(Math.min(4,r.stg))}"><em class="ik-ven">${st.e} ${st.n}</em><div class="bub">${aud?'いよいよライブ審査…！ がんばるね！':r.hp<30?'ちょっと疲れちゃったかも…':SAY[(r.w*7)%SAY.length]}</div><img src="${sat(aud?'guts':r.hp<30?'turn':'peace')}" alt=""><em class="ik-cos">👗 ${IKCN[Math.min(4,r.stg)]}</em></div>
+  <div class="ik-prog">${aud?'<b class="nx">🎤 今週はライブ審査！</b>':`<span class="nx">ライブ審査まで あと<b>${4-(r.w%4)}</b>回 <i class="cy">${[1,2,3].map(i=>`<i class="${i<=(r.w%4)-1?'on':i===r.w%4?'now':''}"></i>`).join('')}<em>🎤</em></i></span>`}<br><span class="cd">合格条件：${cond(r.stg)}</span></div>
+  <div class="ik-stats">${Object.entries(ST).map(([k,v])=>{const q=rk(r.s[k]);return `<div class="ik-st" style="--c:${v.c}"><div class="nm">${v.ic} ${v.n}</div><div class="bar rb"><em class="rl">${q.l}</em><span class="tr"><i style="width:${bw(r.s[k])}%"></i>${ticks()}<span class="ds">${v.d}</span></span></div><div class="v">${r.s[k]}</div></div>`;}).join('')}
+   <div class="ik-st" style="--c:${r.hp<30?'#ff5a5a':'#7dffb0'}"><div class="nm">💪 体力</div><div class="bar"><span class="tr"><i style="width:${r.hp}%"></i><span class="ds">少ないとレッスン効果ダウン</span></span></div><div class="v">${r.hp}</div></div></div>
   ${aud?`<button class="ik-big" id="ikAud">🎤 ライブ審査へ<small>${st.n}のステージで歌おう！</small></button>`:
   `<div class="ik-acts">${Object.entries(ST).map(([k,v])=>`<button data-a="${k}" style="--c:${v.c}"><span>${v.ic}</span>${v.n}<small>体力 -15</small></button>`).join('')}
    <button data-a="work" style="--c:#ffb800"><span>💼</span>お仕事<small>ファン＆コイン</small></button><button data-a="rest" style="--c:#7dffb0"><span>😴</span>おやすみ<small>体力 +45</small></button></div>`}`;
@@ -3518,8 +3545,8 @@ function ending(){const r=R(),dome=r.stg>=4&&r.domeOk;$('ikW').classList.remove(
  const E=dome?['S','ドーム公演 大成功！','満員のドームが、紫のペンライトでいっぱいに。「みんな、ほんとうにありがとう！」——さとこは、だれもが知るトップアイドルになった。',3000]:
   r.stg>=4?['A','ドームの夢','ついにドームのステージへ。まだ満員にはできなかったけど、さとこの目はもう次の夢を見ている。',2000]:
   r.stg===3?['B','武道館アイドル','武道館のステージで歌ったさとこ。「次はドームだね！」ファンの声援が背中を押す。',1200]:
-  r.stg===2?['C','ホールの人気者','ホールを満員にできる人気アイドルに成長。さとこの物語は、まだまだ続く。',800]:
-  ['D','がんばり屋の新人','大きな会場はまだ遠いけど、ライブハウスの最前列には、いつも同じ笑顔のファンがいる。',400];
+  r.stg===2?['C','アリーナの人気者','アリーナを満員にできる人気アイドルに成長。さとこの物語は、まだまだ続く。',800]:
+  ['D','がんばり屋の新人','大きな会場はまだ遠いけど、いつものライブハウスの最前列には、いつも同じ笑顔のファンがいる。',400];
  r.done=1;r.endName=E[1];addCoin(E[3]);const best=store.ikBest||{};if(!best.fans||r.fans>best.fans){store.ikBest={fans:r.fans,end:E[1]};}
  store.ikEnds=store.ikEnds||{};store.ikEnds[E[0]]=1;sv();
  const W=$('ikW');W.innerHTML=`<div class="ik-h"><small>ENDING ${E[0]}</small>${esc(E[1])}</div>
