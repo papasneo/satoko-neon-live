@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-1239';</script>
+<head><script>window.SNL_BUILD='2026.11.29-1246';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -1112,7 +1112,8 @@ function frame(ts){
     if(chor&&!window.BGC&&state==='play'){flash=Math.max(flash,0.7);flashCol='255,255,255';}window.BGC=chor;
     const z=1.05+0.03*Math.sin(wall*0.18)+(chor?0.015*pulse:0),sc=Math.max(W/bi.naturalWidth,H/bi.naturalHeight)*z,iw=bi.naturalWidth*sc,ih=bi.naturalHeight*sc;
     g.globalAlpha=BGA;g.drawImage(bi,(W-iw)/2+Math.sin(wall*0.11)*W*0.015,(H-ih)/2,iw,ih);g.globalAlpha=1;
-    if(BGA>0.25){const k=(BGA-0.2)/0.6,gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(10,0,25,'+(0.15*k)+')');gr.addColorStop(0.42,'rgba(10,0,25,'+(0.3*k)+')');gr.addColorStop(1,'rgba(6,0,18,'+(0.72*k)+')');g.fillStyle=gr;g.fillRect(0,0,W,H);}}}
+    if(BGA>0.25){const k=(BGA-0.2)/0.6,gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(10,0,25,'+(0.15*k)+')');gr.addColorStop(0.42,'rgba(10,0,25,'+(0.3*k)+')');gr.addColorStop(1,'rgba(6,0,18,'+(0.72*k)+')');g.fillStyle=gr;g.fillRect(0,0,W,H);}
+    if(window.sideP)sideP(bi,BGA,chor,pulse,wall);}}
   if(shake>0)g.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);
   drawStage(vt,I,pulse*I+0.15,fever,wall,sec);
   if(shake>0)g.setTransform(DPR,0,0,DPR,0,0);
@@ -2991,6 +2992,8 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'11.29',t:'サビの演出',i:[
+  '📺 サビで背景が明るくなる時、譜面の左右に「さとこスクリーン」が出て、さとこが見えるように']},
  {d:'11.29',t:'総合ランキング',i:[
   '👑 総合ランキングを追加（全曲の平均点・遊んだ曲の数・カードの枚数で評価。さいとうロジック）',
   '🕒 ランキングにスコアを登録した日付と時間を表示']},
@@ -3107,6 +3110,33 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
    if(home&&!home.classList.contains('hidden')&&!busy&&!document.getElementById('boot')){$('sorryPop').classList.remove('hidden');try{fxSound('fever');}catch(e){}}
    else if(Date.now()-t0<120000)setTimeout(tick,600);};setTimeout(tick,1500);}
  $('sorryOk').onclick=()=>{store.gifts=store.gifts||{};if(!store.gifts[ID]){store.gifts[ID]=1;addCoin(AMT);save();showCoin();toast(`🪙 ${AMT.toLocaleString()} SatoCoin を受け取ったよ`);}$('sorryPop').classList.add('hidden');};}
+// ---------- サビ中：譜面の左右に「さとこスクリーン」 ----------
+{let SPA=0;
+ const rr2=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
+ const JK={};const jkImg=id=>{if(!JK[id]){const u=((window.SATOKO_ART||{}).jacket||{})[id];if(!u)return null;const i=new Image();i.src=u;JK[id]=i;}return JK[id];};
+ window.sideP=(bi0,bga,chor,pulse,wall)=>{
+  SPA+=((chor?1:0)-SPA)*0.08;if(SPA<0.02)return;
+  const bi=SONG&&jkImg(SONG.id)||bi0;if(!bi||!bi.complete||!bi.naturalWidth)return;
+  const hwAt=y=>hwH+(hwJ-hwH)*Math.max(0,(y-horizonY))/(judgeY-horizonY);
+  let y0=H*0.115,ph=Math.min(H*0.36,horizonY+H*0.16-y0),pw=0;
+  for(let k=0;k<12;k++){const edge=cx-hwAt(y0+ph)-12-Math.max(0,figR*1.6-(horizonY-y0)*0);pw=Math.min(edge-26,ph*0.72);if(pw>=W*0.22)break;ph*=0.9;}
+  if(pw<W*0.12)return;
+  const col=(SONG&&SONG.col)||'#ff2bd6',iw=bi.naturalWidth,ih=bi.naturalHeight;
+  // 元画像の中央（さとこ）を切り出す
+  const sh=ih*0.96,sw=Math.min(iw,sh*pw/ph),sx=(iw-sw)/2,sy=ih*0.02;
+  for(const side of[-1,1]){
+   const bob=Math.sin(wall*2.2+(side>0?1.6:0))*3,z=1+0.03*pulse;
+   const w=pw*z,h=ph*z,x=side<0?26-(w-pw)/2:W-12-pw-(w-pw)/2,y=y0+bob-(h-ph)/2;
+   g.save();g.globalAlpha=SPA;g.globalCompositeOperation='source-over';
+   g.shadowColor=col;g.shadowBlur=18+14*pulse;rr2(x,y,w,h,12);g.fillStyle='rgba(10,0,25,.9)';g.fill();g.shadowBlur=0;
+   g.save();rr2(x+3,y+3,w-6,h-6,10);g.clip();g.drawImage(bi,sx,sy,sw,sh,x+3,y+3,w-6,h-6);
+   const gl=g.createLinearGradient(x,y,x+w,y+h);gl.addColorStop(0,'rgba(255,255,255,.18)');gl.addColorStop(.35,'rgba(255,255,255,0)');gl.addColorStop(1,'rgba(255,43,214,.12)');g.fillStyle=gl;g.fillRect(x,y,w,h);
+   g.globalAlpha=SPA*0.12;g.fillStyle='#000';for(let yy=y+3;yy<y+h;yy+=4)g.fillRect(x,yy,w,1.5);
+   g.restore();
+   g.globalAlpha=SPA;g.lineWidth=3;g.strokeStyle=col;rr2(x+1.5,y+1.5,w-3,h-3,11);g.stroke();
+   g.lineWidth=1.2;g.strokeStyle='rgba(255,255,255,.85)';rr2(x+4,y+4,w-8,h-8,9);g.stroke();
+   g.font='900 '+Math.max(9,Math.round(w*0.085))+'px sans-serif';g.textAlign='center';g.textBaseline='top';g.fillStyle='#fff';g.shadowColor=col;g.shadowBlur=8;g.fillText('♡ SATOKO ♡',x+w/2,y+h+4);g.shadowBlur=0;
+   g.restore();}};}
 // ---------- Claude版：WEB版（アプリ版）への移行案内 ----------
 if(!/github\.io$/.test(location.hostname)){
   const NEWURL='https://papasneo.github.io/satoko-neon-live/';
