@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-0934';</script>
+<head><script>window.SNL_BUILD='2026.11.29-0947';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2141,7 +2141,7 @@ $('shopClose').onclick=()=>{$('shopOv').classList.add('hidden');showCoin();};
 // クリア報酬
 const coinFor=R=>{if(!R)return 0;const m=[0.6,1,1.4,1.8][R.diff]||1;let c=Math.floor(R.noteSc/10000)*m;
   if(R.clr)c+=[10,20,30,40][R.diff]||20;const fc=R.cnt[3]===0,ap=fc&&R.cnt[1]===0&&R.cnt[2]===0;if(ap)c+=50;else if(fc)c+=20;
-  if(R.story)c*=0.5;return Math.max(1,Math.round(c));};
+  c*=1.5;if(R.story)c*=0.5;return Math.max(1,Math.round(c));};
 const _f6=finish;finish=function(){const prev=LASTRES,dl=store.dly.total;_f6();const R=LASTRES;if(!R||R===prev)return;
   let n=coinFor(R);const dly=store.dly.total>dl?100:0;addCoin(n+dly);
   $('evRes').insertAdjacentHTML('afterbegin',`<span class="r-coin">🪙 +${fmtC(n)} SatoCoin${dly?`（デイリー達成 +${dly}）`:''}</span>${$('evRes').innerHTML?'<br>':''}`);};
@@ -2981,6 +2981,9 @@ PRICE.card.DY=1200;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'11.29',t:'お詫び＆コイン増量',i:[
+  '🙇 メンテナンスのお詫びとして、全員に1,000 SatoCoinをプレゼント',
+  '🪙 曲をプレイしたときにもらえるSatoCoinを1.5倍に']},
  {d:'11.29',t:'新曲「君の推しになりたい」',i:[
   '🎵 新曲「君の推しになりたい」追加（BREAK THE RULESクリアで解放／ショップで購入OK）',
   '🃏 新カード「OS-001 君の推しになりたい」（この曲でBランク以上）']},
@@ -3078,6 +3081,16 @@ PRICE.card.DY=1200;
  $('clogBack').onclick=close;$('clogClose').onclick=close;
  setTimeout(()=>{try{window.dispatchEvent(new Event('resize'));}catch(e){}},50);}
 
+// ---------- お詫び：メンテナンス期間のコイン配布（1人1回） ----------
+{const ID='sorry2611',AMT=1000;
+ document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="sorryPop"><div class="pc" style="border-color:#ffd24a;box-shadow:0 0 30px rgba(255,210,74,.55)"><div class="pk">おしらせ</div><div class="pt">🙇 メンテナンスのお詫び</div>
+ <div class="lb-sub" style="text-align:left;line-height:1.7;font-size:13px;margin:6px 0 10px">メンテナンスの影響で、アクセスしづらい時間がありました。ご迷惑をおかけして、ごめんなさい！<br>お詫びとして、みなさんに <b style="color:#fff27a">${AMT.toLocaleString()} SatoCoin</b> をお届けします。これからも「Satoko Fever」をよろしくね♡</div>
+ <div class="lb-get">🪙 +${AMT.toLocaleString()} SatoCoin</div><button class="btn big" id="sorryOk">受け取る<span class="pl">▶</span></button></div></div>`);
+ if(!(store.gifts||{})[ID]){const t0=Date.now();const tick=()=>{const home=$('home');
+   const busy=[...document.querySelectorAll('.spop')].some(p=>p.id!=='sorryPop'&&!p.classList.contains('hidden'));
+   if(home&&!home.classList.contains('hidden')&&!busy&&!document.getElementById('boot')){$('sorryPop').classList.remove('hidden');try{fxSound('fever');}catch(e){}}
+   else if(Date.now()-t0<120000)setTimeout(tick,600);};setTimeout(tick,1500);}
+ $('sorryOk').onclick=()=>{store.gifts=store.gifts||{};if(!store.gifts[ID]){store.gifts[ID]=1;addCoin(AMT);save();showCoin();toast(`🪙 ${AMT.toLocaleString()} SatoCoin を受け取ったよ`);}$('sorryPop').classList.add('hidden');};}
 // ---------- Claude版：WEB版（アプリ版）への移行案内 ----------
 if(!/github\.io$/.test(location.hostname)){
   const NEWURL='https://papasneo.github.io/satoko-neon-live/';
