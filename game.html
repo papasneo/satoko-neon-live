@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-1314';</script>
+<head><script>window.SNL_BUILD='2026.11.29-1329';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -945,8 +945,17 @@ function drawCrowd(vt,I,fever,wall){
 function firework(x,y){const n=34,l0=Math.floor(Math.random()*5)-1;for(let i=0;i<n;i++){if(parts.length>900)break;const a=i/n*Math.PI*2,sp=110+Math.random()*170;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.9+Math.random()*0.5,max:1.4,l:Math.random()<0.3?-1:l0,gr:130,drag:1});}rings.push({x,y,l:Math.max(0,l0),life:0.4,big:2});}
 function hearts(x,y,n){for(let i=0;i<n;i++){if(parts.length>900)break;const a=-Math.PI/2+(Math.random()-0.5)*2.2,sp=90+Math.random()*160;parts.push({x:x+(Math.random()-0.5)*40,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1+Math.random()*0.5,max:1.5,heart:1,gr:-30,drag:1,c:['#ff6ad5','#c77dff','#fff','#ff2bd6'][i%4]});}}
 const SPR=l=>l<0?GLOW_W:l===4?GLOW_AURA:GLOW[l];
+let PFA=0;
 function drawPads(vt,pulse,fever,wall){
   const y0=judgeY+18,y1=H-8,lw=hwJ*2/NL,lp=LPAL[LIT.id];if(y1-y0<30)return;
+  {const on=state==='play'&&(fever||window.BGC);PFA+=((on?1:0)-PFA)*0.06;
+   if(PFA>0.02){const bi=Math.floor(vt/BAR),pose=['heart','peace','yatta','point'][((bi%4)+4)%4],S=SKX(),I=SKIX()[pose];
+    if(S[pose]&&I&&I.complete&&I.naturalWidth){const iw=I.naturalWidth,ih=I.naturalHeight,sh=ih*0.46,ph=y1-y0,dh=ph*1.08,dw=dh*iw/sh,bob=Math.sin(vt/BEAT*Math.PI*2)*3*(0.5+pulse);
+     const lx=cx-hwJ,rw=hwJ*2;g.save();rr(lx,y0,rw,ph,14);g.clip();
+     const bg=g.createLinearGradient(0,y0,0,y1);bg.addColorStop(0,'rgba(255,43,214,'+(0.25*PFA)+')');bg.addColorStop(1,'rgba(120,40,255,'+(0.35*PFA)+')');g.fillStyle=bg;g.fillRect(lx,y0,rw,ph);
+     g.globalAlpha=PFA*0.95;g.shadowColor=fever?'#fff27a':'#ff6ad5';g.shadowBlur=18;
+     for(const k of [-1,1]){if(rw<dw*2.3&&k>0)break;const ox=rw>=dw*2.3?k*rw*0.25:0;g.drawImage(I,0,0,iw,sh,cx+ox-dw/2,y0+ph-dh+4+bob,dw,dh);}
+     g.restore();g.globalAlpha=1;}}}
   for(let l=0;l<NL;l++){const x=cx+(l-NL/2)*lw+(NL>4?3:4),w=lw-(NL>4?6:8),f=laneFlash[l];
     const col=fever?hsl(wall*200+l*60,1):lp?lp[l%3]:COL[l],rgb=fever||lp?null:RGB[l];
     g.globalAlpha=0.1+0.35*f;g.fillStyle=col;rr(x,y0,w,y1-y0,14);g.fill();
@@ -1064,7 +1073,7 @@ function drawHud(t,wall,dt){
   if(G.fcT){const a=wn-G.fcT;const ap2=G.cnt[1]+G.cnt[2]===0;neonText(ap2?'ALL PERFECT!!':'FULL COMBO!!',cx,H*0.45,Math.min(W*0.15,72)*(a<0.25?2-a*4:1+0.05*Math.sin(a*12)),hsl(wall*300,1),1,true,W*0.95);
     if(Math.random()<0.08)firework(W*(0.1+0.8*Math.random()),H*(0.08+0.45*Math.random()));}
   // gauges on both edges
-  const fill=G.fever?1:Math.min(1,G.combo/30);drawGauge(gx,fill,G.fever,wall);drawGauge(W-gx,fill,G.fever,wall);
+  
   // left: combo
   if(G.combo>=2){const s=(46+Math.min(16,G.combo/12))*(1+comboPop*(G.fever?0.35:0.2));
     neonText(String(G.combo),lx,yC,s,G.fever?hsl(wall*200,1):'#00e5ff',0.95,true,sideW);
@@ -1084,7 +1093,12 @@ function drawHud(t,wall,dt){
   g.font=`800 11px ${FONT}`;g.fillStyle='#7ff6ff';g.fillText(DIFFS[diff].name,12,42);
   if(G.judged){g.textAlign='right';g.fillText((G.wsum/G.judged*100).toFixed(1)+'%',W-12,62);}
   const pr=Math.max(0,Math.min(1,t/SONG_LEN));
-  g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,0,W,3);const pg=g.createLinearGradient(0,0,W,0);pg.addColorStop(0,'#00e5ff');pg.addColorStop(1,'#ff2bd6');g.fillStyle=pg;g.fillRect(0,0,W*pr,3);
+  {const bx=12,bw=W-24,by=5,bh=6;g.fillStyle='rgba(255,255,255,.14)';rr(bx,by,bw,bh,3);g.fill();
+   if(!G.secs){G.secs=[];let st=-1;for(let b=0;b<=NBARS;b++){const d=b<NBARS&&META[b]&&META[b].s==='drop';if(d&&st<0)st=b;if(!d&&st>=0){G.secs.push([st*BAR,b*BAR]);st=-1;}}}
+   for(const [a,b2] of G.secs){if(a>=SONG_LEN)continue;const xa=bx+bw*a/SONG_LEN,xb=bx+bw*Math.min(1,b2/SONG_LEN);g.fillStyle='rgba(255,210,74,.45)';rr(xa,by,Math.max(2,xb-xa),bh,3);g.fill();}
+   const pg=g.createLinearGradient(bx,0,bx+bw,0);pg.addColorStop(0,'#00e5ff');pg.addColorStop(1,'#ff2bd6');g.fillStyle=pg;if(bw*pr>1){rr(bx,by,bw*pr,bh,3);g.fill();}
+   const hx=bx+bw*pr;g.shadowColor='#fff';g.shadowBlur=8;g.fillStyle='#fff';g.beginPath();g.arc(hx,by+bh/2,5,0,Math.PI*2);g.fill();g.shadowBlur=0;
+   const mm=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');g.font=`800 10px ${FONT}`;g.textAlign='left';g.textBaseline='top';g.fillStyle='rgba(255,255,255,.85)';g.fillText(mm(Math.max(0,t))+' / '+mm(SONG_LEN),bx+110,by+bh+3);}
 }
 
 function frame(ts){
@@ -2994,6 +3008,10 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'11.29',t:'ライブ画面の改善',i:[
+  '📊 曲の進み具合バー（サビの位置つき）と経過時間を画面上に表示',
+  '🧹 左右に出ていたもう1つのバーを消して、ゲージ1本に',
+  '💖 サビ・フィーバー中は、下のタップ部分にさとこの顔が登場']},
  {d:'11.29',t:'ガチャのレア演出に音楽',i:[
   '✨ ガチャでSR・SSRが出るときは専用の音楽が流れて、演出がちょっとためてから開く']},
  {d:'11.29',t:'サビの演出',i:[
