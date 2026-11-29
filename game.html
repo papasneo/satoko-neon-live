@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-2346';</script>
+<head><script>window.SNL_BUILD='2026.11.29-2350';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3013,6 +3013,7 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
   '👗 ライブ審査では、いつもの着せ替え・ペンライト・ステージは使わず、育成の衣装で出演',
   '🧭 育成画面がスクロールなしで全部見えるように。右上に「？説明」ボタン',
   '🏟 背景が会場ごとに変化：ライブハウス → ホール → アリーナ → 武道館 → ドーム',
+  '🏷 名前を「さとこ育成モード」に。スタート画面もスクロールなしで始められるように',
   '🧑‍⚖️ ライブ審査の曲は審査員が選ぶ形に',
   '🎚 難易度は育成スタート時に選ぶ（EASY／NORMAL／HARD）',
   '🎤 ライブ審査まで「あと何回」予定をこなせばいいか、丸でわかるように',
@@ -3244,6 +3245,9 @@ const css=document.createElement('style');css.textContent=`
 .ik-pick img{width:min(58vw,230px);aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 0 18px #ff2bd6;display:block;margin:0 auto}
 .ik-pick .nm{font-weight:900;font-size:20px;margin-top:8px;text-shadow:0 0 10px #ff2bd6}.ik-pick .sb{font-size:11px;color:#d9c9ff;font-weight:700}
 @keyframes ikPick{0%{transform:scale(.6) rotate(-4deg);opacity:0}100%{transform:none;opacity:1}}
+.ik-how{background:rgba(20,0,40,.7);border:1.5px solid rgba(255,154,216,.6);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:800;line-height:1.4}
+.ik-wrap.fit .ik-note{font-size:10px;line-height:1.3}
+.ik-wrap.fit .ik-diffs button{padding:7px 16px}
 #ikBk{display:none}
 .ik-top>div{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 4px 8px!important;border:1.5px solid var(--tc)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 30%,#1a0033),rgba(15,0,35,.9) 70%)!important;box-shadow:0 0 10px color-mix(in srgb,var(--tc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
 .ik-top>div::before{content:'';position:absolute;left:-30%;top:0;width:30%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:skewX(-20deg);animation:ikShine 4.5s ease-in-out infinite}
@@ -3356,7 +3360,7 @@ const css=document.createElement('style');css.textContent=`
 document.body.insertAdjacentHTML('beforeend',`<div id="ikOv" class="hidden"><button class="tback" id="ikBack">‹ もどる</button><div class="ik-wrap" id="ikW"></div></div>
 <div id="ikMg" class="hidden"></div><div id="ikEv" class="hidden"></div><div id="ikRes" class="hidden"></div>`);
 // タイトルのボタン
-{const row=document.querySelector('#home .hm-main');if(row){const w=document.createElement('div');w.className='hm-w';w.innerHTML='<button class="mb" id="hmIku"><em class="beta">β</em><span class="ic">🌟</span><span class="lb">育成</span><span class="sb">さとこを育てる</span></button>';row.appendChild(w);
+{const row=document.querySelector('#home .hm-main');if(row){const w=document.createElement('div');w.className='hm-w';w.innerHTML='<button class="mb" id="hmIku"><em class="beta">β</em><span class="ic">🌟</span><span class="lb">育成モード</span><span class="sb">さとこを育てる</span></button>';row.appendChild(w);
   $('hmIku').onclick=e=>{e.stopPropagation();openIku();};}}
 const IKC=[null,'denim','purple','gold','saikyo'],IKCN=['いつもの私服','デニムスタイル','紫オーラ','ゴールドオーラ','最強ステージ衣装'];
 const sat=p=>{const r=R(),c=r?IKC[Math.min(4,r.stg)]:null,S=c&&SKINS[c]?SKINS[c]:SPRD;return (S[p]||S.heart||SPRD.heart).d;};
@@ -3367,18 +3371,17 @@ $('ikBack').onclick=closeIku;
 const SAY=['今日もがんばろ！','みんなに会いたいな〜','ちょっと緊張してる…','攻略法、考えてきたよ！','紫のオーラ、出てる？','もっと上を目指したい！'];
 function render(){const W=$('ikW'),r=R();W.classList.remove('fit');
  if(!r||r.done){const best=store.ikBest||{};
-  W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE MODE</small>さとこ育成<b>β</b></div>
+  W.classList.add('fit');W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE MODE β</small>さとこ育成モード</div>
    <div class="ik-stage"><div class="bub">プロデューサーさん、よろしくお願いします！ いっしょにドームを目指そうね♡</div><img src="${sat('heart')}" alt=""></div>
-   <div class="ev-c" style="width:auto"><div class="t">あそびかた</div><div class="q">・全${WEEKS}週。毎週ひとつ予定を選んで、さとこを育てよう<br>・レッスンはミニゲーム。うまくいくほど能力がぐんと伸びる<br>・4週ごとに「ライブ審査」。いつものライブで、能力の分だけ点数にボーナス！<br>・目標スコアを越えたらステージアップ：ライブハウス → ホール → アリーナ → 武道館 → ドーム<br>・ステージが上がると、さとこの衣装もグレードアップ！</div></div>
-   ${r&&r.done?`<div class="ik-prog">前回の結果：<b>${esc(r.endName||'')}</b>（ファン ${r.fans.toLocaleString()}人）</div>`:''}
-   ${best.fans?`<div class="ik-prog">最高記録：ファン <b>${best.fans.toLocaleString()}</b>人 ／ ${esc(best.end||'')}</div>`:''}
-   <div class="ik-prog"><b>難易度をえらんでね</b>（ライブ審査はこの難易度で遊ぶよ）</div><div class="ik-diffs" id="ikNd">${['EASY','NORMAL','HARD'].map((n,d)=>`<button data-d="${d}" class="${SEL.nd===d?'on':''}">${n}</button>`).join('')}</div>
+   <div class="ik-how"><div>📅 全${WEEKS}週、毎週ひとつ予定を選ぶ</div><div>🎮 レッスンはミニゲーム。うまいほど能力アップ</div><div>🎤 4週ごとにライブ審査。能力の分だけ点数ボーナス</div><div>🏟 合格でステージアップ！ ライブハウス → ドームへ</div></div>
+   ${r&&r.done?`<div class="ik-prog">前回：<b>${esc(r.endName||'')}</b>（ファン ${r.fans.toLocaleString()}人）</div>`:best.fans?`<div class="ik-prog">最高記録：ファン <b>${best.fans.toLocaleString()}</b>人 ／ ${esc(best.end||'')}</div>`:''}
+   <div class="ik-prog"><b>難易度をえらんでね</b>（ライブ審査はこの難易度）</div><div class="ik-diffs" id="ikNd">${['EASY','NORMAL','HARD'].map((n,d)=>`<button data-d="${d}" class="${SEL.nd===d?'on':''}">${n}</button>`).join('')}</div>
    <button class="ik-big" id="ikNew">育成スタート！<small>新人アイドル さとこ、デビュー！</small></button>
-   <div class="ik-note">※育成モードはβ版です。能力ボーナスは育成のライブ審査の中だけで、ふだんのLIVEのスコアやランキングには影響しません。</div>`;
+   <div class="ik-note">※能力ボーナスは育成のライブ審査の中だけ。ふだんのLIVEには影響しません</div>`;
   W.querySelectorAll('#ikNd button').forEach(b=>b.onclick=()=>{SEL.nd=+b.dataset.d;W.querySelectorAll('#ikNd button').forEach(x=>x.classList.toggle('on',x===b));});
   $('ikNew').onclick=()=>{store.iku=newRun();store.iku.diff=SEL.nd;sv();render();};return;}
  const st=STG[r.stg],aud=r.w%4===0&&r.aud<r.w/4;W.classList.add('fit');
- W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE β</small>さとこ育成</div><button class="ik-help" id="ikHelp">？<small>説明</small></button>
+ W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE MODE β</small>さとこ育成モード</div><button class="ik-help" id="ikHelp">？<small>説明</small></button>
   <div class="ik-top"><div class="tw"><small>📅 WEEK</small><b>${r.w}<em>/${WEEKS}</em></b><i class="pg"><i style="width:${Math.min(100,r.w/WEEKS*100)}%"></i></i></div><div class="ts"><small>${st.e} STAGE</small><b>${st.n}</b><i class="pp">${STG.map((_,i)=>`<i class="${i<=r.stg?'on':''}"></i>`).join('')}</i></div><div class="tf"><small>💜 FANS</small><b>${r.fans.toLocaleString()}</b><em class="fu">人</em></div></div>
   <div class="ik-stage" style="background:${bgOf(Math.min(4,r.stg))}"><em class="ik-ven">${st.e} ${st.n}</em><div class="bub">${aud?'いよいよライブ審査…！ がんばるね！':r.hp<30?'ちょっと疲れちゃったかも…':SAY[(r.w*7)%SAY.length]}</div><img src="${sat(aud?'guts':r.hp<30?'turn':'peace')}" alt=""><em class="ik-cos">👗 ${IKCN[Math.min(4,r.stg)]}</em></div>
   <div class="ik-prog">${aud?'<b class="nx">🎤 今週はライブ審査！</b>':`<span class="nx">ライブ審査まで あと<b>${4-(r.w%4)}</b>回 <i class="cy">${[1,2,3].map(i=>`<i class="${i<=(r.w%4)-1?'on':i===r.w%4?'now':''}"></i>`).join('')}<em>🎤</em></i></span>`}<br><span class="cd">合格条件：${cond(r.stg)}</span></div>
