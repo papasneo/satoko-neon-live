@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-2343';</script>
+<head><script>window.SNL_BUILD='2026.11.29-2346';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3013,6 +3013,8 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
   '👗 ライブ審査では、いつもの着せ替え・ペンライト・ステージは使わず、育成の衣装で出演',
   '🧭 育成画面がスクロールなしで全部見えるように。右上に「？説明」ボタン',
   '🏟 背景が会場ごとに変化：ライブハウス → ホール → アリーナ → 武道館 → ドーム',
+  '🧑‍⚖️ ライブ審査の曲は審査員が選ぶ形に',
+  '🎚 難易度は育成スタート時に選ぶ（EASY／NORMAL／HARD）',
   '🎤 ライブ審査まで「あと何回」予定をこなせばいいか、丸でわかるように',
   '📊 能力バーの長さを数値どおりに（目盛りはランクの区切り）',
   '📝 ライブ審査は「ランク○以上 ＆ 合計○点以上」の両方クリアで合格（ステージごとに条件アップ）',
@@ -3211,6 +3213,7 @@ const css=document.createElement('style');css.textContent=`
 #ikOv.hidden,#ikMg.hidden,#ikEv.hidden,#ikRes.hidden{display:none}
 #ikOv{padding-top:calc(10px + env(safe-area-inset-top))!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
 #ikOv .ik-h{min-height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 92px}
+#ikOv .ik-h b{align-self:center;margin:2px 0 0}
 .ik-wrap{position:relative}
 .ik-wrap.fit{height:100%;gap:7px}
 .ik-wrap.fit .ik-h{font-size:22px;flex:0 0 auto}
@@ -3236,6 +3239,11 @@ const css=document.createElement('style');css.textContent=`
 .ik-hp .qt{font-size:11.5px!important;padding:7px!important;opacity:.75}
 .ik-cnd{font-size:13px!important;font-weight:900!important}
 #result.ikres #retryBtn,#result.ikres #backBtn,#result.ikres #rTopBack{display:none!important}
+.ik-pick{position:relative;text-align:center;background:linear-gradient(160deg,rgba(255,43,214,.25),rgba(20,0,40,.85));border:2px solid #fff27a;border-radius:18px;padding:12px;box-shadow:0 0 18px rgba(255,230,0,.45);animation:ikPick .6s cubic-bezier(.2,1.4,.4,1)}
+.ik-pick .jt{font-weight:900;font-size:13px;color:#fff27a;margin-bottom:8px}
+.ik-pick img{width:min(58vw,230px);aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 0 18px #ff2bd6;display:block;margin:0 auto}
+.ik-pick .nm{font-weight:900;font-size:20px;margin-top:8px;text-shadow:0 0 10px #ff2bd6}.ik-pick .sb{font-size:11px;color:#d9c9ff;font-weight:700}
+@keyframes ikPick{0%{transform:scale(.6) rotate(-4deg);opacity:0}100%{transform:none;opacity:1}}
 #ikBk{display:none}
 .ik-top>div{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 4px 8px!important;border:1.5px solid var(--tc)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 30%,#1a0033),rgba(15,0,35,.9) 70%)!important;box-shadow:0 0 10px color-mix(in srgb,var(--tc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
 .ik-top>div::before{content:'';position:absolute;left:-30%;top:0;width:30%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:skewX(-20deg);animation:ikShine 4.5s ease-in-out infinite}
@@ -3248,7 +3256,7 @@ const css=document.createElement('style');css.textContent=`
 .ik-top .pg{position:absolute;left:8px;right:8px;bottom:4px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);display:block}.ik-top .pg i{display:block;height:100%;border-radius:4px;background:var(--tc);box-shadow:0 0 6px var(--tc)}
 .ik-top .pp{position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center;gap:4px}.ik-top .pp i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2)}.ik-top .pp i.on{background:#fff27a;box-shadow:0 0 5px #ffe600}
 .ik-top .fu{position:absolute;right:6px;bottom:3px;font-style:normal;font-size:9px;opacity:.7}
-.ik-ven{position:absolute;left:8px;top:7px;font-style:normal;font-size:10px;font-weight:900;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:2px 7px;z-index:2}
+.ik-ven{position:absolute;left:8px;bottom:6px;font-style:normal;font-size:10px;font-weight:900;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:2px 7px;z-index:2}
 .ik-stage{background-size:cover}
 .ik-st .bar .tr{position:relative;display:block;height:100%}
 .ik-st .bar .tr>i{position:relative;display:block;height:100%;min-width:6px;border-radius:9px;background:var(--c);box-shadow:0 0 8px var(--c);transition:width .6s}
@@ -3364,9 +3372,11 @@ function render(){const W=$('ikW'),r=R();W.classList.remove('fit');
    <div class="ev-c" style="width:auto"><div class="t">あそびかた</div><div class="q">・全${WEEKS}週。毎週ひとつ予定を選んで、さとこを育てよう<br>・レッスンはミニゲーム。うまくいくほど能力がぐんと伸びる<br>・4週ごとに「ライブ審査」。いつものライブで、能力の分だけ点数にボーナス！<br>・目標スコアを越えたらステージアップ：ライブハウス → ホール → アリーナ → 武道館 → ドーム<br>・ステージが上がると、さとこの衣装もグレードアップ！</div></div>
    ${r&&r.done?`<div class="ik-prog">前回の結果：<b>${esc(r.endName||'')}</b>（ファン ${r.fans.toLocaleString()}人）</div>`:''}
    ${best.fans?`<div class="ik-prog">最高記録：ファン <b>${best.fans.toLocaleString()}</b>人 ／ ${esc(best.end||'')}</div>`:''}
+   <div class="ik-prog"><b>難易度をえらんでね</b>（ライブ審査はこの難易度で遊ぶよ）</div><div class="ik-diffs" id="ikNd">${['EASY','NORMAL','HARD'].map((n,d)=>`<button data-d="${d}" class="${SEL.nd===d?'on':''}">${n}</button>`).join('')}</div>
    <button class="ik-big" id="ikNew">育成スタート！<small>新人アイドル さとこ、デビュー！</small></button>
    <div class="ik-note">※育成モードはβ版です。能力ボーナスは育成のライブ審査の中だけで、ふだんのLIVEのスコアやランキングには影響しません。</div>`;
-  $('ikNew').onclick=()=>{store.iku=newRun();sv();render();};return;}
+  W.querySelectorAll('#ikNd button').forEach(b=>b.onclick=()=>{SEL.nd=+b.dataset.d;W.querySelectorAll('#ikNd button').forEach(x=>x.classList.toggle('on',x===b));});
+  $('ikNew').onclick=()=>{store.iku=newRun();store.iku.diff=SEL.nd;sv();render();};return;}
  const st=STG[r.stg],aud=r.w%4===0&&r.aud<r.w/4;W.classList.add('fit');
  W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE β</small>さとこ育成</div><button class="ik-help" id="ikHelp">？<small>説明</small></button>
   <div class="ik-top"><div class="tw"><small>📅 WEEK</small><b>${r.w}<em>/${WEEKS}</em></b><i class="pg"><i style="width:${Math.min(100,r.w/WEEKS*100)}%"></i></i></div><div class="ts"><small>${st.e} STAGE</small><b>${st.n}</b><i class="pp">${STG.map((_,i)=>`<i class="${i<=r.stg?'on':''}"></i>`).join('')}</i></div><div class="tf"><small>💜 FANS</small><b>${r.fans.toLocaleString()}</b><em class="fu">人</em></div></div>
@@ -3505,17 +3515,17 @@ const MG={
    A.appendChild(p);setTimeout(()=>{if(gone)return;gone=true;KS.fade();p.classList.add('miss');setTimeout(()=>p.remove(),300);},Math.max(700,1200-i*25));setTimeout(tick,Math.max(380,620-i*12));};tick();});
   return mgEnd(A,hit/sp);}};
 // ---- ライブ審査 ----
-let SEL={i:-1,d:1};
-function audSelect(){const W=$('ikW');W.classList.remove('fit');const r=R(),L=SONGS.map((s,i)=>({s,i})).filter(x=>songOk(x.s));if(SEL.i<0||!songOk(SONGS[SEL.i]))SEL.i=L[0].i;
+let SEL={i:-1,d:1,nd:1};
+function audSelect(){const W=$('ikW');W.classList.remove('fit');const r=R(),L=SONGS.map((s,i)=>({s,i})).filter(x=>songOk(x.s));
+ if(r.audW!==r.w||!SONGS[r.audI]||!songOk(SONGS[r.audI])){const h=r.audH||[];let C=L.filter(x=>!h.includes(SONGS[x.i].id));if(!C.length)C=L;const x=C[Math.floor(Math.random()*C.length)];r.audW=r.w;r.audI=x.i;r.audH=[...h,SONGS[x.i].id].slice(-Math.max(1,L.length-1));sv();}
+ SEL.i=r.audI;SEL.d=r.diff==null?1:r.diff;const S0=SONGS[SEL.i];
  const jk=id=>((window.SATOKO_ART||{}).jacket||{})[id]||'';
  W.innerHTML=`<div class="ik-h"><small>LIVE AUDITION</small>ライブ審査</div>
   <div class="ik-prog">${STG[r.stg].e} ${STG[r.stg].n}のステージ<br><span class="cd">合格条件：${cond(r.stg)}</span><br><small>※ランクは育成ボーナスなしのスコアで判定</small></div>
   <div class="ik-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;font-weight:800;line-height:1.5"><div style="grid-column:1/-1;color:#fff27a">能力ボーナス（今回のライブだけ）</div>${Object.entries(ST).map(([k,v])=>`<div>${v.ic} ${v.d}<br><b style="color:${v.c}">ランク${rk(r.s[k]).l}（${r.s[k]}）</b></div>`).join('')}</div>
-  <div class="ik-diffs">${['EASY','NORMAL','HARD','EXPERT'].map((n,d)=>`<button data-d="${d}" class="${SEL.d===d?'on':''}">${n}</button>`).join('')}</div>
-  <div class="ik-songs">${L.map(x=>`<button data-i="${x.i}" class="${SEL.i===x.i?'on':''}"><img src="${jk(x.s.id)}" alt="">${esc(x.s.title)}</button>`).join('')}</div>
+  <div class="ik-prog">難易度：<b>${['EASY','NORMAL','HARD','EXPERT'][SEL.d]}</b>（育成スタート時に決めたよ）</div>
+  <div class="ik-pick"><div class="jt">🧑‍⚖️ 審査員「今週の審査楽曲はこちら！」</div><img src="${jk(S0.id)}" alt=""><div class="nm">${esc(S0.title)}</div><div class="sb">${esc(S0.sub||'')}</div></div>
   <button class="ik-big" id="ikGo">🎤 このライブで審査を受ける</button><div style="display:flex;justify-content:center"><button class="ik-sub" id="ikCan">もどる</button></div>`;
- W.querySelectorAll('.ik-songs button').forEach(b=>b.onclick=()=>{SEL.i=+b.dataset.i;audSelect();});
- W.querySelectorAll('.ik-diffs button').forEach(b=>b.onclick=()=>{SEL.d=+b.dataset.d;if(SEL.d===3&&!expOk(SONGS[SEL.i]))SEL.d=2;audSelect();});
  $('ikCan').onclick=render;$('ikGo').onclick=()=>startAud(SEL.i,SEL.d);}
 function startAud(i,d){const r=R();window.IKU={s:{...r.s},tgt:TGT[r.stg],rq:RQ[r.stg]};{const c=IKC[Math.min(4,r.stg)];ikEq({id:'ik',nm:IKCN[Math.min(4,r.stg)],line:['#ff2bd6','#5aa9ff','#b04cff','#ffd54a','#ff2bd6'][Math.min(4,r.stg)],spr:c&&SKINS[c]?c:null});}
  $('ikOv').classList.add('hidden');$('home').classList.add('hidden');$('title').classList.remove('hidden');
