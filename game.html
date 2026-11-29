@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.29-1118';</script>
+<head><script>window.SNL_BUILD='2026.11.29-1239';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -1300,7 +1300,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)close()
 /* ---------- タイトル／設定／CD選曲 ---------- */
 {
 // 画像が届いたらここにファイル名を入れる（空ならCSSの仮デザインで表示）
-const ART={home:'art/home.webp',select:'art/select.webp',settings:'art/settings.webp',jacket:{kyun:'art/jacket_kyun.webp',sokures:'art/jacket_sokures.webp',sukisuki:'art/jacket_sukisuki.webp',secret4:'art/jacket_secret4.webp',saikyo:'art/jacket_saikyo.webp',kizuite:'art/jacket_kizuite.webp',shuden:'art/jacket_shuden.webp',aikudasaimase:'art/jacket_aikudasaimase.webp',utage:'art/jacket_utage.webp',nightdrive:'art/jacket_nightdrive.webp',myway:'art/jacket_myway.webp',fever:'art/jacket_fever.webp',lovemoney:'art/jacket_lovemoney.webp',breaktherules:'art/jacket_breaktherules.webp',oshi:'art/jacket_oshi.webp'},songbg:{myway:'art/visual_myway.webp',fever:'art/visual_fever.webp',lovemoney:'art/visual_lovemoney.webp',breaktherules:'art/visual_breaktherules.webp',oshi:'art/visual_oshi.webp',nightdrive:'art/visual_nightdrive.webp',utage:'art/visual_utage.webp',kizuite:'art/visual_kizuite.webp',shuden:'art/visual_shuden.webp',aikudasaimase:'art/visual_aikudasaimase.webp'}};
+const ART={home:'art/home_stage.webp',select:'art/select.webp',settings:'art/settings.webp',jacket:{kyun:'art/jacket_kyun.webp',sokures:'art/jacket_sokures.webp',sukisuki:'art/jacket_sukisuki.webp',secret4:'art/jacket_secret4.webp',saikyo:'art/jacket_saikyo.webp',kizuite:'art/jacket_kizuite.webp',shuden:'art/jacket_shuden.webp',aikudasaimase:'art/jacket_aikudasaimase.webp',utage:'art/jacket_utage.webp',nightdrive:'art/jacket_nightdrive.webp',myway:'art/jacket_myway.webp',fever:'art/jacket_fever.webp',lovemoney:'art/jacket_lovemoney.webp',breaktherules:'art/jacket_breaktherules.webp',oshi:'art/jacket_oshi.webp'},songbg:{myway:'art/visual_myway.webp',fever:'art/visual_fever.webp',lovemoney:'art/visual_lovemoney.webp',breaktherules:'art/visual_breaktherules.webp',oshi:'art/visual_oshi.webp',nightdrive:'art/visual_nightdrive.webp',utage:'art/visual_utage.webp',kizuite:'art/visual_kizuite.webp',shuden:'art/visual_shuden.webp',aikudasaimase:'art/visual_aikudasaimase.webp'}};
 const css=document.createElement('style');css.textContent=`
 #home{z-index:12;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,rgba(80,0,120,.35),rgba(3,0,12,.82) 80%);cursor:pointer;overflow:hidden}
 #home.img{background:#05000f var(--bg) center/cover no-repeat}
