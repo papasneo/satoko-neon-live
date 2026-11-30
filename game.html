@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.30-2323';</script>
+<head><script>window.SNL_BUILD='2026.11.30-2339';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -529,7 +529,7 @@ function buildChart(d){
 
 /* ---------- state ---------- */
 const DIFFS=[{name:'EASY',ap:1.65,col:'#3dff8b'},{name:'NORMAL',ap:1.3,col:'#00e5ff'},{name:'HARD',ap:1.0,col:'#ff2bd6'},{name:'EXPERT',ap:0.85,col:'#c77dff'}];
-const WIN=[0.05,0.1,0.15],WGT=[1,0.7,0.3];
+const WIN=[0.06,0.11,0.16],WGT=[1,0.85,0.5];
 const JL=['PERFECT','GREAT','GOOD','MISS','FLICK!'],JC=['#fff27a','#7ff6ff','#d4b0ff','#ff4d6d','#ff6ad5'];
 const CALLS=['さとこー！！','めっちゃ可愛い！！','髪サラッサラ✨','みんなに慕われすぎ！','なんでもできる！','実はゲーマー🎮','攻略法、即編み出す！','紫のオーラ全開！！','会えるアイドル！','みんな大好き！！','影の支え役ありがとう！','自慢しない女神','批判ゼロ！愚痴ゼロ！','美しすぎる…！','まとめ役ありがとう！','一生ついてく！'];
 const FANCOM=['さとこ〜！！','さとこさとこさとこ！！','SATOKO最高！！','さとこしか勝たん','さとこに会いたくて来た','今日も髪サラサラやん','紫のオーラ見えた','会いに来たで！','可愛すぎて無理','攻略法おしえて〜','ゲーマーなとこも好き','影の功労者！','美しい…','推ししか勝たん','いつもありがとう','神対応すぎる','愚痴ゼロの女神','なんでもできるのずるい','慕われすぎ問題','自慢しないの尊い','ペンライト振りすぎて腕痛い','最前列とったで','今日の主役！','推し会 永久会員です'];
@@ -620,7 +620,7 @@ function startGame(){
   state='play';clearInterval(schedTimer);schedTimer=setInterval(schedule,40);schedule();
 }
 function total(){return G?score()+G.bonus:0;}
-function score(){if(!G||!G.N)return 0;return Math.round(900000/G.N*G.wsum+100000*G.maxCombo/G.N);}
+function score(){if(!G||!G.N)return 0;return Math.round(950000/G.N*G.wsum+50000*G.maxCombo/G.N);}
 function laneX(l,hw){return cx+(l-(NL-1)/2)*hw*2/NL;}
 
 const FLK={};
@@ -3014,6 +3014,7 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
   '👗 ライブ審査では、いつもの着せ替え・ペンライト・ステージは使わず、育成の衣装で出演',
   '🧭 育成画面がスクロールなしで全部見えるように。右上に「？説明」ボタン',
   '🏟 背景が会場ごとに変化：ライブハウス → ホール → アリーナ → 武道館 → ドーム',
+  '⚖️ スコアとランクを見直し：GREAT・GOODの点数アップ、タイミング判定を少しゆるく、コンボ途切れのダメージを軽く（ちょっとのミスでDにならないように）',
   '🐛 更新履歴の文字がコイン表示に置きかわってしまう不具合を修正',
   '📋 レッスンやお仕事を押すと、内容とミニゲームのルールを確認してからスタート（やめるもOK）',
   '🖼 育成モードにイラスト追加：ミニゲームの背景6種・先生／審査員／ファンのキャラ・レッスンのアイコン・エンディング5種',
