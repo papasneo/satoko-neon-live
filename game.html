@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.11.30-0155';</script>
+<head><script>window.SNL_BUILD='2026.11.30-2323';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3014,6 +3014,8 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
   '👗 ライブ審査では、いつもの着せ替え・ペンライト・ステージは使わず、育成の衣装で出演',
   '🧭 育成画面がスクロールなしで全部見えるように。右上に「？説明」ボタン',
   '🏟 背景が会場ごとに変化：ライブハウス → ホール → アリーナ → 武道館 → ドーム',
+  '🐛 更新履歴の文字がコイン表示に置きかわってしまう不具合を修正',
+  '📋 レッスンやお仕事を押すと、内容とミニゲームのルールを確認してからスタート（やめるもOK）',
   '🖼 育成モードにイラスト追加：ミニゲームの背景6種・先生／審査員／ファンのキャラ・レッスンのアイコン・エンディング5種',
   '🎯 タップの判定をより正確に（タッチした瞬間の時刻で判定。音ズレ調整にも反映）',
   '🎵 リズム天国風の新ミニゲーム8種！（ライブ審査を2回うけると解放）：まねっこソング／合いの手ハイハイ／決めポーズ／カメラのタイマー／スポットライトでウインク／ハイタッチ／投げキッス／握手会',
@@ -3122,13 +3124,13 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
 #clogOv.hidden{display:none}
 #clogOv .cl-h{text-align:center;font-size:clamp(24px,7vw,30px);font-weight:900;text-shadow:0 0 8px #ff2bd6,0 0 20px #ff2bd6;margin-bottom:10px}
 #clogOv .cl-h small{display:block;font-size:10px;letter-spacing:.35em;color:#fff27a}
-#clogOv .cv{max-width:480px;margin:0 auto 12px;background:rgba(20,0,40,.75);border:1.5px solid rgba(255,255,255,.2);border-radius:16px;padding:10px 12px;box-shadow:0 0 14px rgba(199,125,255,.25)}
-#clogOv .cv.new{border-color:#ff9ad8;box-shadow:0 0 16px rgba(255,43,214,.5)}
-#clogOv .cv b{text-align:left;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;margin-bottom:6px}
-#clogOv .cv b span{font-size:11px;color:#fff27a;background:rgba(255,230,0,.12);border:1px solid rgba(255,230,0,.4);border-radius:8px;padding:1px 7px;white-space:nowrap}
-#clogOv .cv b em{font-style:normal;font-size:10px;background:#ff2bd6;color:#fff;border-radius:6px;padding:1px 6px;margin-left:auto}
-#clogOv .cv ul{margin:0;padding:0;list-style:none;text-align:left;display:flex;flex-direction:column;gap:5px}
-#clogOv .cv li{font-size:12.5px;line-height:1.45;color:#eee4ff;padding-left:2px}
+#clogOv .clv{max-width:480px;margin:0 auto 12px;background:rgba(20,0,40,.75);border:1.5px solid rgba(255,255,255,.2);border-radius:16px;padding:10px 12px;box-shadow:0 0 14px rgba(199,125,255,.25)}
+#clogOv .clv.new{border-color:#ff9ad8;box-shadow:0 0 16px rgba(255,43,214,.5)}
+#clogOv .clv b{text-align:left;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;margin-bottom:6px}
+#clogOv .clv b span{font-size:11px;color:#fff27a;background:rgba(255,230,0,.12);border:1px solid rgba(255,230,0,.4);border-radius:8px;padding:1px 7px;white-space:nowrap}
+#clogOv .clv b em{font-style:normal;font-size:10px;background:#ff2bd6;color:#fff;border-radius:6px;padding:1px 6px;margin-left:auto}
+#clogOv .clv ul{margin:0;padding:0;list-style:none;text-align:left;display:flex;flex-direction:column;gap:5px}
+#clogOv .clv li{font-size:12.5px;line-height:1.45;color:#eee4ff;padding-left:2px}
 #clogOv .cl-close{display:block;margin:6px auto 0;min-width:200px}
 /* STORY / LIVE を左右に */
 #home .hm-main{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(94vw,440px)}
@@ -3150,7 +3152,7 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
  // 更新履歴
  const H=$('home');H.insertAdjacentHTML('beforeend',`<button id="hmClog">📢 更新履歴${store.clogSeen!==KEYV?'<i></i>':''}</button>`);
  document.body.insertAdjacentHTML('beforeend',`<div id="clogOv" class="ov hidden"><button class="tback" id="clogBack">‹ もどる</button><div class="cl-h"><small>UPDATE HISTORY</small>更新履歴</div>
-  ${CLOG.map((c,k)=>`<div class="cv${k===0?' new':''}"><b><span>${esc(c.d)}</span>${esc(c.t)}${k===0?'<em>NEW</em>':''}</b><ul>${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
+  ${CLOG.map((c,k)=>`<div class="clv${k===0?' new':''}"><b><span>${esc(c.d)}</span>${esc(c.t)}${k===0?'<em>NEW</em>':''}</b><ul>${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
   <button class="btn cl-close" id="clogClose">とじる</button></div>`);
  const close=()=>$('clogOv').classList.add('hidden');
  $('hmClog').onclick=e=>{e.stopPropagation();$('clogOv').classList.remove('hidden');$('clogOv').scrollTop=0;store.clogSeen=KEYV;save();const d=$('hmClog').querySelector('i');if(d)d.remove();};
@@ -3266,6 +3268,10 @@ const css=document.createElement('style');css.textContent=`
 .ik-wrap.fit .ik-note{font-size:10px;line-height:1.3}
 .ik-wrap.fit .ik-diffs button{padding:7px 16px}
 #ikBk{display:none}
+.ik-ask .t{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--c);text-shadow:0 0 10px var(--c)}.ik-ask .t img{width:44px;height:44px;object-fit:contain}
+.ik-ask .ak{font-size:12.5px;font-weight:800;line-height:1.55;background:rgba(255,255,255,.06);border-left:4px solid var(--c);border-radius:8px;padding:7px 10px;text-align:left}.ik-ask .ak b{color:var(--c)}
+.ik-ask .gh{color:#fff27a;margin-bottom:4px}.ik-ask .gi{margin-top:5px;font-weight:700}.ik-ask .gi b{color:#fff}
+.ik-ask{max-height:88vh;overflow-y:auto}
 .rh{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--c) 35%,transparent),transparent 60%)}
 .rh-sat{position:absolute;left:50%;bottom:4%;height:58%;transform:translateX(-50%);filter:drop-shadow(0 0 12px var(--c));transform-origin:50% 100%}
 .rh-sat.bn{animation:ddBn .22s ease-out}
@@ -3332,7 +3338,7 @@ const css=document.createElement('style');css.textContent=`
 #ikOv .ik-sub{border:2px solid rgba(0,229,255,.8);background:linear-gradient(180deg,rgba(0,140,200,.45),rgba(10,0,40,.9));box-shadow:0 0 10px rgba(0,229,255,.5),inset 0 1px 0 rgba(255,255,255,.35);padding:9px 26px}
 .ev-c button{position:relative;overflow:hidden;border:2px solid #ff9ad8!important;background:linear-gradient(180deg,rgba(255,110,210,.35),rgba(60,0,90,.9))!important;box-shadow:0 0 12px rgba(255,43,214,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s}
 .ev-c button[style*="center"]{background:linear-gradient(180deg,#ff8ad8,#ff2bd6 55%,#b0108a)!important;border-color:#fff!important;font-size:15px!important;box-shadow:0 0 16px #ff2bd6,0 3px 0 #7a0a5a,inset 0 2px 0 rgba(255,255,255,.6)}
-.ev-c #ikView,.ev-c .qt{background:rgba(20,0,40,.8)!important;border-color:rgba(255,255,255,.45)!important;box-shadow:none!important;font-size:12px!important}
+.ev-c button#ikView,.ev-c button.qt{background:rgba(20,0,40,.8)!important;border-color:rgba(255,255,255,.45)!important;box-shadow:none!important;font-size:12px!important}
 .mg-start{box-shadow:0 0 18px #ff2bd6,0 4px 0 #8a0a66,inset 0 2px 0 rgba(255,255,255,.6)!important;background:linear-gradient(180deg,#ffb3e6,#ff4fd0 45%,#d0129a)!important}
 .ik-top>div{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 4px 8px!important;border:1.5px solid var(--tc)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 30%,#1a0033),rgba(15,0,35,.9) 70%)!important;box-shadow:0 0 10px color-mix(in srgb,var(--tc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
 .ik-top>div::before{content:'';position:absolute;left:-30%;top:0;width:30%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:skewX(-20deg);animation:ikShine 4.5s ease-in-out infinite}
@@ -3477,7 +3483,19 @@ function render(){const W=$('ikW'),r=R();W.classList.remove('fit');
    <button data-a="work" style="--c:#ffb800"><span><img src="art/iku/ic_work.webp" alt="💼"></span>お仕事<small>ファン＆コイン</small></button><button data-a="rest" style="--c:#7dffb0"><span><img src="art/iku/ic_rest.webp" alt="😴"></span>おやすみ<small>体力 +45</small></button></div>`}`;
  $('ikHelp').onclick=help;
  if(aud)$('ikAud').onclick=audSelect;
- W.querySelectorAll('.ik-acts button').forEach(b=>b.onclick=()=>act(b.dataset.a));}
+ W.querySelectorAll('.ik-acts button').forEach(b=>b.onclick=()=>b.dataset.a==='rest'?act('rest'):askAct(b.dataset.a));}
+const GDS={vo:['🎵 音程キープ','音程マーカーが緑ゾーンに入った瞬間にタップ（5回）'],vo_call:['👩‍🏫 まねっこソング','先生の「ラ♪」のリズムを、つぎの小節で同じようにタップ'],vo_hai:['🙌 合いの手ハイハイ','「せーの」は2回、「もっと」は3回、「タメて」は最後に1回「ハイ！」'],
+ da:['⬆️ ステップ','下から上がってくる矢印が上のワクに重なった瞬間に、同じボタン'],da_pose:['💃 決めポーズ','「1・2・3」のつぎの「ポーズ！」でタップ。ゆっくりカウントもあるよ'],
+ vi:['📷 ピント合わせ','ピントがピタッと合った瞬間に「パシャ」（4枚）'],vi_flash:['⏱ カメラのタイマー','「ピッ・ピッ」のつぎの拍でパシャ。速い「ピピッ」もあるよ'],vi_wink:['😉 スポットライト','流れてくるライトがさとこに重なった瞬間にタップ'],
+ fa:['🔦 ペンライト','光ったペンライトを消える前にタップ（18本）'],fa_touch:['🙋 ハイタッチ','ファンの手がさとこに届いた瞬間にタップ。2人連続もあるよ'],fa_kiss:['💋 投げキッス','お手本の「チュッ」と同じうら拍に、つぎの小節でタップ'],
+ wk:['🏃 会場までダッシュ','タップでジャンプ。穴をよけて🪙と💜を集めよう'],wk_hand:['🤝 握手会','ファンが前に来た瞬間に「ぎゅっ」。⭐のファンは2回']};
+function askAct(a){const r=R(),E=$('ikEv'),lsn=a!=='work',v=lsn?ST[a]:{n:'お仕事',c:'#ffb800'},L=(r.aud||0)>=2?MGP[a]:[MGP[a][0]],cost=lsn?15:20;
+ E.innerHTML=`<div class="ev-c ik-ask" style="--c:${v.c}"><div class="t"><img src="art/iku/ic_${lsn?ICN[a]:'work'}.webp" alt="">${v.n}${lsn?'レッスン':''}</div>
+  <div class="ak">${lsn?`📈 <b>${v.n}</b>が上がる → ライブ審査で<b>${v.d}</b>`:'📈 <b>ファン</b>と<b>コイン</b>が増える（ファンが多いほど審査で応援ボーナス）'}</div>
+  <div class="ak">💪 体力 -${cost}（いま ${r.hp}）${r.hp<30&&lsn?'<br><span style="color:#ff9a9a">⚠ 体力が少ないので伸びがダウン中…</span>':''}</div>
+  <div class="ak"><div class="gh">🎮 ミニゲーム${L.length>1?'（このうちどれか1つ）':''}</div>${L.map(k=>`<div class="gi"><b>${GDS[k][0]}</b><br>${GDS[k][1]}</div>`).join('')}</div>
+  <button id="evOk" style="text-align:center">▶ ${lsn?'レッスン':'お仕事'}スタート</button><button id="ikNo" class="qt" style="text-align:center">やめる</button></div>`;
+ E.classList.remove('hidden');KS.ev();$('evOk').onclick=()=>{E.classList.add('hidden');act(a);};$('ikNo').onclick=()=>E.classList.add('hidden');}
 function help(){const E=$('ikEv');E.innerHTML=`<div class="ev-c ik-hp"><div class="t">❓ 育成のあそびかた</div><div class="hs">
 <div class="hh">📅 毎週ひとつ予定を選んで、さとこを育てよう（全${WEEKS}週）</div>
 ${Object.entries(ST).map(([k,v])=>`<div class="hi" style="--c:${v.c}"><b>${v.ic} ${v.n}レッスン</b>（体力 -15）<br>🎮 ${v.h}<br>📈 ${v.n}が上がる → ライブ審査で<b>${v.d}</b></div>`).join('')}
