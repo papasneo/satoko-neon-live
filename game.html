@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.01-2322';</script>
+<head><script>window.SNL_BUILD='2026.12.01-2326';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3041,7 +3041,7 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
   '🎸 育成のスタート画面にライブハウスの背景',
   '🏠 タイトル画面：LIVEボタンを大きく（はじめての人はまずここ！）、ストーリーと育成は半分ずつに',
   '📈 育成：レッスンで能力がぐんと伸びるように（がんばれば2つくらいA〜Sランクに）',
-  '😴 育成：ライブ審査のあとはオフで体力 +45。毎週休まなくても3回レッスンできる',
+  '😴 育成：審査と審査のあいだの予定を4回に（1回おやすみ＋レッスン3回）。全30週・審査6回',
   '🎤 育成：審査に「第一審査〜最終審査」の名前と、合格したらどうなるかを表示',
   '⏳ 読み込みの％表示を見直し：100％になったらすぐスタートするように',
   '🎰 ガチャの演出を見直し：ボタンや画面がブルブル震えないように、マシンとさとこの位置ズレも修正',
@@ -3257,8 +3257,9 @@ const bgOf=st=>{const c=IKBG[st].split(',');return `url(art/iku/bg${st}.webp) ce
 const TGT=[700000,850000,1000000,1150000,1300000];
 const ST={vo:{n:'ボーカル',ic:'🎤',c:'#ff6ad5',d:'ノーツの点アップ',h:'音程マーカーが緑ゾーンに入った瞬間にタップ（5回）'},da:{n:'ダンス',ic:'💃',c:'#00e5ff',d:'コンボ中に加点',h:'下から上がってくる矢印がワクに重なった瞬間に同じボタン'},vi:{n:'ビジュアル',ic:'✨',c:'#ffe600',d:'フィーバー中に加点',h:'ピントが合った瞬間に「パシャ」（4枚）'},fa:{n:'ファンサ',ic:'💜',c:'#c77dff',d:'ペンライトで加点',h:'光ったペンライトを消える前にタップ（18本）'}};
 const OUTB={maid:'fa',santa:'fa',magical:'vo',fever:'vo',lovemoney:'vo',cyber:'da',esports:'da',gamer:'da',catgamer:'da',denim:'da',gold:'vi',white:'vi',purple:'vi',furisode:'vi',yukata:'vi'};
-const WEEKS=24,MAX=999;
-const newRun=()=>({w:1,stg:0,s:{vo:50,da:50,vi:50,fa:50},hp:100,fans:100,coin:0,aud:0,log:[],done:0});
+const MAX=999;
+const CYC=()=>{const r=store.iku;return r&&!r.done&&r.cy?r.cy:(r&&!r.done?4:5);},WK=()=>CYC()*6;
+const newRun=()=>({cy:5,w:1,stg:0,s:{vo:50,da:50,vi:50,fa:50},hp:100,fans:100,coin:0,aud:0,log:[],done:0});
 const R=()=>store.iku;
 const sv=()=>save();
 const RK=[[0,'F'],[80,'E'],[160,'D'],[260,'C'],[380,'B'],[520,'A'],[700,'S'],[900,'SS']];
@@ -3273,7 +3274,7 @@ const RQ=['C','C','B','B','A'],RORD=['D','C','B','A','S','S+'],rOK=(have,need)=>
 const cond=st=>`ランク<b>${RQ[st]}</b>以上 ＆ 合計<b>${TGT[st].toLocaleString()}</b>点以上`;
 const grade=r=>r>=0.85?'S':r>=0.65?'A':r>=0.4?'B':'C';
 const GAIN={S:90,A:65,B:42,C:20};
-const audN=w=>Math.max(1,Math.ceil(w/4)),audL=n=>n>=6?'最終審査':`第${'一二三四五'[n-1]}審査`;
+const audN=w=>Math.max(1,Math.ceil(w/CYC())),audL=n=>n>=6?'最終審査':`第${'一二三四五'[n-1]}審査`;
 const audAim=r=>r.stg>=4?'🏆 合格すればトップアイドル！':`合格で ${STG[r.stg+1].e} ${STG[r.stg+1].n} へステージアップ！`;
 // ---- 画面 ----
 const css=document.createElement('style');css.textContent=`
@@ -3564,7 +3565,7 @@ function render(){const W=$('ikW'),r=R();W.classList.remove('fit');
  if(!r||r.done){const best=store.ikBest||{};
   W.classList.add('fit');W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE MODE β</small>さとこ育成モード</div><button class="ik-help" id="ikZk">📖<small>図鑑 ${Object.keys(store.ikEnds||{}).length}/5</small></button>
    <div class="ik-stage" style="background:${bgOf(0)}"><em class="ik-ven">🎸 デビューはライブハウスから！</em>${crowd(300)}<div class="bub">プロデューサーさん、よろしくお願いします！ いっしょにドームを目指そうね♡</div><img src="${sat('heart')}" alt=""></div>
-   <div class="ik-how"><div>📅 全${WEEKS}週、毎週ひとつ予定を選ぶ</div><div>🎮 レッスンはミニゲーム。うまいほど能力アップ</div><div>🎤 4週ごとにライブ審査。能力の分だけ点数ボーナス</div><div>🏟 合格でステージアップ！ ライブハウス → ドームへ</div></div>
+   <div class="ik-how"><div>📅 全${WK()}週、毎週ひとつ予定を選ぶ</div><div>🎮 レッスンはミニゲーム。うまいほど能力アップ</div><div>🎤 ${CYC()}週ごとにライブ審査。能力の分だけ点数ボーナス</div><div>🏟 合格でステージアップ！ ライブハウス → ドームへ</div></div>
    ${r&&r.done?`<div class="ik-prog">前回：<b>${esc(r.endName||'')}</b>（ファン ${r.fans.toLocaleString()}人）</div>`:best.fans?`<div class="ik-prog">最高記録：ファン <b>${best.fans.toLocaleString()}</b>人 ／ ${esc(best.end||'')}</div>`:''}
    <div class="ik-prog"><b>難易度をえらんでね</b>（ライブ審査はこの難易度）</div><div class="ik-diffs" id="ikNd">${['EASY','NORMAL','HARD'].map((n,d)=>`<button data-d="${d}" class="${SEL.nd===d?'on':''}">${n}</button>`).join('')}</div>
    <button class="ik-big" id="ikNew">育成スタート！<small>新人アイドル さとこ、デビュー！</small></button>
@@ -3572,11 +3573,11 @@ function render(){const W=$('ikW'),r=R();W.classList.remove('fit');
   W.querySelectorAll('#ikNd button').forEach(b=>b.onclick=()=>{SEL.nd=+b.dataset.d;W.querySelectorAll('#ikNd button').forEach(x=>x.classList.toggle('on',x===b));});
   $('ikZk').onclick=zukan;
   $('ikNew').onclick=()=>{store.iku=newRun();store.iku.diff=SEL.nd;sv();render();};return;}
- const st=STG[r.stg],aud=r.w%4===0&&r.aud<r.w/4;W.classList.add('fit');
+ const st=STG[r.stg],aud=r.w%CYC()===0&&r.aud<r.w/CYC();W.classList.add('fit');
  W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE MODE β</small>さとこ育成モード</div><button class="ik-help" id="ikHelp">？<small>説明</small></button>
-  <div class="ik-top"><div class="tw"><small>📅 WEEK</small><b>${r.w}<em>/${WEEKS}</em></b><i class="pg"><i style="width:${Math.min(100,r.w/WEEKS*100)}%"></i></i></div><div class="ts"><small>${st.e} STAGE</small><b>${st.n}</b><i class="pp">${STG.map((_,i)=>`<i class="${i<=r.stg?'on':''}"></i>`).join('')}</i></div><div class="tf"><small>💜 FANS</small><b>${r.fans.toLocaleString()}</b><em class="fu">人</em></div></div>
+  <div class="ik-top"><div class="tw"><small>📅 WEEK</small><b>${r.w}<em>/${WK()}</em></b><i class="pg"><i style="width:${Math.min(100,r.w/WK()*100)}%"></i></i></div><div class="ts"><small>${st.e} STAGE</small><b>${st.n}</b><i class="pp">${STG.map((_,i)=>`<i class="${i<=r.stg?'on':''}"></i>`).join('')}</i></div><div class="tf"><small>💜 FANS</small><b>${r.fans.toLocaleString()}</b><em class="fu">人</em></div></div>
   <div class="ik-stage" style="background:${bgOf(Math.min(4,r.stg))}"><em class="ik-ven">${st.e} ${st.n}</em>${crowd(r.fans)}<div class="bub">${aud?'いよいよライブ審査…！ がんばるね！':r.hp<30?'ちょっと疲れちゃったかも…':SAY[(r.w*7)%SAY.length]}</div><img src="${sat(aud?'guts':r.hp<30?'turn':'peace')}" alt=""><em class="ik-cos">👗 ${IKCN[Math.min(4,r.stg)]}</em></div>
-  <div class="ik-prog">${aud?`<b class="nx">🎤 今週は${audL(audN(r.w))}！</b>`:`<span class="nx">${audL(audN(r.w))}まで あと<b>${4-(r.w%4)}</b>回 <i class="cy">${[1,2,3].map(i=>`<i class="${i<=(r.w%4)-1?'on':i===r.w%4?'now':''}"></i>`).join('')}<em>🎤</em></i></span>`}<br><span class="cd">合格条件：${cond(r.stg)}</span></div>
+  <div class="ik-prog">${aud?`<b class="nx">🎤 今週は${audL(audN(r.w))}！</b>`:`<span class="nx">${audL(audN(r.w))}まで あと<b>${CYC()-(r.w%CYC())}</b>回 <i class="cy">${Array.from({length:CYC()-1},(_,j)=>j+1).map(i=>`<i class="${i<=(r.w%CYC())-1?'on':i===r.w%CYC()?'now':''}"></i>`).join('')}<em>🎤</em></i></span>`}<br><span class="cd">合格条件：${cond(r.stg)}</span></div>
   <div class="ik-stats">${Object.entries(ST).map(([k,v])=>{const q=rk(r.s[k]);return `<div class="ik-st" style="--c:${v.c}"><div class="nm">${v.ic} ${v.n}</div><div class="bar rb"><em class="rl">${q.l}</em><span class="tr"><i style="width:${bw(r.s[k])}%"></i>${ticks()}<span class="ds">${v.d}</span></span></div><div class="v">${r.s[k]}</div></div>`;}).join('')}
    <div class="ik-st" style="--c:${r.hp<30?'#ff5a5a':'#7dffb0'}"><div class="nm">💪 体力</div><div class="bar"><span class="tr"><i style="width:${r.hp}%"></i><span class="ds">少ないとレッスン効果ダウン</span></span></div><div class="v">${r.hp}</div></div></div>
   ${aud?`<button class="ik-big" id="ikAud">🎤 ${audL(audN(r.w))}へ<small>${r.stg>=4?'🏆 合格すればトップアイドル！':st.n+'のステージで歌おう！'}</small></button>`:
@@ -3598,14 +3599,14 @@ function askAct(a){const r=R(),E=$('ikEv'),lsn=a!=='work',v=lsn?ST[a]:{n:'お仕
   <button id="evOk" style="text-align:center">▶ ${lsn?'レッスン':'お仕事'}スタート</button><button id="ikNo" class="qt" style="text-align:center">やめる</button></div>`;
  E.classList.remove('hidden');KS.ev();$('evOk').onclick=()=>{E.classList.add('hidden');act(a);};$('ikNo').onclick=()=>E.classList.add('hidden');}
 function help(){const E=$('ikEv');E.innerHTML=`<div class="ev-c ik-hp"><div class="t">❓ 育成のあそびかた</div><div class="hs">
-<div class="hh">📅 毎週ひとつ予定を選んで、さとこを育てよう（全${WEEKS}週）</div>
+<div class="hh">📅 毎週ひとつ予定を選んで、さとこを育てよう（全${WK()}週）</div>
 ${Object.entries(ST).map(([k,v])=>`<div class="hi" style="--c:${v.c}"><b>${v.ic} ${v.n}レッスン</b>（体力 -15）<br>🎮 ${v.h}<br>📈 ${v.n}が上がる → ライブ審査で<b>${v.d}</b></div>`).join('')}
 <div class="hi" style="--c:#ffb800"><b>💼 お仕事</b>（体力 -20）<br>🎮 タップでジャンプして穴をよけ、🪙と💜を集めるダッシュゲーム<br>📈 ファンとコインが増える。ファンが多いほど、ライブ審査で<b>ファンの応援ボーナス</b>（最大25万点）がもらえる！</div>
 <div class="hi" style="--c:#7dffb0"><b>😴 おやすみ</b>（体力 +45）<br>体力が30より少ないと、レッスンの伸びがダウン</div>
 <div class="hh">🎵 ライブ審査を2回うけると、リズム天国風の新しいミニゲームが解放！ レッスンごとにランダムで登場</div>
 <div class="hh">⭐ ミニゲームの評価 S／A／B／C：うまいほど能力が大きく伸びる</div>
 <div class="hh">🔤 能力ランク F→E→D→C→B→A→S→SS<br>バーは「次のランクまでの進み具合」</div>
-<div class="hh">🎤 4週ごとにライブ審査（第一審査〜最終審査の全6回）。審査のあとはオフで体力 +45。ドームのステージで合格すればトップアイドル！<br>合格条件：<br>${STG.map((x,i)=>`${x.e} ${x.n}：${cond(i)}`).join('<br>')}<br><small>※ランクは育成ボーナスなしのライブのスコアで判定。合計点は育成ボーナス込み。途中でゲージが尽きたら不合格</small></div>
+<div class="hh">🎤 ${CYC()}週ごとにライブ審査（第一審査〜最終審査の全6回）。審査までに予定は${CYC()-1}回。1回はおやすみで体力を回復させよう。ドームのステージで合格すればトップアイドル！<br>合格条件：<br>${STG.map((x,i)=>`${x.e} ${x.n}：${cond(i)}`).join('<br>')}<br><small>※ランクは育成ボーナスなしのライブのスコアで判定。合計点は育成ボーナス込み。途中でゲージが尽きたら不合格</small></div>
 </div><button id="evOk" style="text-align:center">とじる</button><button id="ikQuit" class="qt" style="text-align:center">最初からやり直す</button></div>`;
  E.classList.remove('hidden');$('evOk').onclick=()=>E.classList.add('hidden');
  $('ikQuit').onclick=()=>{if(confirmTap($('ikQuit'))){store.iku=null;sv();E.classList.add('hidden');render();}};}
@@ -3923,12 +3924,12 @@ const _sw=swing;swing=function(x,y){const b=G?G.swings:0;_sw(x,y);const I=window
 window.ikHud=()=>{const I=window.IKU;if(!I||!G)return;g.textAlign='left';g.textBaseline='top';g.font=`900 12px ${FONT}`;g.fillStyle='#fff27a';g.shadowColor='#ff2bd6';g.shadowBlur=8;g.fillText('育成ボーナス +'+Math.round((G.ikb||0)+(G.ikf||0)).toLocaleString(),12,58);g.shadowBlur=0;};
 const _fi=finish;finish=function(){const I=window.IKU,was=state==='play',c0=store.coin|0;if(I&&was)window.__ikG=[];_fi();if(!I||!was||!G||!LASTRES){window.__ikG=null;return;}const gotC=Math.max(0,(store.coin|0)-c0);
  const base=LASTRES.score,bonA=Math.round(G.ikb||0),bonF=Math.round(G.ikf||0),bonus=bonA+bonF,tot=base+bonus,c1=rOK(LASTRES.rank,I.rq),c2=tot>=I.tgt,c3=LASTRES.clr!==false,ok=c1&&c2&&c3,r=R();window.IKU=null;$('result').classList.add('ikres');
- const fans=Math.round(tot/1000*(1+r.stg*0.8)*(ok?1.5:0.7));r.fans+=fans;r.aud=r.w/4;const aL=audL(r.aud),wasTop=r.stg>=4;r.hp=Math.min(100,r.hp+45);
+ const fans=Math.round(tot/1000*(1+r.stg*0.8)*(ok?1.5:0.7));r.fans+=fans;r.aud=r.w/CYC();const aL=audL(r.aud),wasTop=r.stg>=4;
  let msg='';if(ok&&r.stg<4){r.stg++;msg=`🎉 合格！ ステージアップ → ${STG[r.stg].e} ${STG[r.stg].n}`;}else if(ok){msg='🏆 合格！ さとこはトップアイドルに！ ドームを満員にしたよ！';r.domeOk=(r.domeOk||0)+1;}else msg='😢 今回は不合格…次こそ！';
- r.w++;const fin=r.w>WEEKS;const unlockRh=r.aud===2&&!r.rhOk;if(unlockRh)r.rhOk=1;sv();
+ r.w++;const fin=r.w>WK();const unlockRh=r.aud===2&&!r.rhOk;if(unlockRh)r.rhOk=1;sv();
  const E=$('ikRes');E.innerHTML=`<div class="ev-c" style="text-align:center"><div class="t">🎤 ${aL}の結果</div>
   <div class="q">ライブのスコア ${base.toLocaleString()}<br>能力ボーナス <b style="color:#fff27a">+${bonA.toLocaleString()}</b><br>💜 ファンの応援 <b style="color:#d7a8ff">+${bonF.toLocaleString()}</b><br><span style="font-size:22px;font-weight:900">合計 ${tot.toLocaleString()}</span></div><div class="q ik-cnd"><div>${c1?'✅':'❌'} ランク${I.rq}以上（今回 ${LASTRES.rank}）</div><div>${c2?'✅':'❌'} 合計${I.tgt.toLocaleString()}点以上</div>${c3?'':'<div>❌ 最後までライブをやりきる</div>'}</div>
-  <div class="rs" style="font-size:16px;color:${ok?'#7dffb0':'#ff9ad8'}">${msg}</div>${unlockRh?'<div class="rs" style="color:#fff27a;text-align:center">🎵 新しいリズムレッスンが解放！<br><small>レッスンのミニゲームがランダムで変わるよ</small></div>':''}<div class="ik-got" id="ikGot" data-c="${gotC}"></div><div class="q" style="text-align:center">💜 ファン +${fans.toLocaleString()}人<br>😴 審査のあとはオフ！ 体力 +45</div>
+  <div class="rs" style="font-size:16px;color:${ok?'#7dffb0':'#ff9ad8'}">${msg}</div>${unlockRh?'<div class="rs" style="color:#fff27a;text-align:center">🎵 新しいリズムレッスンが解放！<br><small>レッスンのミニゲームがランダムで変わるよ</small></div>':''}<div class="ik-got" id="ikGot" data-c="${gotC}"></div><div class="q" style="text-align:center">💜 ファン +${fans.toLocaleString()}人</div>
   <button id="ikRet" style="text-align:center">${fin?'エンディングへ ▶':'育成にもどる ▶'}</button><button id="ikView" style="text-align:center;font-size:12px">📋 リザルトを見る・ランキング登録</button></div>`;
  ikGetUpd();setTimeout(()=>{E.classList.remove('hidden');ok?KS.win():KS.lose();},1600);
  $('ikView').onclick=()=>E.classList.add('hidden');
