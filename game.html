@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0044';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0054';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2326,8 +2326,8 @@ window.GIFTX={load:()=>{if(!GIFT)giftLoad();},
 window.showMulPop=()=>{const I=coinMulInfo(),N={out:'👗 衣装',light:'🔦 ペンライト',stage:'🎪 ステージ',note:'🎵 ノーツの形',se:'🔊 タップ音'};
  const P=document.createElement('div');P.className='spop';P.innerHTML=`<div class="pc"><div class="pk">COIN BOOST</div><div class="pt">🪙 コイン倍率 ×${I.mul.toFixed(2)}</div>
  <div class="mul-t">${Object.keys(N).map(k=>`<div><span>${N[k]}<small>${esc((I.it[k]||{}).nm||'—')}</small></span><b>+${I.eq[k]}%</b></div>`).join('')}
- <div><span>🃏 レアカード<small>${I.cn}枚（LEGEND級 +2%／UR級 +1%・最大+20%）</small></span><b>+${I.cd}%</b></div></div>
- <div class="mul-n">ショップで買える衣装は +5〜10%、ガチャのノーツ・タップ音は +1〜6%。<br>合計は最大 <b>×1.50</b> まで。ギフトが先か、装備が先か…！？</div><button class="btn">とじる</button></div>`;
+ <div><span>🃏 セットしたカード<small>${I.cn}/5枚（LEGEND級 +4%／UR級 +2%／U +1%）</small></span><b>+${I.cd}%</b></div></div>
+ <div class="mul-n">衣装 +5〜10%、ペンライト +3%、ステージ +4%、ガチャのノーツ・タップ音 +1〜6%。<br>合計は最大 <b>×1.50</b> まで。ギフトが先か、装備が先か…！？</div><button class="btn">とじる</button></div>`;
  document.body.appendChild(P);P.querySelector('.btn').onclick=()=>P.remove();};
 {const cs=document.createElement('style');cs.textContent=`
 .cl-it{position:relative}.cl-bn{position:absolute;right:3px;top:3px;font-size:9.5px;font-weight:900;color:#3a1400;background:linear-gradient(180deg,#ffe46a,#ffb800);border-radius:999px;padding:1px 5px;box-shadow:0 0 6px rgba(255,184,0,.7);font-style:normal;line-height:1.4}
@@ -2349,12 +2349,12 @@ window.itemBonus=(t,it)=>{if(!it)return 0;
  if(t==='light')return it.id==='rainbow'?0:3;
  if(t==='stage')return it.id==='neon'?0:4;
  if(t==='note'||t==='se'){if(it.def)return 0;return {N:1,R:2,SR:4,SSR:6}[it.r]||1;}return 0;};
-window.cardBonus=c=>({L:2,SL:2,SP:2,SK:2,SEL:2,UR:1,SE:1,DY:1})[c.r]||0;
+window.cardBonus=c=>({L:4,SL:4,SP:4,SK:4,SEL:4,UR:2,SE:2,DY:2,U:1})[c.r]||0;window.CARD_SLOTS=5;
 window.coinMulInfo=()=>{const e=store.eq||{},GL=window.__GACHA_LISTS||{NOTES:[],SES:[]};
  const it={out:OUTFITS.find(o=>o.id===e.out),light:LIGHTS.find(o=>o.id===e.light),stage:STAGES.find(o=>o.id===e.stage),note:GL.NOTES.find(o=>o.id===e.note),se:GL.SES.find(o=>o.id===e.se)};
  const eq={};let eqT=0;for(const k in it){eq[k]=itemBonus(k,it[k]);eqT+=eq[k];}
- let cd=0,cn=0;for(const c of CARDS)if(store.cards[c.id]){const b=cardBonus(c);if(b){cd+=b;cn++;}}const cdC=Math.min(20,cd);
- const tot=Math.min(50,eqT+cdC);return {it,eq,eqT,cd:cdC,cdRaw:cd,cn,tot,mul:1+tot/100};};
+ let cd=0,cn=0;const ec=(e.cards||[]).filter(id=>store.cards[id]).slice(0,CARD_SLOTS),cs=ec.map(id=>CARDS.find(c=>c.id===id)).filter(Boolean);for(const c of cs){cd+=cardBonus(c);cn++;}const cdC=Math.min(20,cd);
+ const tot=Math.min(50,eqT+cdC);return {it,eq,eqT,cd:cdC,cdRaw:cd,cn,cs,tot,mul:1+tot/100};};
 window.coinMul=()=>coinMulInfo().mul;
 // クリア報酬
 const coinFor=R=>{if(!R)return 0;const m=[0.6,1,1.4,1.8][R.diff]||1;let c=Math.floor(R.noteSc/10000)*m;
@@ -2675,15 +2675,15 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
   $('shList').innerHTML=L.length?L.map(x=>`<div class="sh-it" style="--c:${x.c}"><div class="th${x.fit?' fit':''}" style="${x.th}">${x.ic?esc(x.ic):''}${x.nw?'<em>NEW</em>':''}</div><div class="nm">${esc(x.nm)}</div><div class="ds">${esc(x.ds)}</div>
     <button class="by${SHCF===x.k?' cf':''}" data-k="${x.k}" data-p="${x.p}"${store.coin<x.p?' disabled':''}>${SHCF===x.k?'購入する？':'🪙 '+fmtC(x.p)}</button></div>`).join(''):'<div class="sh-empty">このカテゴリは全部そろってるよ！</div>';};
  // ---- きせかえ ----
- $('closet').querySelector('.inner').innerHTML=`<div class="cl-top"><b><small>DRESSING ROOM</small>きせかえ</b><button class="cl-x" id="closetClose">もどる</button></div>
+ $('closet').querySelector('.inner').innerHTML=`<div class="cl-top"><b><small>DRESSING ROOM</small>支度</b><button class="cl-go" id="clGo">この支度で LIVE ▶</button><button class="cl-x" id="closetClose">もどる</button></div>
   <div class="cl-stage" id="clStage"><div class="cl-nm" id="clNm"></div><div class="cl-act" id="clAct"></div><img id="clImg" alt=""></div>
-  <div class="cl-panel"><div class="cl-tabs" id="clTabs"><button data-t="out">👗 衣装</button><button data-t="light">🔦 ペンライト</button><button data-t="stage">🌃 ステージ</button><button data-t="note">✨ ノーツ</button><button data-t="se">🔊 タップ音</button></div>
+  <div class="cl-panel"><div class="cl-tabs" id="clTabs"><button data-t="out">👗 衣装</button><button data-t="light">🔦 ペンライト</button><button data-t="stage">🌃 ステージ</button><button data-t="note">✨ ノーツ</button><button data-t="se">🔊 タップ音</button><button data-t="card">🃏 カード</button></div>
   <div class="cl-cond" id="clCond"></div><div class="cl-grid" id="clGrid"></div><div class="cl-coin">🪙 <span class="cv"></span></div></div>`;
  const CL={t:'out',sel:null,cf:false,pi:0},LST={out:OUTFITS,light:LIGHTS,stage:STAGES,get note(){return (window.__GACHA_LISTS||{}).NOTES||[]},get se(){return (window.__GACHA_LISTS||{}).SES||[]}},CURK={out:()=>OUT,light:()=>LIT,stage:()=>STG,note:()=>LST.note.find(x=>x.id===store.eq.note)||LST.note[0],se:()=>LST.se.find(x=>x.id===store.eq.se)||LST.se[0]};
  const own2=it=>it.kind?(!!it.def||!!(((store.buy||{})[it.kind])||{})[it.id]):unlocked(it);
  const POSES=['heart','peace','point','clap','jump','yatta','guts','turn','kick'];
  const priceOf=(t,it)=>t==='out'?(it.p||(it.spr?PRICE.outSp:PRICE.out)):PRICE[t];
- const setImg=()=>{const im0=$('clImg');if(CL.t==='note'){clTok++;im0.classList.add('np');im0.style.opacity='';im0.src=window.__npv?__npv(CL.sel.id):'';return;}im0.classList.remove('np');const it=CL.t==='out'?CL.sel:OUT,S=it&&it.spr&&SKINS[it.spr]?SKINS[it.spr]:SPRD,k=POSES[CL.pi%POSES.length],im=$('clImg');
+ const setImg=()=>{const im0=$('clImg');if(CL.t==='card'){im0.classList.remove('np','pp');im0.classList.add('cdv');const c=CARDS.find(x=>x.id===CL.cid);im0.style.opacity=c?'':0;if(c&&im0.src!==c.img)im0.src=c.img;return;}im0.classList.remove('cdv');if(CL.t==='note'){clTok++;im0.classList.add('np');im0.style.opacity='';im0.src=window.__npv?__npv(CL.sel.id):'';return;}im0.classList.remove('np');const it=CL.t==='out'?CL.sel:OUT,S=it&&it.spr&&SKINS[it.spr]?SKINS[it.spr]:SPRD,k=POSES[CL.pi%POSES.length],im=$('clImg');
   if(!S[k])return;const tok=++clTok,src=S[k].d,pre=new Image();pre.src=src;
   const go=()=>{if(tok!==clTok)return;im.classList.remove('pp');im.style.opacity=0;setTimeout(()=>{if(tok!==clTok)return;im.src=src;void im.offsetWidth;im.style.opacity='';im.classList.add('pp');},130);};
   (pre.decode?pre.decode():Promise.resolve()).then(go,go);
@@ -2694,7 +2694,7 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
   document.querySelectorAll('#clTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===CL.t));
   $('clGrid').innerHTML=L.map(it=>{const ok=own2(it),c=it.c||it.line,im=CL.t==='out'?`<div class="im${it.th?'':' fit'}" style="background-image:url('${outThumb(it)}')"></div>`:CL.t==='note'?`<div class="im fit" style="background-image:url('${window.__npv?__npv(it.id):''}');background-position:center"></div>`:CL.t==='se'?`<div class="im sw" style="display:flex;align-items:center;justify-content:center;font-size:22px">🔊</div>`:`<div class="im sw"></div>`;
    return `<button class="cl-it${ok?'':' lk'}${it===CL.sel?' sel':''}${it===cur?' eqd':''}" data-id="${it.id}" style="--c:${c}">${im}<span>${esc(it.nm)}</span>${it.nw&&!ok?'<em>NEW</em>':''}${itemBonus(CL.t,it)?`<b class="cl-bn">🪙+${itemBonus(CL.t,it)}%</b>`:''}</button>`;}).join('');
-  {const I=coinMulInfo();let m=$('clMul');if(!m){$('clTabs').insertAdjacentHTML('afterend','<button id="clMul" class="cl-mul"></button>');m=$('clMul');m.onclick=()=>window.showMulPop();}m.innerHTML=`🪙 コイン倍率 <b>×${I.mul.toFixed(2)}</b><small>装備 +${I.eqT}% ／ カード +${I.cd}%　▶ くわしく</small>`;}
+  clBoard();
   const it=CL.sel,ok=own2(it),c=it.c||it.line;$('clStage').style.setProperty('--c',c);
   $('clNm').innerHTML=`${esc(it.nm)}<small>${({out:'衣装',light:'ペンライト',stage:'ステージ',note:'ノーツの形',se:'タップ音'})[CL.t]}${itemBonus(CL.t,it)?` ／ <b style="color:#fff27a">装備でコイン +${itemBonus(CL.t,it)}%</b>`:''}</small>`;
   $('clCond').textContent=ok?(it===cur?'✔ いま装備しているよ':CL.t==='se'?'もう一度タップで試聴／「装備する」で変更':'「装備する」で変更できるよ'):it.kind?'🎰 ガチャで手に入るよ':(it.cond[0]==='shop'?'🛍 ショップ限定アイテム':`🔒 ${it.cond[2]}（${Math.min(stat(it.cond[0]),it.cond[1])}/${it.cond[1]}）`);
@@ -2710,6 +2710,49 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
   if(b.dataset.a==='gacha'){window.openGacha&&openGacha();return;}
   if(!CL.cf){CL.cf=true;renderCloset();return;}CL.cf=false;doBuy(CL.t+':'+it.id,priceOf(CL.t,it));if(own2(it))equip(it);else renderCloset();});
  $('clTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CL.t=b.dataset.t;CL.sel=null;CL.cf=false;renderCloset();});
+ // ---- 支度ボード＋カードのセット ----
+ const ICO={out:'👗',light:'🔦',stage:'🌃',note:'✨',se:'🔊'};
+ window.clBoard=()=>{const I=coinMulInfo();let m=$('clMul');if(!m){$('clTabs').insertAdjacentHTML('beforebegin','<div id="clMul" class="cl-brd"></div>');m=$('clMul');
+   m.addEventListener('click',e=>{const t=e.target.closest('[data-bt]');if(t){CL.t=t.dataset.bt;CL.sel=null;CL.cid=null;CL.cf=false;renderCloset();return;}if(e.target.closest('.bm'))showMulPop();});}
+  const ec=I.cs;m.innerHTML=`<button class="bm">🪙 コイン倍率<b>×${I.mul.toFixed(2)}</b><small>くわしく ▶</small></button><div class="bs"><div class="br">${Object.keys(ICO).map(k=>`<button data-bt="${k}" class="${CL.t===k?'on':''}">${ICO[k]}<i>+${I.eq[k]}%</i></button>`).join('')}</div>
+   <div class="br bcd">${Array.from({length:CARD_SLOTS},(_,i)=>{const c=ec[i];return `<button data-bt="card" class="${CL.t==='card'?'on':''}">${c?`<span style="background-image:url('${c.img}')"></span><i>+${cardBonus(c)}%</i>`:'<em>＋</em>'}</button>`;}).join('')}</div></div>`;};
+ const cardList=()=>CARDS.filter(c=>store.cards[c.id]).sort((a,b)=>cardBonus(b)-cardBonus(a));
+ const eqC=()=>{store.eq.cards=(store.eq.cards||[]).filter(id=>store.cards[id]).slice(0,CARD_SLOTS);return store.eq.cards;};
+ const RNM={N:'NORMAL',U:'UNCOMMON',UR:'ULTRA RARE',L:'LEGENDARY',SL:'SUPER LEGEND',SP:'SPECIAL',SK:'SECRET',SE:'SEASON',SEL:'SEASON★',DY:'DAILY'};
+ const renderCardTab=()=>{showCoin();document.querySelectorAll('#clTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='card'));const L=cardList(),E=eqC();
+  if(!CL.cid||!store.cards[CL.cid])CL.cid=(E[0]||(L[0]||{}).id)||null;
+  $('clGrid').innerHTML=L.length?L.map(c=>`<button class="cl-it cc${c.id===CL.cid?' sel':''}${E.includes(c.id)?' ceq':''}" data-cid="${c.id}" style="--c:${RCOL[c.r]||'#fff'}"><div class="im" style="background-image:url('${c.img}')"></div><span>${esc(c.nm)}</span>${cardBonus(c)?`<b class="cl-bn">🪙+${cardBonus(c)}%</b>`:''}${E.includes(c.id)?'<em class="st">SET</em>':''}</button>`).join(''):'<div class="sh-empty">カードはまだ持ってないよ。曲をクリアして集めよう！</div>';
+  const c=CARDS.find(x=>x.id===CL.cid);$('clStage').style.setProperty('--c',c?RCOL[c.r]||'#fff':'#c77dff');$('clStage').style.background=c?`radial-gradient(ellipse at 50% 85%,color-mix(in srgb,${RCOL[c.r]||'#fff'} 45%,transparent),transparent 60%)`:'';
+  $('clNm').innerHTML=c?`${esc(c.nm)}<small>${RNM[c.r]||c.r} ／ ${cardBonus(c)?`<b style="color:#fff27a">セットでコイン +${cardBonus(c)}%</b>`:'ボーナスなし'}</small>`:'カード<small>まだ持ってないよ</small>';
+  $('clCond').textContent=`🃏 セット中 ${E.length}/${CARD_SLOTS}枚 ・ LEGEND級 +4%／UR級 +2%／U +1%`;
+  const on=c&&E.includes(c.id);
+  $('clAct').innerHTML=(c?(on?'<button data-a="cun">はずす</button>':E.length<CARD_SLOTS?'<button class="eq" data-a="ceq">セットする</button>':'<button disabled>枠がいっぱい</button>'):'')+(L.length?'<button data-a="cauto">⚡ おまかせ</button>':'');
+  clBoard();setImg();};
+ {const _rc=renderCloset;renderCloset=function(){if(CL.t==='card')return renderCardTab();return _rc.apply(this,arguments);};}
+ $('clGrid').addEventListener('click',e=>{if(CL.t!=='card')return;const b=e.target.closest('[data-cid]');if(!b)return;e.stopImmediatePropagation();
+  const id=b.dataset.cid,E=eqC();if(CL.cid===id){const i=E.indexOf(id);if(i>=0)E.splice(i,1);else if(E.length<CARD_SLOTS)E.push(id);else{toast('カード枠がいっぱい。はずしてからセットしてね');}save();}CL.cid=id;renderCardTab();},true);
+ $('clAct').addEventListener('click',e=>{if(CL.t!=='card')return;const b=e.target.closest('button');if(!b)return;e.stopImmediatePropagation();const E=eqC(),a=b.dataset.a;
+  if(a==='ceq'&&E.length<CARD_SLOTS){E.push(CL.cid);toast('🃏 カードをセットしたよ');}
+  else if(a==='cun'){E.splice(E.indexOf(CL.cid),1);}
+  else if(a==='cauto'){store.eq.cards=cardList().slice(0,CARD_SLOTS).map(c=>c.id);toast('⚡ ボーナスが高いカードをセットしたよ');}
+  save();renderCardTab();},true);
+ $('clGo').onclick=()=>{$('closetClose').click();const t=$('title');if(t&&!t.classList.contains('hidden'))setTimeout(()=>$('startBtn').click(),80);else toast('曲をえらんでから LIVE START してね');};
+ // 選曲画面のボタンに倍率を表示
+ setInterval(()=>{const b=$('closetBtn');if(!b||!b.offsetParent)return;const t=`<span class="ti">👗</span>支度・きせかえ<em class="cm">🪙×${coinMul().toFixed(2)}</em>`;if(b.dataset.h!==t){b.dataset.h=t;b.innerHTML=t;}},700);
+ {const cs=document.createElement('style');cs.textContent=`
+ .cl-go{margin-left:auto;margin-right:6px;border:2px solid #fff;border-radius:999px;background:linear-gradient(180deg,#ff6ad5,#c21fa0);color:#fff;font:inherit;font-weight:900;font-size:13px;padding:7px 12px;box-shadow:0 0 12px #ff2bd6}
+ .cl-brd{display:grid!important;grid-template-columns:auto 1fr;gap:6px;margin:0;align-items:stretch;flex:0 0 auto!important;height:auto!important;min-height:0}
+ .cl-brd .bm{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #ffd24a;border-radius:12px;background:rgba(0,0,0,.5);color:#fff;font:inherit;font-weight:800;font-size:10px;padding:2px 8px;box-shadow:0 0 10px rgba(255,184,0,.4);line-height:1.15}
+ .cl-brd .bm b{font-size:19px;color:#fff27a}.cl-brd .bm small{font-size:9px;color:#d9c9ff}
+ .cl-brd .bs{display:flex;flex-direction:column;gap:4px}.cl-brd .br{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+ .cl-brd .br button{position:relative;height:30px;border:1.5px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(0,0,0,.4);color:#fff;font:inherit;font-size:14px;padding:0;display:flex;align-items:center;justify-content:center;gap:2px;overflow:hidden}
+ .cl-brd .br button.on{border-color:#7ff6ff;box-shadow:0 0 8px #7ff6ff}
+ .cl-brd .br i{font-style:normal;font-size:9.5px;font-weight:900;color:#fff27a}
+ .cl-brd .br.bcd button span{position:absolute;inset:0;background:center/cover}.cl-brd .br.bcd button i{position:relative;background:rgba(0,0,0,.65);border-radius:6px;padding:0 3px}
+ .cl-brd .br.bcd em{font-style:normal;color:#bfaee6;font-weight:900}
+ .cl-it.cc .im{background-size:cover!important}.cl-it.ceq{border-color:#7ff6ff!important;box-shadow:0 0 10px #7ff6ff}.cl-it .st{position:absolute;left:3px;top:3px;font-style:normal;font-size:9px;font-weight:900;background:#7ff6ff;color:#002;border-radius:999px;padding:1px 5px}
+ #clImg.cdv{height:86%!important;width:auto!important;border-radius:12px;box-shadow:0 0 24px var(--c,#c77dff);object-fit:contain}
+ #closetBtn .cm{display:block;font-style:normal;font-size:10px;font-weight:900;color:#fff27a;text-shadow:0 0 6px #ffb800}`;document.head.appendChild(cs);}
  $('closetClose').onclick=()=>{clearInterval(clT);$('closet').classList.add('hidden');};
  $('closetBtn').onclick=()=>{CL.sel=null;CL.cf=false;renderCloset();$('closet').classList.remove('hidden');clearInterval(clT);clT=setInterval(()=>{if($('closet').classList.contains('hidden')){clearInterval(clT);return;}CL.pi++;setImg();},1600);};
  // 先読み（サムネ）
@@ -3222,9 +3265,12 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.2',t:'支度システム',i:[
+  '👗 きせかえ画面が「支度」画面に！装備とカードをそろえて曲に挑もう（「この支度で LIVE ▶」）',
+  '🃏 カードを5枚までセットしてコインボーナス（LEGEND級 +4%／UR級 +2%／U +1%・おまかせセットあり）'
+ ]},
  {d:'12.2',t:'装備でコイン倍率アップ',i:[
   '🪙 衣装・ペンライト・ステージ・ノーツ・タップ音を装備するとコイン獲得が増える！（最大×1.5）',
-  '🃏 レアなカードを持っているだけでパッシブボーナス（LEGEND級 +2%／UR級 +1%、最大+20%）',
   '👗 きせかえ画面でいまの倍率とくわしい内訳が見られるよ'
  ]},
  {d:'12.2',t:'ショップ値下げ',i:[
