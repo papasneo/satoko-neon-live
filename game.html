@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.01-2359';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0026';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -1375,10 +1375,54 @@ const css=document.createElement('style');css.textContent=`
 .gf-it small{display:block;color:#bfaee6;font-size:10px}.gf-it button,.gf-it a{border:1.5px solid #ffd24a;background:rgba(0,0,0,.4);color:#fff27a;border-radius:999px;padding:5px 10px;font:inherit;font-size:11px;font-weight:900;text-decoration:none}
 .gf-tab{color:#fff27a!important;border-color:#ffd24a!important}.gf-tab .gf-ti{display:grid;place-items:center;width:min(13vw,52px);height:min(13vw,52px);font-size:min(9vw,36px);line-height:1}
 .sh-list>.gf{grid-column:1/-1}
-.gf-pop{position:fixed;inset:0;z-index:90;background:rgba(5,0,15,.88);display:flex;align-items:center;justify-content:center;padding:20px}
-.gf-pc{width:min(92vw,380px);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.gf-big .gf-chest{width:min(62vw,240px);animation:gfShake .12s linear 7}
+.gf-pop{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 45%,rgba(70,25,0,.96),rgba(5,0,15,.98) 70%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;animation:gfFade .35s}
+@keyframes gfFade{from{opacity:0}}
+.gf-rays{position:absolute;left:50%;top:44%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(rgba(255,214,80,.13) 0 7deg,transparent 7deg 18deg);animation:gaSpin 26s linear infinite;opacity:calc(.25 + var(--lk,0)*.5);transition:opacity .4s;pointer-events:none}
+.gf-pop.op .gf-rays{opacity:1;animation-duration:9s}
+.gf-glow{position:absolute;left:50%;top:44%;width:80vmin;height:80vmin;margin:-40vmin 0 0 -40vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,230,120,.55),transparent 65%);opacity:calc(var(--lk,0)*.8);transition:opacity .3s;pointer-events:none}
+.gf-pop.op .gf-glow{opacity:1}
+.gf-pop.flash::after{content:'';position:absolute;inset:0;background:#fff;pointer-events:none;animation:gfFl .7s ease-out forwards}
+@keyframes gfFl{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.gf-cf{position:absolute;left:50%;top:44%;width:0;height:0;pointer-events:none}
+.gf-cf i{position:absolute;width:9px;height:14px;border-radius:2px;background:var(--c);opacity:0}
+.gf-pop.op .gf-cf i{animation:gfCf var(--d) cubic-bezier(.15,.7,.4,1) .25s forwards}
+@keyframes gfCf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(calc(var(--x)*48vw),calc(var(--y)*55vh + 30vh)) rotate(var(--r))}}
+.gf-hd{position:relative;font-size:17px;font-weight:900;color:#fff;text-shadow:0 0 10px #ffb800;animation:gfIn .5s .2s both}
+.gf-hd b{display:block;font-size:30px;font-style:italic;color:#fff27a;text-shadow:0 0 8px #ff2bd6,0 0 22px #ff2bd6;animation:gfPop .6s .2s both}
+@keyframes gfIn{from{opacity:0;transform:translateY(-14px)}}
+.gf-big{position:relative}
+.gf-big .gf-chest{width:min(62vw,240px);animation:gfDrop .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes gfDrop{0%{transform:translateY(-70vh) scale(.6)}70%{transform:translateY(0) scale(1.05,.9)}100%{transform:none}}
 .gf-pop.op .gf-big .gf-chest{animation:gfPop .6s cubic-bezier(.2,1.5,.4,1)}
+.gf-big.k1 .gf-chest{animation:gfShake .1s linear 3}.gf-big.k2 .gf-chest{animation:gfShake2 .08s linear 5}.gf-big.k3 .gf-chest{animation:gfShake3 .06s linear 8}
+@keyframes gfShake2{25%{transform:rotate(-7deg) scale(1.04)}75%{transform:rotate(7deg) scale(1.04)}}
+@keyframes gfShake3{25%{transform:rotate(-10deg) translateX(-4px) scale(1.08)}75%{transform:rotate(10deg) translateX(4px) scale(1.08)}}
+.gf-leak{position:absolute;left:50%;top:48%;width:70%;height:22%;margin:-11% 0 0 -35%;border-radius:50%;background:radial-gradient(ellipse,#fff,rgba(255,230,80,.8) 35%,transparent 70%);opacity:calc(var(--lk,0));filter:blur(4px);z-index:2;pointer-events:none;transition:opacity .25s}
+.gf-pop.op .gf-leak{opacity:0}
+.gf-tap{position:relative;font-weight:900;font-size:16px;color:#fff27a;text-shadow:0 0 8px #ffb800;opacity:0;transition:opacity .3s}
+.gf-tap span{letter-spacing:.2em;margin-left:4px}
+.gf-pop.in .gf-tap{opacity:1;animation:gfBlink 1s ease-in-out infinite}.gf-pop.op .gf-tap{display:none}
+@keyframes gfBlink{50%{opacity:.45}}
+.gf-card{position:relative;width:100%;border:2.5px solid #ffd24a;border-radius:16px;padding:10px;background:linear-gradient(135deg,rgba(255,214,80,.25),rgba(255,79,216,.2));box-shadow:0 0 24px rgba(255,200,60,.6);overflow:hidden}
+.gf-card::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:gfShine 2.4s 1s infinite}
+@keyframes gfShine{0%{left:-60%}40%,100%{left:130%}}
+.gf-card small{display:block;font-size:11px;font-weight:900;color:#fff27a;letter-spacing:.1em}.gf-card b{font-size:19px}
+#giftOv{position:fixed;inset:0;z-index:62;background:radial-gradient(ellipse at 50% 30%,#5a2a00,#1a0030 60%,#08000f);overflow:hidden auto;padding:calc(54px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
+#giftOv.hidden{display:none}
+.gf-ovrays{position:fixed;left:50%;top:32%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(rgba(255,214,80,.07) 0 8deg,transparent 8deg 20deg);animation:gaSpin 40s linear infinite;pointer-events:none}
+.gf-x{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:3;border:2px solid #fff;border-radius:999px;background:rgba(0,0,0,.5);color:#fff;font:inherit;font-weight:900;font-size:14px;padding:7px 14px}
+.gf-ovl{position:relative;max-width:420px;margin:0 auto}
+.gf-msg{width:100%;border:2px solid #ffd24a;border-radius:16px;padding:10px 12px;background:rgba(0,0,0,.4);box-shadow:0 0 18px rgba(255,184,0,.35)}
+.gf-mk{font-size:10px;letter-spacing:.3em;color:#ffd24a;font-weight:900}
+.gf-mt{font-size:22px;font-weight:900;color:#fff27a;text-shadow:0 0 10px #ffb800;margin:2px 0 4px}
+.gf-msg p{margin:0;font-size:13px;font-weight:700;line-height:1.6;color:#fff}.gf-msg b{color:#fff27a}
+.sh-gift{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:0 0 6px;padding:6px 12px 6px 8px;border:2.5px solid #ffd24a;border-radius:18px;background:linear-gradient(120deg,#5a2a00,#b07000 50%,#ffcf3a);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 16px rgba(255,200,60,.6)}
+.sh-gift .gi{width:54px;height:54px;flex:none;animation:gfBob 2s ease-in-out infinite}.sh-gift .gi img{width:100%;height:100%;object-fit:contain}
+.sh-gift .t{flex:1;display:flex;flex-direction:column;font-weight:900;font-size:17px;line-height:1.15;text-shadow:0 1px 3px rgba(80,30,0,.8)}
+.sh-gift .t small{font-size:9px;letter-spacing:.25em;color:#fff6c0}.sh-gift .t b{font-size:11.5px;color:#fff6c0}
+.sh-gift .go{font-weight:900;font-size:13px;background:rgba(0,0,0,.35);border-radius:999px;padding:5px 10px}
+.ga-gift{position:relative;margin:2px auto 6px;font-weight:900;font-size:15px;color:#3a1400;background:linear-gradient(180deg,#ffe46a,#ff9d00);border:2.5px solid #fff;border-radius:999px;padding:8px 16px;box-shadow:0 0 20px #ffb800;animation:gaBtn 1.2s ease-in-out infinite}
+.gf-pc{position:relative;width:min(92vw,380px);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 @keyframes gfShake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 @keyframes gfPop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:none}}
 .gf-rv{display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;transition:opacity .4s .3s;width:100%}
@@ -2230,31 +2274,54 @@ $('shTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 let GIFT=null,GIFTB=0;
 const GIFT_URL='https://script.google.com/macros/s/AKfycbxRgIfG33mWr58XI1Sq6Sq5BFE03v1XA2sgz063-T5nPkNbKgqTNBDvYATTujXoGKyavQ/exec';
 const giftApi=async(q,body)=>{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);try{const r=body?await fetch(GIFT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl.signal}):await fetch(GIFT_URL+'?'+new URLSearchParams(q),{signal:ctl.signal});return await r.json();}finally{clearTimeout(tm);}};
-const giftLoad=async()=>{try{const d=await giftApi({mode:'gift',pid:store.pid});if(d&&d.ok){GIFT=d;(d.mine||[]).forEach(m=>{store.giftUrls=store.giftUrls||{};if(!store.giftUrls[m.id]){store.giftUrls[m.id]={nm:m.nm,url:m.url,at:m.at};save();}});}else GIFT={err:(d&&d.err)||'準備中'};}catch(e){GIFT={err:'つながらなかったよ。電波のいい所でもう一度ひらいてね'};}if(SHT==='gift')renderShop();};
+const giftLoad=async()=>{try{const d=await giftApi({mode:'gift',pid:store.pid});if(d&&d.ok){GIFT=d;(d.mine||[]).forEach(m=>{store.giftUrls=store.giftUrls||{};if(!store.giftUrls[m.id]){store.giftUrls[m.id]={nm:m.nm,url:m.url,at:m.at};save();}});}else GIFT={err:(d&&d.err)||'準備中'};}catch(e){GIFT={err:'つながらなかったよ。電波のいい所でもう一度ひらいてね'};}if(gfOn())renderGift();};
+const gfOn=()=>!$('giftOv').classList.contains('hidden');
 const chestImg=o=>`<div class="gf-chest${o?' op':''}"><img src="art/shop/chest_${o?'open':'closed'}.webp" alt="" onerror="this.remove()"><i class="gf-ch-fb">${o?'🎁':'🧰'}</i></div>`;
-function renderGift(){const L=$('shList'),mine=Object.entries(store.giftUrls||{});
- if(!GIFT){L.innerHTML=`<div class="gf">${chestImg(0)}<div class="gf-t">ギフト交換所</div><div class="gf-d">読み込み中…</div></div>`;giftLoad();return;}
- if(GIFT.err){L.innerHTML=`<div class="gf">${chestImg(0)}<div class="gf-t">ギフト交換所</div><div class="gf-d">${esc(GIFT.err)}</div><button class="gf-b" id="gfRe">もう一度読み込む</button></div>`;$('gfRe').onclick=()=>{GIFT=null;renderGift();};return;}
+function renderGift(){const L=$('gfList'),mine=Object.entries(store.giftUrls||{});
+ if(!GIFT){L.innerHTML=`<div class="gf">${chestImg(0)}${GFMSG}<div class="gf-d">読み込み中…</div></div>`;giftLoad();return;}
+ if(GIFT.err){L.innerHTML=`<div class="gf">${chestImg(0)}${GFMSG}<div class="gf-d">${esc(GIFT.err)}</div><button class="gf-b" id="gfRe">もう一度読み込む</button></div>`;$('gfRe').onclick=()=>{GIFT=null;renderGift();};return;}
  const g=GIFT,got=mine.length>=g.limit,need=g.plays<g.minPlays,soldout=g.stock<=0,dbg=!!store.dbg,poor=store.coin<g.price;
  const why=got?'🎉 交換ずみ！（1人'+g.limit+'つまで）':soldout?'ごめんね、全部なくなっちゃった…':dbg?'🛠 デバッグでコインを増やした端末では交換できません':!store.name?'ランキング用の名前を先に登録してね（設定から）':need?`ランキングに${g.minPlays}回以上登録すると交換できるよ（いま${g.plays}回）`:poor?`SatoCoinがあと ${(g.price-store.coin).toLocaleString()} 足りないよ`:'';
- L.innerHTML=`<div class="gf">${chestImg(got)}<div class="gf-t">🎁 ${esc(g.nm)}</div>
+ L.innerHTML=`<div class="gf">${GFMSG}${chestImg(got)}<div class="gf-t">🎁 ${esc(g.nm)}</div>
   <div class="gf-st"><span>残り <b>${g.stock}</b> / ${g.total}</span><span>🪙 <b>${g.price.toLocaleString()}</b></span></div>
-  <div class="gf-d">サロンのみんなで早いもの勝ち！ 交換するとギフトのURLがもらえるよ。<br><small>※1人${g.limit}つまで ／ ランキング登録${g.minPlays}回以上の人だけ</small></div>
+  <div class="gf-d">交換するとギフトのURLがもらえるよ。早いもの勝ち！<br><small>※1人${g.limit}つまで ／ ランキング登録${g.minPlays}回以上の人だけ ／ ガチャでも極まれに出るかも…！？</small></div>
   ${why?`<div class="gf-why">${why}</div>`:''}
   <button class="gf-b" id="gfGo"${why?' disabled':''}>${GIFTB===1?'ほんとに交換する？（もう一度タップ）':'🪙 '+g.price.toLocaleString()+' で交換する'}</button>
   ${mine.length?`<div class="gf-mine"><div class="gf-mh">🎁 あなたのギフト</div>${mine.map(([id,m])=>`<div class="gf-it"><div>${esc(m.nm)}<small>${esc(m.at||'')}</small></div><button data-u="${esc(m.url)}" class="gf-cp">コピー</button><a href="${esc(m.url)}" target="_blank" rel="noopener">ひらく ↗</a></div>`).join('')}</div>`:''}</div>`;
- $('gfGo').onclick=async()=>{if(GIFTB===0){GIFTB=1;renderGift();setTimeout(()=>{if(GIFTB===1){GIFTB=0;if(SHT==='gift')renderGift();}},4000);return;}
+ $('gfGo').onclick=async()=>{if(GIFTB===0){GIFTB=1;renderGift();setTimeout(()=>{if(GIFTB===1){GIFTB=0;if(gfOn())renderGift();}},4000);return;}
   if(GIFTB!==1)return;GIFTB=2;const b=$('gfGo');b.disabled=true;b.textContent='交換中…';
   let d;try{d=await giftApi(null,{mode:'gift',pid:store.pid,name:store.name,coin:store.coin});}catch(e){d={ok:false,err:'つながらなかったよ。もう一度ためしてね'};}
   GIFTB=0;if(!d||!d.ok){toast(d&&d.err||'交換できなかったよ');GIFT=null;renderGift();return;}
   addCoin(-d.price);store.giftUrls=store.giftUrls||{};store.giftUrls[d.id]={nm:d.nm,url:d.url,at:new Date().toLocaleDateString('ja-JP')};save();showCoin();
   giftOpen(d);GIFT=null;giftLoad();};
  L.querySelectorAll('.gf-cp').forEach(b=>b.onclick=()=>{const u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('📋 URLをコピーしたよ')).catch(()=>{prompt('このURLをコピーしてね',u);});});}
-function giftOpen(d){const P=document.createElement('div');P.className='gf-pop';P.innerHTML=`<div class="gf-pc"><div class="gf-big">${chestImg(0)}</div><div class="gf-rv"><div class="gf-t">🎉 ゲット！</div><div class="gf-d">${esc(d.nm)}</div><div class="gf-url">${esc(d.url)}</div><div class="gf-row"><button class="gf-b gf-cp2">📋 コピー</button><a class="gf-b" href="${esc(d.url)}" target="_blank" rel="noopener">ひらく ↗</a></div><div class="gf-d"><small>このURLはショップの「ギフト」タブからいつでも見られるよ。人に教えないでね！</small></div><button class="gf-cl">とじる</button></div></div>`;
- document.body.appendChild(P);try{fxSound('fever');}catch(e){}
- setTimeout(()=>{P.querySelector('.gf-big').innerHTML=chestImg(1);P.classList.add('op');},900);
+const GFMSG=`<div class="gf-msg"><div class="gf-mk">PRESENT FROM SAITO</div><div class="gf-mt">🎁 さいとうからのギフト</div><p>沢山遊んでくれた人に、さいとうからのギフト。<br><b>ゲーム内ギフトではなく、本物の「えらべるギフト 100円分」やで！</b></p></div>`;
+function giftOpen(d,via){const P=document.createElement('div');P.className='gf-pop';
+ const cf=Array.from({length:46},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(-0.4-Math.random()*1.1).toFixed(2)};--r:${Math.round(Math.random()*720-360)}deg;--d:${(0.9+Math.random()*0.9).toFixed(2)}s;--c:${['#ffd23a','#ff4fd8','#7ff6ff','#fff','#b04cff','#ff9d00'][i%6]}"></i>`).join('');
+ P.innerHTML=`<div class="gf-rays"></div><div class="gf-glow"></div><div class="gf-cf">${cf}</div><div class="gf-pc">
+  <div class="gf-hd">${via==='gacha'?'<b>超激レア!!</b>ガチャから':'さいとうから'}ギフトが届いたよ</div>
+  <div class="gf-big"><div class="gf-leak"></div>${chestImg(0)}</div><div class="gf-tap">タップで開けよう！ <span>●○○</span></div>
+  <div class="gf-rv"><div class="gf-card"><small>本物のギフトやで！</small><b>🎁 ${esc(d.nm)}</b></div><div class="gf-url">${esc(d.url)}</div><div class="gf-row"><button class="gf-b gf-cp2">📋 コピー</button><a class="gf-b" href="${esc(d.url)}" target="_blank" rel="noopener">ひらく ↗</a></div><div class="gf-d"><small>このURLは「さいとうからのギフト」画面（ショップ）からいつでも見られるよ。人に教えないでね！</small></div><button class="gf-cl">とじる</button></div></div>`;
+ document.body.appendChild(P);let n=0,done=0;const big=P.querySelector('.gf-big'),dots=P.querySelector('.gf-tap span');
+ const tick=(f,l)=>{try{initAudio();const t=AC.currentTime,o=AC.createOscillator(),g2=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+l);g2.gain.setValueAtTime(0.18,t);g2.gain.exponentialRampToValueAtTime(0.001,t+l);o.connect(g2);g2.connect(SEO_());o.start(t);o.stop(t+l+0.02);}catch(e){}};
+ const open=()=>{if(done)return;done=1;P.classList.add('flash');tick(1320,0.5);setTimeout(()=>{big.querySelector('.gf-chest').outerHTML=chestImg(1);P.classList.add('op');try{fxSound('fever');}catch(e){}},260);};
+ const hit=()=>{if(done||!P.classList.contains('in'))return;n++;big.classList.remove('k1','k2','k3');void big.offsetWidth;big.classList.add('k'+Math.min(3,n));P.style.setProperty('--lk',n/3);dots.textContent='●'.repeat(n)+'○'.repeat(Math.max(0,3-n));tick(440*Math.pow(1.26,n),0.18);if(n>=3)setTimeout(open,420);};
+ setTimeout(()=>{P.classList.add('in');tick(220,0.3);},650);
+ const auto=setTimeout(()=>{if(!done){let k=0;const iv=setInterval(()=>{if(done||k++>=3){clearInterval(iv);return;}hit();},450);}},5200);
+ P.addEventListener('click',e=>{if(e.target.closest('.gf-rv'))return;hit();});
  P.querySelector('.gf-cp2').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(d.url):Promise.reject()).then(()=>toast('📋 URLをコピーしたよ')).catch(()=>prompt('このURLをコピーしてね',d.url));};
- P.querySelector('.gf-cl').onclick=()=>{P.remove();renderShop();};}
+ P.querySelector('.gf-cl').onclick=()=>{clearTimeout(auto);P.remove();if(gfOn())renderGift();};}
+// ギフト専用画面
+document.body.insertAdjacentHTML('beforeend',`<div id="giftOv" class="hidden"><div class="gf-ovrays"></div><button id="gfClose" class="gf-x">✕ とじる</button><div id="gfList" class="gf-ovl"></div></div>`);
+window.openGiftOv=()=>{GIFT=null;GIFTB=0;$('giftOv').classList.remove('hidden');renderGift();};
+$('gfClose').onclick=()=>{$('giftOv').classList.add('hidden');showCoin();};
+// ガチャからのギフト（極まれ・条件を満たす人だけ）
+const GIFT_GACHA=0.002;
+window.GIFTX={load:()=>{if(!GIFT)giftLoad();},
+ ok:()=>!!(GIFT&&!GIFT.err&&GIFT.stock>0&&store.name&&!store.dbg&&!Object.keys(store.giftUrls||{}).length&&GIFT.plays>=GIFT.minPlays),
+ roll:n=>{if(!window.GIFTX.ok())return null;const p=window.__giftP!=null?window.__giftP:GIFT_GACHA;if(Math.random()>=1-Math.pow(1-p,n))return null;
+  return giftApi(null,{mode:'gift',via:'gacha',pid:store.pid,name:store.name,coin:store.coin}).then(d=>{if(!d||!d.ok)return null;store.giftUrls=store.giftUrls||{};store.giftUrls[d.id]={nm:d.nm,url:d.url,at:new Date().toLocaleDateString('ja-JP')+'（ガチャ）'};save();GIFT=null;return d;}).catch(()=>null);},
+ open:d=>giftOpen(d,'gacha')};
 window.renderGift=renderGift;window.__giftReset=()=>{GIFT=null;};
 
 const openShop=t=>{if(t)SHT=t;SHCF=null;renderShop();$('shopOv').classList.remove('hidden');};
@@ -2952,7 +3019,8 @@ function bindRes(n){$g('gaOk').onclick=()=>{$g('gaRes').classList.remove('on');$
 async function spin(n){const cost=n===10?GP.ten:(store.gacha?GP.one:0);if(busy)return;if(store.coin<cost){toast('SatoCoinが足りないよ');return;}
  initAudio();try{if(AC.state!=='running')AC.resume();}catch(e){}
  busy=true;skip=false;if(cost)addCoin(-cost);const res=draw(n);upd();showCoin();
- const best=RORD[Math.max(...res.map(x=>RORD.indexOf(x.r)))];
+ const gfP=window.GIFTX?GIFTX.roll(n):null,gfD=gfP?await gfP:null;
+ const best=gfD?'SSR':RORD[Math.max(...res.map(x=>RORD.indexOf(x.r)))];
  const M=$g('gaMach'),MC=$g('gaMc');MC.querySelectorAll('.ga-cap,.ga-tap,.ga-burst,.ga-caps,.ga-rt').forEach(e=>e.remove());
  $g('gaSkip').classList.add('on');
  M.style.transition='opacity .25s';M.style.opacity=0;await mvShow('art/gacha/lever_1.webp',650,0,'l1');if(!skip){sfx.lever();await mvShow('art/gacha/lever_2.webp',620,0,'l2');}
@@ -2986,18 +3054,19 @@ async function spin(n){const cost=n===10?GP.ten:(store.gacha?GP.one:0);if(busy)r
    `<div class="ga-rate">NEW ${res.filter(x=>x.nw).length}個${res.some(x=>x.kind==='coin'||x.dup)?`／かぶりボーナス +${res.filter(x=>x.kind==='coin'||x.dup).reduce((a,x)=>a+x.v,0)} SatoCoin`:''}</div>`+resBtns();
   $g('gaRes').querySelectorAll('.ga-it').forEach((el,i)=>el._it=res[i]);}
  mvHide();$g('gaSkip').classList.remove('on');M.style.opacity='';M.classList.remove('turn');
+ if(gfD){$g('gaRes').insertAdjacentHTML('afterbegin','<button class="ga-gift" id="gaGift">🎁 超激レア！さいとうからのギフトも当たった!!</button>');$g('gaGift').onclick=()=>GIFTX.open(gfD);setTimeout(()=>GIFTX.open(gfD),700);}
  $g('gaRes').classList.add('on');bindRes(n);busy=false;upd();}
 $g('ga1').onclick=()=>spin(1);$g('ga10').onclick=()=>spin(10);
 $g('gaSkip').onclick=()=>{skip=true;};
 $g('gaBack').onclick=()=>{if(busy)return;$g('gachaOv').classList.add('hidden');$g('gaRes').classList.remove('on');showCoin();};
-window.openGacha=()=>{mvPre();clean();$g('gaRes').classList.remove('on');$g('gachaOv').classList.remove('hidden');upd();};
+window.openGacha=()=>{try{GIFTX.load();}catch(e){}mvPre();clean();$g('gaRes').classList.remove('on');$g('gachaOv').classList.remove('hidden');upd();};
 // ショップに「ガチャ」タブ＋入口
 $('shTabs').insertAdjacentHTML('beforebegin','<button id="shGacha" class="sh-gacha"><img src="art/gacha/machine.webp" alt=""><span class="t"><small>SATOKO GACHA</small>さとこガチャ<b>1回 🪙500／10連 🪙4,500</b></span><span class="go">まわす ▶</span><em>初回無料!!</em></button>');
 $('shGacha').onclick=()=>openGacha();
 $('shTabs').insertAdjacentHTML('afterbegin','<button data-t="gacha" class="ga-tab"><img src="art/shop/ic_gacha.webp" alt="">ガチャ</button>');
 $('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t=gacha]');if(!b)return;e.stopImmediatePropagation();openGacha();},true);upd();
-$('shTabs').insertAdjacentHTML('beforeend','<button data-t="gift" class="gf-tab"><span class="gf-ti">🎁</span>ギフト</button>');
-{const _rs=renderShop;renderShop=function(){if(SHT==='gift'){showCoin();document.querySelectorAll('#shTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===SHT));window.renderGift();return;}return _rs.apply(this,arguments);};}
+$('shGacha').insertAdjacentHTML('afterend','<button id="shGift" class="sh-gift"><span class="gi"><img src="art/shop/chest_closed.webp" alt=""></span><span class="t"><small>PRESENT FROM SAITO</small>さいとうからのギフト<b>本物のえらべるギフト 100円分</b></span><span class="go">見る ▶</span></button>');
+$('shGift').onclick=()=>window.openGiftOv();
 // ---- ショップ購入時：何をゲットしたか表示＋デイリーカードも販売 ----
 PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
 {const rv=document.createElement('div');rv.className='ga-res';rv.id='buyRev';rv.style.zIndex=75;document.body.appendChild(rv);
@@ -3123,6 +3192,11 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.2',t:'さいとうからのギフト',i:[
+  '🎁 ショップに「さいとうからのギフト」専用画面（本物のえらべるギフト100円分！）',
+  '🎰 ガチャでも極まれにギフトが当たるように',
+  '🧰 宝箱をタップして開ける演出に'
+ ]},
  {d:'12.1',t:'新曲「主人公は私！」',i:[
   '🎵 新曲「主人公は私！」追加（君の推しになりたいクリアで解放／ショップで購入OK）',
   '🃏 新カード「SJ-001 主人公は私！」（この曲でBランク以上）',
@@ -3349,7 +3423,7 @@ window.SATBG={kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,fe
   if(cl)cl.innerHTML='<span class="ti">👗</span>きせかえ・図鑑';
   if(dy){const dot=dy.querySelector('.ev-dot,#dailyDot');dy.innerHTML='<span class="ti">📅</span>デイリー・イベント';if(dot)dy.append(dot);}
   [cl,rk,dy,sh].forEach(b=>b&&G.append(b));G.classList.add('sel-g2');
-  if(sh){sh.classList.add('sel-shop');sh.innerHTML='<span class="ti">🛍</span><span class="tt">ショップ<small>ガチャ・ギフト交換もここ！</small></span>';}}
+  if(sh){sh.classList.add('sel-shop');sh.innerHTML='<span class="ti">🛍</span><span class="tt">ショップ<small>ガチャ・さいとうからのギフトもここ！</small></span>';}}
  // きせかえ ⇄ カード図鑑 の切りかえタブ
  const zt=cur=>`<div class="cz-tabs"><button data-z="closet" class="${cur==='closet'?'on':''}">👗 きせかえ</button><button data-z="cards" class="${cur==='cards'?'on':''}">🃏 カード図鑑</button></div>`;
  [['closet','closet'],['cards','cards']].forEach(([id,cur])=>{const o=$(id);if(!o)return;const inn=o.querySelector('.inner')||o;inn.insertAdjacentHTML('afterbegin',zt(cur));});
