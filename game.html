@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0114';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0120';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -584,7 +584,7 @@ const OUTFITS=[
  {id:'white',nm:'ホワイトグロー',line:'#ffffff',cond:['rankA',1,'どれかでAランク以上']},
  {id:'gamer',nm:'ゲーマーヘッドホン',line:'#3dff8b',head:1,cond:['swings',300,'合計300回振る']},
  {id:'gold',nm:'ゴールドオーラ',line:'#ffd54a',cond:['hardClear',1,'HARDをBランク以上でクリア']},
- {id:'saikyo',nm:'最強ステージ衣装',line:'#ff2bd6',spr:'saikyo',cond:['clr5',1,'「さとこ最強説」をクリア']}];
+ {id:'saikyo',nm:'最強ステージ衣装',line:'#ff2bd6',spr:'saikyo',cond:['sSaikyo',1,'「さとこ最強説」をSランクでクリア']}];
 const LIGHTS=[
  {id:'rainbow',nm:'4色ミックス',c:'#00e5ff'},
  {id:'purple',nm:'紫一色',c:'#c77dff',cond:['fevers',10,'FEVER 10回']},
@@ -724,7 +724,7 @@ function finish(){
   // stats & unlocks
   const before=[...OUTFITS,...LIGHTS,...STAGES].filter(unlocked).map(x=>x.id+x.nm);
   const st=store.st;const inc=(k,v)=>{st[k]=(st[k]||0)+v;};
-  inc('plays',1);if(cleared&&SONG.id==='saikyo')inc('clr5',1);if(noteSc>=900000)inc('rankA',1);if(noteSc>=950000)inc('rankS',1);inc('swings',G.swings);inc('fevers',G.fevers);if(fc)inc('fc',1);
+  inc('plays',1);if(cleared&&SONG.id==='saikyo')inc('clr5',1);if(SONG.id==='saikyo'&&noteSc>=950000)inc('sSaikyo',1);if(noteSc>=900000)inc('rankA',1);if(noteSc>=950000)inc('rankS',1);inc('swings',G.swings);inc('fevers',G.fevers);if(fc)inc('fc',1);
   const hard=diff>=2,clear=noteSc>=800000;if(hard&&clear)inc('hardClear',1);
   // card draw
   let card=null;
@@ -1240,7 +1240,7 @@ function toast(msg){const d=document.createElement('div');d.className='toast';d.
 {let taps=0,last=0;$('heroSatoko').parentElement.addEventListener('click',()=>{const now=performance.now();if(now-last>1500)taps=0;last=now;taps++;
   const im=$('heroSatoko');im.style.transform='translateX(-50%) scale(1.06)';setTimeout(()=>im.style.transform='',120);
   if(taps>=5&&taps<10)toast('デバッグモードまで あと'+(10-taps)+'回');
-  if(taps>=10){taps=0;CARDS.forEach(c=>{if(!store.cards[c.id])store.cards[c.id]=1;});store.clr=store.clr||{};SONGS.forEach(x=>{if(!x.lock)store.clr[x.id]=1;});store.unl4=1;store.unl=store.unl||{};SONGS.forEach(x=>{if(x.unlockBy)store.unl[x.id]=1;});store.st.clr5=1;store.exp={};SONGS.forEach(x=>store.exp[x.id]=1);applyEq();try{setHeroPose('heart');}catch(e){}save();renderSel();
+  if(taps>=10){taps=0;CARDS.forEach(c=>{if(!store.cards[c.id])store.cards[c.id]=1;});store.clr=store.clr||{};SONGS.forEach(x=>{if(!x.lock)store.clr[x.id]=1;});store.unl4=1;store.unl=store.unl||{};SONGS.forEach(x=>{if(x.unlockBy)store.unl[x.id]=1;});store.st.clr5=1;store.st.sSaikyo=1;store.exp={};SONGS.forEach(x=>store.exp[x.id]=1);applyEq();try{setHeroPose('heart');}catch(e){}save();renderSel();
     toast('デバッグモード：図鑑コンプリート＆全曲解放！');}});}
 function setHeroPose(k){const im=$('heroSatoko'),SX=OUT.spr?SKX():null;if(k==='heart'){im.src=SX?SX.heart.d:HERO_HEART;return;}if((SX||SPRD)[k])im.src=(SX||SPRD)[k].d;}
 const HERO_HEART=$('heroSatoko').src;window.setHeroPose=setHeroPose;setHeroPose('heart');
@@ -2359,10 +2359,15 @@ const openShop=t=>{if(t)SHT=t;SHCF=null;renderShop();$('shopOv').classList.remov
 $('hmShop').onclick=e=>{e.stopPropagation();openShop();};$('selShop').onclick=()=>openShop();
 $('shopClose').onclick=()=>{$('shopOv').classList.add('hidden');showCoin();};
 // 装備・カードでコイン倍率アップ（最大×2.0）
-window.itemBonus=(t,it)=>{if(!it)return 0;
- if(t==='out'){if(it.id==='navy')return 0;if(it.id==='saikyo')return 16;const p=it.p||(it.spr?1200:800);return p>=1200?16:p>=1000?10:6;}
- if(t==='light')return it.id==='rainbow'?0:6;
- if(t==='stage')return it.id==='neon'?0:8;
+// 条件クリアでしか手に入らないアイテム（ショップ・ガチャでは出ない）
+{const ONLY={out:{saikyo:16,gold:12,white:10},light:{gold:6,sakura:6},stage:{gold:8,sakura:8}};
+ for(const [t,L] of [['out',OUTFITS],['light',LIGHTS],['stage',STAGES]])for(const it of L)if(ONLY[t][it.id]){it.only=1;it.ob=ONLY[t][it.id];}
+ // 最強説Sランクの記録をさかのぼって反映
+ if(!store.st.sSaikyo&&[0,1,2,3].some(d=>(store.best['saikyo_'+d]||0)>=950000)){store.st.sSaikyo=1;save();}}
+window.itemBonus=(t,it)=>{if(!it)return 0;if(it.ob)return it.ob;
+ if(t==='out'){if(it.id==='navy')return 0;const p=it.p||(it.spr?1200:800);return p>=1200?16:p>=1000?10:6;}
+ if(t==='light')return it.id==='rainbow'?0:4;
+ if(t==='stage')return it.id==='neon'?0:5;
  if(t==='note'||t==='se'){if(it.def)return 0;return {N:2,R:4,SR:7,SSR:10}[it.r]||2;}return 0;};
 window.cardBonus=c=>({SL:12,SK:12,L:10,SEL:10,SP:8,UR:4,SE:4,DY:4,U:2,N:1})[c.r]||0;window.CARD_SLOTS=5;
 window.coinMulInfo=()=>{const e=store.eq||{},GL=window.__GACHA_LISTS||{NOTES:[],SES:[]};
@@ -2523,6 +2528,8 @@ const mpLk=()=>{const l=$('hmMusicLk');if(l)l.style.display=store.mp?'none':'';}
 // ショップに「ミュージックプレイヤー」を追加
 {const _si=shopItems;shopItems=function(t){const L=_si(t);if(t==='song'&&!store.mp)L.unshift({k:'mp:player',c:'#b04cff',th:'background:linear-gradient(135deg,#b04cff,#ff2bd6)',ic:'🎧',nm:'ミュージックプレイヤー',ds:'解放した曲をジャケット付きでフル再生',p:MP_PRICE});return L;};
  const _db=doBuy;doBuy=function(k,p){if(k==='mp:player'){if(store.coin<p){toast('SatoCoinが足りないよ');return;}addCoin(-p);store.mp=1;save();mpLk();toast('🎧 ミュージックプレイヤーを解放！');renderShop();return;}_db(k,p);};}
+{const _si2=shopItems;shopItems=function(t){if(t==='card')return [];return _si2(t).filter(x=>{const [tt,id]=String(x.k).split(':'),L={out:OUTFITS,light:LIGHTS,stage:STAGES}[tt];const it=L&&L.find(o=>o.id===id);return !(it&&it.only);});};
+ const rmCard=()=>document.querySelectorAll('#shTabs [data-t=card]').forEach(b=>b.remove());rmCard();setTimeout(rmCard,0);setTimeout(rmCard,1500);}
 
 
 // ---------- セーブデータの引っ越し（コピー＆貼り付け） ----------
@@ -2712,9 +2719,9 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
   clBoard();
   const it=CL.sel,ok=own2(it),c=it.c||it.line;$('clStage').style.setProperty('--c',c);
   $('clNm').innerHTML=`${esc(it.nm)}<small>${({out:'衣装',light:'ペンライト',stage:'ステージ',note:'ノーツの形',se:'タップ音'})[CL.t]}${itemBonus(CL.t,it)?` ／ <b style="color:#fff27a">装備でコイン +${itemBonus(CL.t,it)}%</b>`:''}</small>`;
-  $('clCond').textContent=ok?(it===cur?'✔ いま装備しているよ':CL.t==='se'?'もう一度タップで試聴／「装備する」で変更':'「装備する」で変更できるよ'):it.kind?'🎰 ガチャで手に入るよ':(it.cond[0]==='shop'?'🛍 ショップ限定アイテム':`🔒 ${it.cond[2]}（${Math.min(stat(it.cond[0]),it.cond[1])}/${it.cond[1]}）`);
+  $('clCond').textContent=!ok&&it.only?`🏆 条件クリア限定：${it.cond[2]}（${Math.min(stat(it.cond[0]),it.cond[1])}/${it.cond[1]}）`:ok?(it===cur?'✔ いま装備しているよ':CL.t==='se'?'もう一度タップで試聴／「装備する」で変更':'「装備する」で変更できるよ'):it.kind?'🎰 ガチャで手に入るよ':(it.cond[0]==='shop'?'🛍 ショップ限定アイテム':`🔒 ${it.cond[2]}（${Math.min(stat(it.cond[0]),it.cond[1])}/${it.cond[1]}）`);
   const p=priceOf(CL.t,it);
-  $('clAct').innerHTML=ok?(it===cur?'<span class="on">装備中</span>':'<button class="eq" data-a="eq">装備する</button>'):it.kind?'<button data-a="gacha">🎰 ガチャへ</button>':`<button class="${CL.cf?'cf':''}" data-a="buy"${store.coin<p?' disabled':''}>${CL.cf?'購入する？':'🪙 '+fmtC(p)+' で買う'}</button>`;
+  $('clAct').innerHTML=ok?(it===cur?'<span class="on">装備中</span>':'<button class="eq" data-a="eq">装備する</button>'):it.kind?'<button data-a="gacha">🎰 ガチャへ</button>':it.only?'<span class="on" style="color:#ffd24a">🔒 条件クリアで解放</span>':`<button class="${CL.cf?'cf':''}" data-a="buy"${store.coin<p?' disabled':''}>${CL.cf?'購入する？':'🪙 '+fmtC(p)+' で買う'}</button>`;
   if(CL.t!=='out')$('clStage').style.background=CL.t==='stage'?`radial-gradient(ellipse at 50% 85%,color-mix(in srgb,${c} 45%,transparent),transparent 60%)`:`radial-gradient(ellipse at 50% 85%,color-mix(in srgb,${c} 40%,transparent),transparent 55%)`;else $('clStage').style.background='';
   setImg();};
  $('clGrid').addEventListener('click',e=>{const b=e.target.closest('.cl-it');if(!b)return;const it=LST[CL.t].find(x=>x.id===b.dataset.id);if(!it)return;
@@ -2884,11 +2891,11 @@ const RW={N:60,R:28,SR:10,SSR:2},RORD=['N','R','SR','SSR'],RCLR={N:'#c9d6ea',R:'
 const cardR=c=>({N:'N',U:'R',UR:'SR',L:'SSR',SL:'SSR',SP:'SSR',SK:'SSR',SE:'SR',SEL:'SSR'}[c.r]);
 const own=it=>it.kind==='card'?!!store.cards[it.id]:it.kind==='song'?songOk(it.s):it.kind==='note'||it.kind==='se'?(!!it.def||!!store.buy[it.kind][it.id]):unlocked(it.o);
 function pool(){const P={N:[],R:[],SR:[],SSR:[]};
- for(const c of CARDS){const r=cardR(c);if(r)P[r].push({kind:'card',id:c.id,nm:c.nm,r,c:RCOL[c.r]||'#fff',img:c.img,cr:c.r});}
+ for(const c of CARDS){const r=['SL','SK','L','SEL'].includes(c.r)?null:cardR(c);if(r)P[r].push({kind:'card',id:c.id,nm:c.nm,r,c:RCOL[c.r]||'#fff',img:c.img,cr:c.r});}
  for(const s of SONGS)if(s.lock)P.SSR.push({kind:'song',id:s.id,nm:s.title,r:'SSR',c:s.col,s});
- for(const o of OUTFITS){if(!o.cond)continue;const r=(o.p||0)>=1000||o.id==='saikyo'?'SSR':'SR';P[r].push({kind:'out',id:o.id,nm:o.nm,r,c:o.line,o});}
- for(const o of LIGHTS)if(o.cond)P.N.push({kind:'light',id:o.id,nm:'ペンライト「'+o.nm+'」',r:'N',c:o.c,o});
- for(const o of STAGES)if(o.cond)P.R.push({kind:'stage',id:o.id,nm:'ステージ「'+o.nm+'」',r:'R',c:o.c,o});
+ for(const o of OUTFITS){if(!o.cond||o.only)continue;const r=(o.p||0)>=1000||o.id==='saikyo'?'SSR':'SR';P[r].push({kind:'out',id:o.id,nm:o.nm,r,c:o.line,o});}
+ for(const o of LIGHTS)if(o.cond&&!o.only)P.N.push({kind:'light',id:o.id,nm:'ペンライト「'+o.nm+'」',r:'N',c:o.c,o});
+ for(const o of STAGES)if(o.cond&&!o.only)P.R.push({kind:'stage',id:o.id,nm:'ステージ「'+o.nm+'」',r:'R',c:o.c,o});
  for(const n of NOTES)if(!n.def)P[n.r].push({kind:'note',id:n.id,nm:n.nm,r:n.r,c:n.c,def:0,n});
  for(const n of SES)if(!n.def)P[n.r].push({kind:'se',id:n.id,nm:'タップ音「'+n.nm+'」',r:n.r,c:n.c,def:0,n});
  return P;}
@@ -3294,6 +3301,11 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.2',t:'条件クリア限定アイテム',i:[
+  '🏆 最強ステージ衣装（+16%）は「さとこ最強説」Sランククリアで解放！',
+  '🏆 ゴールドオーラ・ホワイトグロー、ゴールド・さくらのペンライト、ゴールド・さくらステージは条件クリア限定に（ショップ・ガチャでは出ません）',
+  '🃏 カードはショップ販売終了。曲のクリア条件で集めよう（強いカードはガチャにも出ません）'
+ ]},
  {d:'12.2',t:'支度システム',i:[
   '⚡ 「最強装備」ボタンで、持ってる中から一番コインが増える装備とカードを自動セット',
   '🛍 ショップで、いまの支度よりコイン倍率が上がるか下がるか表示',
