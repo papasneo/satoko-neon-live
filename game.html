@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0138';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0141';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -4521,10 +4521,11 @@ function movie(){
   fetch('game.html?fresh='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(){location.replace('./');})
   .catch(function(){if(btn){btn.disabled=false;btn.textContent='🔄 最新版に更新して再起動';}alert('更新に失敗しました。電波のいい所でもう一度試してね');});}
  window.snlRestart=restart;
- var pend=0,shut=0;function bar(){if(document.getElementById('updBar')||shut)return;var h=document.getElementById('home');if(h&&h.classList.contains('hidden')&&document.getElementById('title').classList.contains('hidden')){pend=1;return;}pend=0;
+ var pend=0,shut=0;function playing(){try{return ['play','pause','fail','result'].indexOf(state)>=0;}catch(e){return false;}}
+ function bar(){if(document.getElementById('updBar')||shut)return;var h=document.getElementById('home');if(playing()||(h&&h.classList.contains('hidden')&&document.getElementById('title').classList.contains('hidden'))){pend=1;return;}pend=0;
   document.body.insertAdjacentHTML('beforeend','<div id="updBar"><span>✨ 新しいバージョンがあります</span><button id="updGo">更新して再起動</button><button id="updX">✕</button></div>');
   document.getElementById('updGo').onclick=function(){restart(this);};document.getElementById('updX').onclick=function(){document.getElementById('updBar').remove();shut=1;setTimeout(function(){shut=0;},10*60*1000);};}
- setInterval(function(){if(pend)bar();},2000);
+ setInterval(function(){var b=document.getElementById('updBar');if(b&&playing()){b.remove();pend=1;}if(pend)bar();},500);
  var last=0;function check(){if(Date.now()-last<30*1000)return;last=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){if(v&&v.build&&B&&v.build!==B)bar();}).catch(function(){});}
  setTimeout(check,3000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check();});addEventListener('focus',check);addEventListener('pageshow',check);
