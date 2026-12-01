@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0228';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0230';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3518,16 +3518,6 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
  $('clogBack').onclick=close;$('clogClose').onclick=close;
  setTimeout(()=>{try{window.dispatchEvent(new Event('resize'));}catch(e){}},50);}
 
-// ---------- お詫び：メンテナンス期間のコイン配布（1人1回） ----------
-{const ID='sorry2611',AMT=1000;
- document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="sorryPop"><div class="pc" style="border-color:#ffd24a;box-shadow:0 0 30px rgba(255,210,74,.55)"><div class="pk">おしらせ</div><div class="pt">🙇 メンテナンスのお詫び</div>
- <div class="lb-sub" style="text-align:left;line-height:1.7;font-size:13px;margin:6px 0 10px">メンテナンスの影響で、アクセスしづらい時間がありました。ご迷惑をおかけして、ごめんなさい！<br>お詫びとして、みなさんに <b style="color:#fff27a">${AMT.toLocaleString()} SatoCoin</b> をお届けします。これからも「Satoko Fever」をよろしくね♡</div>
- <div class="lb-get">🪙 +${AMT.toLocaleString()} SatoCoin</div><button class="btn big" id="sorryOk">受け取る<span class="pl">▶</span></button></div></div>`);
- if(!(store.gifts||{})[ID]){const t0=Date.now();const tick=()=>{const home=$('home');
-   const busy=[...document.querySelectorAll('.spop')].some(p=>p.id!=='sorryPop'&&!p.classList.contains('hidden'));
-   if(home&&!home.classList.contains('hidden')&&!busy&&!document.getElementById('boot')){$('sorryPop').classList.remove('hidden');try{fxSound('fever');}catch(e){}}
-   else if(Date.now()-t0<120000)setTimeout(tick,600);};setTimeout(tick,1500);}
- $('sorryOk').onclick=()=>{store.gifts=store.gifts||{};if(!store.gifts[ID]){store.gifts[ID]=1;addCoin(AMT);save();showCoin();toast(`🪙 ${AMT.toLocaleString()} SatoCoin を受け取ったよ`);}$('sorryPop').classList.add('hidden');};}
 window.SATBG={kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,fever:1,lovemoney:1};
 // ---------- （旧）サビ中：譜面の左右に「さとこスクリーン」※未使用 ----------
 {let SPA=0;
