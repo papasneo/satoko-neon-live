@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.01-1506';</script>
+<head><script>window.SNL_BUILD='2026.12.01-1551';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3014,6 +3014,7 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
   '👗 ライブ審査では、いつもの着せ替え・ペンライト・ステージは使わず、育成の衣装で出演',
   '🧭 育成画面がスクロールなしで全部見えるように。右上に「？説明」ボタン',
   '🏟 背景が会場ごとに変化：ライブハウス → ホール → アリーナ → 武道館 → ドーム',
+  '🐛 ポップアップの「次回から表示しない」が押せない不具合を修正',
   '📖 エンディング図鑑：集めたエンディングを一枚絵で見返せる。5つ全部そろえると 🪙 5,000 ボーナス',
   '🖼 育成のイベント8種に一枚絵を追加（差し入れ・ひらめき・ゲーマー・ライバル・ファンレター・雨の日・紫のオーラ・支え役）',
   '🔁 「もう一度育てる」から難易度を選び直せるように',
@@ -3293,7 +3294,7 @@ const css=document.createElement('style');css.textContent=`
 .rh-dots i.nx{animation:rhNx .25s ease-in-out infinite alternate}@keyframes rhNx{to{transform:scale(1.15);box-shadow:0 0 16px #fff27a}}
 .rh-ring{--k:0;position:absolute;left:50%;top:62%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:4px dashed #fff27a;box-shadow:0 0 calc(6px + 22px*var(--k)) #ffe600,inset 0 0 calc(4px + 16px*var(--k)) #ffe600;transform:scale(calc(1 + .12*var(--k)));display:grid;place-items:center;z-index:3;pointer-events:none;opacity:calc(.55 + .45*var(--k))}
 .rh-ring span{font-size:11px;font-weight:900;color:#fff27a;text-align:center;text-shadow:0 0 4px #000}
-.pt{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.ptg{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
 .pt-ins{flex:0 0 auto;text-align:center;font-size:26px;font-weight:900;color:#fff;text-shadow:0 0 12px var(--c),0 2px 0 #000;padding:10px 6px 4px}
 .pt-ins.on{animation:ptIn .35s cubic-bezier(.2,1.6,.4,1)}@keyframes ptIn{0%{transform:scale(2.2);opacity:0}100%{transform:none;opacity:1}}
 .pt-s{position:relative;flex:1 1 auto;margin:4px 8px;touch-action:none}
@@ -3304,7 +3305,7 @@ const css=document.createElement('style');css.textContent=`
 .mz i{box-sizing:border-box;display:grid;place-items:center;font-size:34px;font-style:normal}
 .mz-p{position:absolute;object-fit:contain;transition:left .08s,top .08s;pointer-events:none;filter:drop-shadow(0 0 6px #fff)}
 .mz-h{text-align:center;font-size:12px;font-weight:800;color:#d9c9ff;margin-top:6px}
-.ct{position:absolute;font-size:56px;transform:translate(-50%,-50%);cursor:pointer;filter:drop-shadow(0 0 10px #c77dff);touch-action:none}.ct.pp{animation:ddHit .2s ease-out reverse}
+.pt-ct{position:absolute;font-size:56px;transform:translate(-50%,-50%);cursor:pointer;filter:drop-shadow(0 0 10px #c77dff);touch-action:none}.pt-ct.pp{animation:ddHit .2s ease-out reverse}
 .dg-l{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)}.dg-l i{border-left:1px dashed rgba(255,255,255,.15)}
 .dg-p{position:absolute;bottom:4%;height:22%;transform:translateX(-50%);transition:left .09s;filter:drop-shadow(0 0 8px #fff)}.dg-p.hurt{filter:drop-shadow(0 0 12px #f00) grayscale(.6)}
 .dg-o{position:absolute;font-size:42px;transform:translate(-50%,-50%);font-weight:400}
@@ -3799,7 +3800,7 @@ Object.assign(MG,{
 });
 // ---- プチゲーム連続（メイドインワリオ風） ----
 const PT=k=>async()=>{const A=mgOpen(k,'プチゲーム チャレンジ！','つぎつぎ出てくる 4つのプチゲームを クリアしよう！ 指示をよく見てね');
- A.innerHTML=`<div class="pt"><div class="pt-ins" id="ptI"></div><div class="pt-s" id="ptS"></div><div class="pt-tm"><i id="ptT"></i></div><div class="pt-res" id="ptR"></div><div class="pt-sc" id="ptC"></div></div>`;
+ A.innerHTML=`<div class="ptg"><div class="pt-ins" id="ptI"></div><div class="pt-s" id="ptS"></div><div class="pt-tm"><i id="ptT"></i></div><div class="pt-res" id="ptR"></div><div class="pt-sc" id="ptC"></div></div>`;
  await mgReady(A);
  const S=$('ptS'),I=$('ptI'),T=$('ptT'),RS=$('ptR'),SC=$('ptC'),sl=ms=>new Promise(r=>setTimeout(r,ms));
  const W=()=>S.clientWidth,H=()=>S.clientHeight;
@@ -3817,7 +3818,7 @@ const PT=k=>async()=>{const A=mgOpen(k,'プチゲーム チャレンジ！','つ
     let g=0;while(c!==cur&&g++<4){const cx=cur%C,cy=Math.floor(cur/C),cand=[cur+1,cur-1,cur+C,cur-C].filter(n=>n>=0&&n<C*Rw&&can(cur,n)&&Math.abs(n%C-x)+Math.abs(Math.floor(n/C)-y)<Math.abs(cx-x)+Math.abs(cy-y));if(!cand.length)break;cur=cand[0];put();kb(NN(84+(cur%5)),0,0.06,0.04);if(cur===goal){ok=true;stop.v=1;break;}}};
    M.onpointerdown=e=>{e.preventDefault();drag=true;mv(e);};M.onpointermove=mv;addEventListener('pointerup',()=>drag=false,{once:true});
    await timer(5,stop);M.onpointermove=null;return ok;},
-  catch:async()=>{I.textContent='💜を 3回 タッチ！';S.innerHTML='<div class="ct" id="ctH">💜</div>';const h=$('ctH');let n=0,x=W()/2,y=H()/2,vx=(Math.random()<.5?-1:1)*W()*0.9,vy=H()*0.8,last=performance.now();const stop={};
+  catch:async()=>{I.textContent='💜を 3回 タッチ！';S.innerHTML='<div class="pt-ct" id="ctH">💜</div>';const h=$('ctH');let n=0,x=W()/2,y=H()/2,vx=(Math.random()<.5?-1:1)*W()*0.9,vy=H()*0.8,last=performance.now();const stop={};
    h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();n++;KS.heart(n*2);h.classList.remove('pp');void h.offsetWidth;h.classList.add('pp');vx*=1.25;vy*=1.25;x=Math.random()*W()*0.7+W()*0.15;y=Math.random()*H()*0.6+H()*0.2;if(n>=3)stop.v=1;};
    (function f(){if(stop.v)return;const now=performance.now(),dt=(now-last)/1000;last=now;x+=vx*dt;y+=vy*dt;if(x<30||x>W()-30){vx=-vx;x=Math.max(30,Math.min(W()-30,x));}if(y<30||y>H()-30){vy=-vy;y=Math.max(30,Math.min(H()-30,y));}h.style.left=x+'px';h.style.top=y+'px';requestAnimationFrame(f);})();
    await timer(3.2,stop);stop.v=1;return n>=3;},
