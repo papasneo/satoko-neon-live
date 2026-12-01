@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0032';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0040';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2242,7 +2242,7 @@ const showCoin=()=>document.querySelectorAll('.cv').forEach(e=>e.textContent=fmt
 const addCoin=n=>{store.coin=Math.max(0,(store.coin|0)+n);save();showCoin();};
 showCoin();
 // ショップ
-const PRICE={song:3000,fever:5000,out:1500,outSp:2500,light:800,stage:1200,card:{N:150,U:300,UR:800,SP:1500,SK:2000,L:2000,SL:3000}};
+const PRICE={song:1500,fever:2500,out:800,outSp:1200,light:500,stage:600,card:{N:150,U:300,UR:500,SP:800,SK:1000,L:1000,SL:1500}};
 document.querySelector('.hm-menu #hmLive').insertAdjacentHTML('afterend','<button class="btn big" id="hmShop" style="border-image-source:url(\'art/ui/btn_gold.webp\')">🛍 SHOP</button>');
 document.querySelector('.ev-row').insertAdjacentHTML('beforeend','<button class="btn sm" id="selShop" style="border-image-source:url(\'art/ui/btn_gold.webp\')">🛍 ショップ</button>');
 document.body.insertAdjacentHTML('beforeend',`<div id="shopOv" class="ov hidden"><div class="inner">
@@ -2404,7 +2404,7 @@ setTimeout(()=>{if(!loginBonus())showNew();},900);
  $('hmShop2').onclick=e=>{e.stopPropagation();shop.click();};$('hmCalib2').onclick=e=>{e.stopPropagation();cal.click();};}
 
 // ---------- ミュージックプレイヤー ----------
-const MP_PRICE=2000;
+const MP_PRICE=1000;
 {const c9=document.createElement('style');c9.textContent=`
 #mpOv{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;overflow:hidden;background:#07000f;color:#fff}
 #mpOv.hidden{display:none}
@@ -2562,8 +2562,8 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
 
 // ---------- 追加衣装＋ショップ＆きせかえ画面リニューアル ----------
 {const NEWO=[['santa','サンタさとこ','#ff3b3b',1500],['furisode','振袖さとこ','#ff8fc8',2000],['denim','デニムスタイル','#4aa3ff',1500],['fever','フィーバースパンコール','#ffd400',2000],['catgamer','ゲーマーパーカー','#b388ff',1500,'gamer'],['lovemoney','ラブ＆マネー','#ff2a5c',2000],['magical','マジカルさとこ','#c77dff',1500],['maid','メイドさとこ','#ff9ad8',1500],['yukata','浴衣さとこ','#3a6bff',1500],['cyber','サイバーさとこ','#00f0ff',2000]];
- for(const [id,nm,line,p,spr] of NEWO)if(!OUTFITS.some(o=>o.id===id))OUTFITS.push({id,nm,line,spr:spr||id,p,nw:1,th:`art/out/${spr||id}_thumb.webp`,cond:['shop',1,'ショップで購入']});
- const CLS={purple:'purple',white:'white',gamer:'esports',gold:'gold'};for(const o of OUTFITS){if(CLS[o.id]){o.spr=CLS[o.id];o.th=`art/out/${CLS[o.id]}_thumb.webp`;o.head=0;o.p=o.p||1500;}if(o.id==='navy')o.th='art/out/navy_thumb.webp';if(o.id==='saikyo')o.th='art/out/saikyo_thumb.webp';}
+ for(const [id,nm,line,p0,spr] of NEWO){const p=p0>=2000?1000:800;if(!OUTFITS.some(o=>o.id===id))OUTFITS.push({id,nm,line,spr:spr||id,p,nw:1,th:`art/out/${spr||id}_thumb.webp`,cond:['shop',1,'ショップで購入']});}
+ const CLS={purple:'purple',white:'white',gamer:'esports',gold:'gold'};for(const o of OUTFITS){if(CLS[o.id]){o.spr=CLS[o.id];o.th=`art/out/${CLS[o.id]}_thumb.webp`;o.head=0;o.p=o.p||800;}if(o.id==='navy')o.th='art/out/navy_thumb.webp';if(o.id==='saikyo')o.th='art/out/saikyo_thumb.webp';}
  const refreshChara=()=>{try{$('hmChara').src=SKX().heart.d;}catch(e){}try{if(!(window.SATOKO_ART||{}).settings)$('stChara').src=SKX().peace.d;}catch(e){}};
  applyEq();refreshChara();
  const outThumb=it=>it.th||(it.spr&&SKINS[it.spr]?SKINS[it.spr].heart.d:SPRD.heart.d);
@@ -2785,7 +2785,7 @@ const own=it=>it.kind==='card'?!!store.cards[it.id]:it.kind==='song'?songOk(it.s
 function pool(){const P={N:[],R:[],SR:[],SSR:[]};
  for(const c of CARDS){const r=cardR(c);if(r)P[r].push({kind:'card',id:c.id,nm:c.nm,r,c:RCOL[c.r]||'#fff',img:c.img,cr:c.r});}
  for(const s of SONGS)if(s.lock)P.SSR.push({kind:'song',id:s.id,nm:s.title,r:'SSR',c:s.col,s});
- for(const o of OUTFITS){if(!o.cond)continue;const r=(o.p||0)>=2000||o.id==='saikyo'?'SSR':'SR';P[r].push({kind:'out',id:o.id,nm:o.nm,r,c:o.line,o});}
+ for(const o of OUTFITS){if(!o.cond)continue;const r=(o.p||0)>=1000||o.id==='saikyo'?'SSR':'SR';P[r].push({kind:'out',id:o.id,nm:o.nm,r,c:o.line,o});}
  for(const o of LIGHTS)if(o.cond)P.N.push({kind:'light',id:o.id,nm:'ペンライト「'+o.nm+'」',r:'N',c:o.c,o});
  for(const o of STAGES)if(o.cond)P.R.push({kind:'stage',id:o.id,nm:'ステージ「'+o.nm+'」',r:'R',c:o.c,o});
  for(const n of NOTES)if(!n.def)P[n.r].push({kind:'note',id:n.id,nm:n.nm,r:n.r,c:n.c,def:0,n});
@@ -3069,7 +3069,7 @@ $('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t=gacha
 $('shGacha').insertAdjacentHTML('afterend','<button id="shGift" class="sh-gift"><span class="gi"><img src="art/shop/chest_closed.webp" alt=""></span><span class="t"><small>PRESENT FROM SAITO</small>さいとうからのギフト<b>本物のえらべるギフト 100円分</b></span><span class="go">見る ▶</span></button>');
 $('shGift').onclick=()=>window.openGiftOv();
 // ---- ショップ購入時：何をゲットしたか表示＋デイリーカードも販売 ----
-PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
+PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 {const rv=document.createElement('div');rv.className='ga-res';rv.id='buyRev';rv.style.zIndex=75;document.body.appendChild(rv);
  const HINT={card:'カード図鑑で見られるよ',song:'選曲画面からすぐ遊べるよ',out:'きせかえで着替えられるよ',light:'きせかえで選べるよ',stage:'きせかえで選べるよ',mp:'選曲画面の「MUSIC」から聴けるよ'};
  const show=x=>{const c=x.c||'#ffd23a';rv.innerHTML=`<div class="ga-ttl" style="font-size:26px">🎉 GET!</div><div class="ga-it" style="--rc:${c}"><div class="rk">${x.kind==='card'&&x.cr?esc(x.cr==='DY'?'DAILY':x.cr):'NEW'}</div>${x.kind==='mp'?`<div class="gv img fit" style="background-image:url('art/shop/ic_music.webp')"></div>`:visual(x)}<div class="kd">${x.kind==='mp'?'機能':KLB[x.kind]||''}</div><div class="nm">${esc(x.nm)}</div></div><div class="ga-rate">${HINT[x.kind]||''}</div><div class="ga-rb"><button class="ag" id="bvOk">OK</button></div>`;
@@ -3193,6 +3193,9 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.2',t:'ショップ値下げ',i:[
+  '🛍 ショップの曲・衣装・カードなどを大幅値下げ（ほぼ半額！）'
+ ]},
  {d:'12.2',t:'さいとうからのギフト',i:[
   '🎁 ショップに「さいとうからのギフト」専用画面（本物のえらべるギフト100円分！🪙5,000で交換）',
   '🎰 ガチャでも極まれにギフトが当たるように',
