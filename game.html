@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0054';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0055';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2326,8 +2326,8 @@ window.GIFTX={load:()=>{if(!GIFT)giftLoad();},
 window.showMulPop=()=>{const I=coinMulInfo(),N={out:'👗 衣装',light:'🔦 ペンライト',stage:'🎪 ステージ',note:'🎵 ノーツの形',se:'🔊 タップ音'};
  const P=document.createElement('div');P.className='spop';P.innerHTML=`<div class="pc"><div class="pk">COIN BOOST</div><div class="pt">🪙 コイン倍率 ×${I.mul.toFixed(2)}</div>
  <div class="mul-t">${Object.keys(N).map(k=>`<div><span>${N[k]}<small>${esc((I.it[k]||{}).nm||'—')}</small></span><b>+${I.eq[k]}%</b></div>`).join('')}
- <div><span>🃏 セットしたカード<small>${I.cn}/5枚（LEGEND級 +4%／UR級 +2%／U +1%）</small></span><b>+${I.cd}%</b></div></div>
- <div class="mul-n">衣装 +5〜10%、ペンライト +3%、ステージ +4%、ガチャのノーツ・タップ音 +1〜6%。<br>合計は最大 <b>×1.50</b> まで。ギフトが先か、装備が先か…！？</div><button class="btn">とじる</button></div>`;
+ <div><span>🃏 セットしたカード<small>${I.cn}/5枚（SL・SECRET +12%／LEGEND +10%／SP +8%／UR +4%）</small></span><b>+${I.cd}%</b></div></div>
+ <div class="mul-n">衣装 +6〜16%、ペンライト +6%、ステージ +8%、ガチャのノーツ・タップ音 +2〜10%。<br>合計は最大 <b>×2.00</b> まで！最強の支度をめざせ！ギフトが先か、装備が先か…！？</div><button class="btn">とじる</button></div>`;
  document.body.appendChild(P);P.querySelector('.btn').onclick=()=>P.remove();};
 {const cs=document.createElement('style');cs.textContent=`
 .cl-it{position:relative}.cl-bn{position:absolute;right:3px;top:3px;font-size:9.5px;font-weight:900;color:#3a1400;background:linear-gradient(180deg,#ffe46a,#ffb800);border-radius:999px;padding:1px 5px;box-shadow:0 0 6px rgba(255,184,0,.7);font-style:normal;line-height:1.4}
@@ -2343,18 +2343,18 @@ window.renderGift=renderGift;window.__giftReset=()=>{GIFT=null;};
 const openShop=t=>{if(t)SHT=t;SHCF=null;renderShop();$('shopOv').classList.remove('hidden');};
 $('hmShop').onclick=e=>{e.stopPropagation();openShop();};$('selShop').onclick=()=>openShop();
 $('shopClose').onclick=()=>{$('shopOv').classList.add('hidden');showCoin();};
-// 装備・カードでコイン倍率アップ（最大×1.5）
+// 装備・カードでコイン倍率アップ（最大×2.0）
 window.itemBonus=(t,it)=>{if(!it)return 0;
- if(t==='out'){if(it.id==='navy')return 0;if(it.id==='saikyo')return 10;const p=it.p||(it.spr?1200:800);return p>=1200?10:p>=1000?8:5;}
- if(t==='light')return it.id==='rainbow'?0:3;
- if(t==='stage')return it.id==='neon'?0:4;
- if(t==='note'||t==='se'){if(it.def)return 0;return {N:1,R:2,SR:4,SSR:6}[it.r]||1;}return 0;};
-window.cardBonus=c=>({L:4,SL:4,SP:4,SK:4,SEL:4,UR:2,SE:2,DY:2,U:1})[c.r]||0;window.CARD_SLOTS=5;
+ if(t==='out'){if(it.id==='navy')return 0;if(it.id==='saikyo')return 16;const p=it.p||(it.spr?1200:800);return p>=1200?16:p>=1000?10:6;}
+ if(t==='light')return it.id==='rainbow'?0:6;
+ if(t==='stage')return it.id==='neon'?0:8;
+ if(t==='note'||t==='se'){if(it.def)return 0;return {N:2,R:4,SR:7,SSR:10}[it.r]||2;}return 0;};
+window.cardBonus=c=>({SL:12,SK:12,L:10,SEL:10,SP:8,UR:4,SE:4,DY:4,U:2,N:1})[c.r]||0;window.CARD_SLOTS=5;
 window.coinMulInfo=()=>{const e=store.eq||{},GL=window.__GACHA_LISTS||{NOTES:[],SES:[]};
  const it={out:OUTFITS.find(o=>o.id===e.out),light:LIGHTS.find(o=>o.id===e.light),stage:STAGES.find(o=>o.id===e.stage),note:GL.NOTES.find(o=>o.id===e.note),se:GL.SES.find(o=>o.id===e.se)};
  const eq={};let eqT=0;for(const k in it){eq[k]=itemBonus(k,it[k]);eqT+=eq[k];}
- let cd=0,cn=0;const ec=(e.cards||[]).filter(id=>store.cards[id]).slice(0,CARD_SLOTS),cs=ec.map(id=>CARDS.find(c=>c.id===id)).filter(Boolean);for(const c of cs){cd+=cardBonus(c);cn++;}const cdC=Math.min(20,cd);
- const tot=Math.min(50,eqT+cdC);return {it,eq,eqT,cd:cdC,cdRaw:cd,cn,cs,tot,mul:1+tot/100};};
+ let cd=0,cn=0;const ec=(e.cards||[]).filter(id=>store.cards[id]).slice(0,CARD_SLOTS),cs=ec.map(id=>CARDS.find(c=>c.id===id)).filter(Boolean);for(const c of cs){cd+=cardBonus(c);cn++;}const cdC=cd;
+ const tot=Math.min(100,eqT+cdC);return {it,eq,eqT,cd:cdC,cdRaw:cd,cn,cs,tot,mul:1+tot/100};};
 window.coinMul=()=>coinMulInfo().mul;
 // クリア報酬
 const coinFor=R=>{if(!R)return 0;const m=[0.6,1,1.4,1.8][R.diff]||1;let c=Math.floor(R.noteSc/10000)*m;
@@ -2724,7 +2724,7 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
   $('clGrid').innerHTML=L.length?L.map(c=>`<button class="cl-it cc${c.id===CL.cid?' sel':''}${E.includes(c.id)?' ceq':''}" data-cid="${c.id}" style="--c:${RCOL[c.r]||'#fff'}"><div class="im" style="background-image:url('${c.img}')"></div><span>${esc(c.nm)}</span>${cardBonus(c)?`<b class="cl-bn">🪙+${cardBonus(c)}%</b>`:''}${E.includes(c.id)?'<em class="st">SET</em>':''}</button>`).join(''):'<div class="sh-empty">カードはまだ持ってないよ。曲をクリアして集めよう！</div>';
   const c=CARDS.find(x=>x.id===CL.cid);$('clStage').style.setProperty('--c',c?RCOL[c.r]||'#fff':'#c77dff');$('clStage').style.background=c?`radial-gradient(ellipse at 50% 85%,color-mix(in srgb,${RCOL[c.r]||'#fff'} 45%,transparent),transparent 60%)`:'';
   $('clNm').innerHTML=c?`${esc(c.nm)}<small>${RNM[c.r]||c.r} ／ ${cardBonus(c)?`<b style="color:#fff27a">セットでコイン +${cardBonus(c)}%</b>`:'ボーナスなし'}</small>`:'カード<small>まだ持ってないよ</small>';
-  $('clCond').textContent=`🃏 セット中 ${E.length}/${CARD_SLOTS}枚 ・ LEGEND級 +4%／UR級 +2%／U +1%`;
+  $('clCond').textContent=`🃏 セット中 ${E.length}/${CARD_SLOTS}枚 ・ SL・SECRET +12%／LEGEND +10%／SP +8%`;
   const on=c&&E.includes(c.id);
   $('clAct').innerHTML=(c?(on?'<button data-a="cun">はずす</button>':E.length<CARD_SLOTS?'<button class="eq" data-a="ceq">セットする</button>':'<button disabled>枠がいっぱい</button>'):'')+(L.length?'<button data-a="cauto">⚡ おまかせ</button>':'');
   clBoard();setImg();};
@@ -3267,10 +3267,10 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 {const CLOG=[
  {d:'12.2',t:'支度システム',i:[
   '👗 きせかえ画面が「支度」画面に！装備とカードをそろえて曲に挑もう（「この支度で LIVE ▶」）',
-  '🃏 カードを5枚までセットしてコインボーナス（LEGEND級 +4%／UR級 +2%／U +1%・おまかせセットあり）'
+  '🃏 カードを5枚までセットしてコインボーナス（SL・SECRET +12%／LEGEND +10%／SP +8%・おまかせセットあり）'
  ]},
  {d:'12.2',t:'装備でコイン倍率アップ',i:[
-  '🪙 衣装・ペンライト・ステージ・ノーツ・タップ音を装備するとコイン獲得が増える！（最大×1.5）',
+  '🪙 衣装・ペンライト・ステージ・ノーツ・タップ音を装備するとコイン獲得が増える！（最大×2.0）',
   '👗 きせかえ画面でいまの倍率とくわしい内訳が見られるよ'
  ]},
  {d:'12.2',t:'ショップ値下げ',i:[
