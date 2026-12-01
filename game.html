@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0058';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0102';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2692,7 +2692,7 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
  // ---- きせかえ ----
  $('closet').querySelector('.inner').innerHTML=`<div class="cl-top"><b><small>DRESSING ROOM</small>支度</b><button class="cl-go" id="clGo">この支度で LIVE ▶</button><button class="cl-x" id="closetClose">もどる</button></div>
   <div class="cl-stage" id="clStage"><div class="cl-nm" id="clNm"></div><div class="cl-act" id="clAct"></div><img id="clImg" alt=""></div>
-  <div class="cl-panel"><div class="cl-tabs" id="clTabs"><button data-t="out">👗 衣装</button><button data-t="light">🔦 ペンライト</button><button data-t="stage">🌃 ステージ</button><button data-t="note">✨ ノーツ</button><button data-t="se">🔊 タップ音</button><button data-t="card">🃏 カード</button></div>
+  <div class="cl-panel"><div class="cl-tabs" id="clTabs"><button data-t="out"><i>👗</i>衣装</button><button data-t="light"><i>🔦</i>ライト</button><button data-t="stage"><i>🌃</i>ステージ</button><button data-t="note"><i>✨</i>ノーツ</button><button data-t="se"><i>🔊</i>タップ音</button><button data-t="card"><i>🃏</i>カード</button></div>
   <div class="cl-cond" id="clCond"></div><div class="cl-grid" id="clGrid"></div><div class="cl-coin">🪙 <span class="cv"></span></div></div>`;
  const CL={t:'out',sel:null,cf:false,pi:0},LST={out:OUTFITS,light:LIGHTS,stage:STAGES,get note(){return (window.__GACHA_LISTS||{}).NOTES||[]},get se(){return (window.__GACHA_LISTS||{}).SES||[]}},CURK={out:()=>OUT,light:()=>LIT,stage:()=>STG,note:()=>LST.note.find(x=>x.id===store.eq.note)||LST.note[0],se:()=>LST.se.find(x=>x.id===store.eq.se)||LST.se[0]};
  const own2=it=>it.kind?(!!it.def||!!(((store.buy||{})[it.kind])||{})[it.id]):unlocked(it);
@@ -2728,9 +2728,12 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
  // ---- 支度ボード＋カードのセット ----
  const ICO={out:'👗',light:'🔦',stage:'🌃',note:'✨',se:'🔊'};
  window.clBoard=()=>{const I=coinMulInfo();let m=$('clMul');if(!m){$('clTabs').insertAdjacentHTML('beforebegin','<div id="clMul" class="cl-brd"></div>');m=$('clMul');
-   m.addEventListener('click',e=>{const t=e.target.closest('[data-bt]');if(t){CL.t=t.dataset.bt;CL.sel=null;CL.cid=null;CL.cf=false;renderCloset();return;}if(e.target.closest('.bm'))showMulPop();});}
-  const ec=I.cs;m.innerHTML=`<button class="bm">🪙 コイン倍率<b>×${I.mul.toFixed(2)}</b><small>くわしく ▶</small></button><div class="bs"><div class="br">${Object.keys(ICO).map(k=>`<button data-bt="${k}" class="${CL.t===k?'on':''}">${ICO[k]}<i>+${I.eq[k]}%</i></button>`).join('')}</div>
+   m.addEventListener('click',e=>{const t=e.target.closest('[data-bt]');if(t){CL.t=t.dataset.bt;CL.sel=null;CL.cid=null;CL.cf=false;renderCloset();return;}if(e.target.closest('[data-best]')){bestEquip();return;}if(e.target.closest('.bm'))showMulPop();});}
+  const ec=I.cs;m.innerHTML=`<div class="bl"><button class="bm">🪙 コイン倍率<b>×${I.mul.toFixed(2)}</b><small>くわしく ▶</small></button><button class="bbest" data-best="1">⚡ 最強装備</button></div><div class="bs"><div class="br">${Object.keys(ICO).map(k=>`<button data-bt="${k}" class="${CL.t===k?'on':''}">${ICO[k]}<i>+${I.eq[k]}%</i></button>`).join('')}</div>
    <div class="br bcd">${Array.from({length:CARD_SLOTS},(_,i)=>{const c=ec[i];return `<button data-bt="card" class="${CL.t==='card'?'on':''}">${c?`<span style="background-image:url('${c.img}')"></span><i>+${cardBonus(c)}%</i>`:'<em>＋</em>'}</button>`;}).join('')}</div></div>`;};
+ const bestEquip=()=>{const b0=coinMul();for(const k of ['out','light','stage','note','se']){const L=LST[k].filter(own2);if(!L.length)continue;const cur=CURK[k](),cb=itemBonus(k,cur);let best=cur,bb=cb;for(const it of L){const v=itemBonus(k,it);if(v>bb){bb=v;best=it;}}store.eq[k]=best.id;}
+  store.eq.cards=cardList().slice(0,CARD_SLOTS).map(c=>c.id);save();applyEq();refreshChara();CL.sel=null;renderCloset();const b1=coinMul();
+  toast(b1>b0?`⚡ 最強装備！ コイン倍率 ×${b0.toFixed(2)} → ×${b1.toFixed(2)}`:`⚡ もう最強の装備だよ（×${b1.toFixed(2)}）`);};
  const cardList=()=>CARDS.filter(c=>store.cards[c.id]).sort((a,b)=>cardBonus(b)-cardBonus(a));
  const eqC=()=>{store.eq.cards=(store.eq.cards||[]).filter(id=>store.cards[id]).slice(0,CARD_SLOTS);return store.eq.cards;};
  const RNM={N:'NORMAL',U:'UNCOMMON',UR:'ULTRA RARE',L:'LEGENDARY',SL:'SUPER LEGEND',SP:'SPECIAL',SK:'SECRET',SE:'SEASON',SEL:'SEASON★',DY:'DAILY'};
@@ -2757,7 +2760,8 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
  {const cs=document.createElement('style');cs.textContent=`
  .cl-go{margin-left:auto;margin-right:6px;border:2px solid #fff;border-radius:999px;background:linear-gradient(180deg,#ff6ad5,#c21fa0);color:#fff;font:inherit;font-weight:900;font-size:13px;padding:7px 12px;box-shadow:0 0 12px #ff2bd6}
  .cl-brd{display:grid!important;grid-template-columns:auto 1fr;gap:6px;margin:0;align-items:stretch;flex:0 0 auto!important;height:auto!important;min-height:0}
- .cl-brd .bm{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #ffd24a;border-radius:12px;background:rgba(0,0,0,.5);color:#fff;font:inherit;font-weight:800;font-size:10px;padding:2px 8px;box-shadow:0 0 10px rgba(255,184,0,.4);line-height:1.15}
+ .cl-brd .bl{display:flex;flex-direction:column;gap:4px}.cl-brd .bbest{border:2px solid #fff;border-radius:10px;background:linear-gradient(180deg,#ffe46a,#ff9d00);color:#3a1400;font:inherit;font-weight:900;font-size:11px;padding:3px 6px;box-shadow:0 0 10px #ffb800;white-space:nowrap}
+ .cl-brd .bm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #ffd24a;border-radius:12px;background:rgba(0,0,0,.5);color:#fff;font:inherit;font-weight:800;font-size:10px;padding:2px 8px;box-shadow:0 0 10px rgba(255,184,0,.4);line-height:1.15}
  .cl-brd .bm b{font-size:19px;color:#fff27a}.cl-brd .bm small{font-size:9px;color:#d9c9ff}
  .cl-brd .bs{display:flex;flex-direction:column;gap:4px}.cl-brd .br{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
  .cl-brd .br button{position:relative;height:30px;border:1.5px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(0,0,0,.4);color:#fff;font:inherit;font-size:14px;padding:0;display:flex;align-items:center;justify-content:center;gap:2px;overflow:hidden}
@@ -2767,9 +2771,18 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
  .cl-brd .br.bcd em{font-style:normal;color:#bfaee6;font-weight:900}
  .cl-it.cc .im{background-size:cover!important}.cl-it.ceq{border-color:#7ff6ff!important;box-shadow:0 0 10px #7ff6ff}.cl-it .st{position:absolute;left:3px;top:3px;font-style:normal;font-size:9px;font-weight:900;background:#7ff6ff;color:#002;border-radius:999px;padding:1px 5px}
  #clImg.cdv{height:86%!important;width:auto!important;border-radius:12px;box-shadow:0 0 24px var(--c,#c77dff);object-fit:contain}
+ #clTabs{display:grid!important;grid-template-columns:repeat(6,1fr);gap:4px!important}#clTabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0!important;font-size:10px!important;line-height:1.1;min-width:0;overflow:hidden;white-space:nowrap}#clTabs button i{font-style:normal;font-size:16px;line-height:1.1}
+ .sh-bn{font-size:11px;font-weight:900;border-radius:8px;padding:3px 4px;line-height:1.35}.sh-bn.up{color:#7dffb0;background:rgba(60,255,140,.12);border:1px solid rgba(60,255,140,.45)}.sh-bn.dn{color:#ffb3c6;background:rgba(255,60,120,.12);border:1px solid rgba(255,60,120,.4)}.sh-bn.eq{color:#d9c9ff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2)}
  #closetBtn .cm{display:block;font-style:normal;font-size:10px;font-weight:900;color:#fff27a;text-shadow:0 0 6px #ffb800}`;document.head.appendChild(cs);}
  $('closetClose').onclick=()=>{clearInterval(clT);$('closet').classList.add('hidden');};
  $('closetBtn').onclick=()=>{CL.sel=null;CL.cf=false;renderCloset();$('closet').classList.remove('hidden');clearInterval(clT);clT=setInterval(()=>{if($('closet').classList.contains('hidden')){clearInterval(clT);return;}CL.pi++;setImg();},1600);};
+ // ショップ：いまの支度と比べてコイン倍率が上がるか下がるか
+ {const _rs=renderShop;renderShop=function(){const r=_rs.apply(this,arguments);try{shopCmp();}catch(e){}return r;};}
+ const shopCmp=()=>{const I=coinMulInfo();document.querySelectorAll('#shList .sh-it').forEach(el=>{const b=el.querySelector('.by');if(!b||el.querySelector('.sh-bn'))return;const [t,id]=b.dataset.k.split(':');let nv,cv,lab;
+   if(['out','light','stage'].includes(t)){const it=LST[t].find(x=>x.id===id);if(!it)return;nv=itemBonus(t,it);cv=I.eq[t];lab='装備で';}
+   else if(t==='card'){const c=CARDS.find(x=>x.id===id);if(!c)return;nv=cardBonus(c);const cs=I.cs;cv=cs.length<CARD_SLOTS?0:Math.min(...cs.map(cardBonus));lab=cs.length<CARD_SLOTS?'セットで':'入れかえで';}
+   else return;const d=nv-cv;
+   b.insertAdjacentHTML('beforebegin',`<div class="sh-bn ${d>0?'up':d<0?'dn':'eq'}">🪙 ${lab} +${nv}%<br>${d>0?`いまより ▲+${d}%`:d<0?`いまより ▼${d}%`:'いまと同じ'}</div>`);});};
  // 先読み（サムネ）
  setTimeout(()=>{for(const it of OUTFITS)if(it.th){const im=new Image();im.src=it.th;}},3000);
 }
@@ -3281,6 +3294,8 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
  {d:'12.2',t:'支度システム',i:[
+  '⚡ 「最強装備」ボタンで、持ってる中から一番コインが増える装備とカードを自動セット',
+  '🛍 ショップで、いまの支度よりコイン倍率が上がるか下がるか表示',
   '👗 きせかえ画面が「支度」画面に！装備とカードをそろえて曲に挑もう（「この支度で LIVE ▶」）',
   '🃏 カードを5枚までセットしてコインボーナス（SL・SECRET +12%／LEGEND +10%／SP +8%・おまかせセットあり）'
  ]},
