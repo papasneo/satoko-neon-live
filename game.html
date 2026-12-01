@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0149';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0228';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2338,6 +2338,21 @@ window.showMulPop=()=>{const I=coinMulInfo(),N={out:'👗 衣装',light:'🔦 �
 .mul-t small{display:block;font-size:10px;color:#bfaee6}.mul-t b{color:#fff27a;font-size:15px}
 .mul-n{font-size:11.5px;font-weight:700;color:#e8dcff;line-height:1.6;margin-bottom:8px}.mul-n b{color:#fff27a}
 .r-mul{display:block;font-size:11px;color:#fff27a;opacity:.9}`;document.head.appendChild(cs);}
+// 名前が未登録なら起動時に入力してもらう
+{document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="nmPop"><div class="pc" style="border-color:#7ff6ff;box-shadow:0 0 30px rgba(0,229,255,.55)"><div class="pk">WELCOME</div><div class="pt">✏️ 名前を教えてね</div>
+ <div class="lb-sub" style="line-height:1.6;margin:4px 0 8px">ランキングにはこの名前で載るよ。<br>名前を入れると<b style="color:#fff27a">ランキング登録</b>と<b style="color:#fff27a">さいとうからのギフト</b>に参加できるよ！</div>
+ <input id="nmIn" class="nm-in" maxlength="12" placeholder="ニックネーム（12文字まで）" autocomplete="off" enterkeyhint="done"><div class="nm-er" id="nmEr"></div>
+ <button class="btn big" id="nmOk">決定<span class="pl">▶</span></button><button class="nm-later" id="nmLater">あとで</button></div></div>`);
+ const cs=document.createElement('style');cs.textContent=`.nm-in{width:100%;box-sizing:border-box;font:inherit;font-size:18px;font-weight:900;text-align:center;color:#fff;background:rgba(0,0,0,.45);border:2px solid #7ff6ff;border-radius:14px;padding:12px;outline:none;box-shadow:0 0 12px rgba(0,229,255,.4) inset}
+ .nm-er{min-height:1.2em;font-size:12px;font-weight:800;color:#ff9ab8;margin:4px 0}#nmPop .btn{width:100%}.nm-later{margin-top:8px;border:0;background:none;color:#bfaee6;font:inherit;font-weight:800;font-size:13px;text-decoration:underline}`;document.head.appendChild(cs);
+ const ok=()=>{const v=$('nmIn').value.trim();if(!v){$('nmEr').textContent='名前を入れてね';return;}
+  store.name=v;save();const ni=$('nameIn');if(ni){ni.value=v;ni.dispatchEvent(new Event('input'));}$('nmPop').classList.add('hidden');window.__nmDone=1;toast(`🎤 よろしくね、${v}さん！`);};
+ $('nmOk').onclick=ok;$('nmIn').addEventListener('keydown',e=>{if(e.key==='Enter')ok();});
+ $('nmLater').onclick=()=>{$('nmPop').classList.add('hidden');window.__nmDone=1;};
+ if(!store.name){const t0=Date.now();let idle=0;const tick=()=>{if(store.name)return;const home=$('home');
+   const busy=[...document.querySelectorAll('.spop')].some(p=>p.id!=='nmPop'&&!p.classList.contains('hidden'));
+   const free=home&&!home.classList.contains('hidden')&&!busy&&!document.getElementById('boot');idle=free?idle+1:0;if(idle>=3){$('nmIn').value='';$('nmPop').classList.remove('hidden');}
+   else if(Date.now()-t0<300000)setTimeout(tick,600);};setTimeout(tick,1500);}}
 // お知らせ：さいとうからのギフト
 {const NID='gift1';
  document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="gnPop"><div class="pc" style="border-color:#ffd24a;box-shadow:0 0 30px rgba(255,200,60,.6)"><div class="pk">NEWS</div><div class="pt">🎁 さいとうからのギフト！</div>
@@ -2350,7 +2365,7 @@ window.showMulPop=()=>{const I=coinMulInfo(),N={out:'👗 衣装',light:'🔦 �
  const done=()=>{store.news=store.news||{};store.news[NID]=1;save();$('gnPop').classList.add('hidden');};
  $('gnOk').onclick=done;$('gnGift').onclick=()=>{done();window.openGiftOv();};
  if(!(store.news||{})[NID]){const t0=Date.now();const tick=()=>{const home=$('home');
-   const busy=[...document.querySelectorAll('.spop')].some(p=>p.id!=='gnPop'&&!p.classList.contains('hidden'))||document.querySelector('.gf-pop');
+   const busy=[...document.querySelectorAll('.spop')].some(p=>p.id!=='gnPop'&&!p.classList.contains('hidden'))||document.querySelector('.gf-pop')||(!store.name&&!window.__nmDone);
    if(home&&!home.classList.contains('hidden')&&!busy&&!document.getElementById('boot')){$('gnPop').classList.remove('hidden');}
    else if(Date.now()-t0<300000)setTimeout(tick,700);};setTimeout(tick,2600);}}
 window.renderGift=renderGift;window.__giftReset=()=>{GIFT=null;};
