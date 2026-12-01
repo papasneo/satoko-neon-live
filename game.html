@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0128';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0133';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -4520,12 +4520,14 @@ function movie(){
   fetch('game.html?fresh='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(){location.replace('./');})
   .catch(function(){if(btn){btn.disabled=false;btn.textContent='🔄 最新版に更新して再起動';}alert('更新に失敗しました。電波のいい所でもう一度試してね');});}
  window.snlRestart=restart;
- function bar(){if(document.getElementById('updBar'))return;var h=document.getElementById('home');if(h&&h.classList.contains('hidden')&&document.getElementById('title').classList.contains('hidden'))return;
+ var pend=0,shut=0;function bar(){if(document.getElementById('updBar')||shut)return;var h=document.getElementById('home');if(h&&h.classList.contains('hidden')&&document.getElementById('title').classList.contains('hidden')){pend=1;return;}pend=0;
   document.body.insertAdjacentHTML('beforeend','<div id="updBar"><span>✨ 新しいバージョンがあります</span><button id="updGo">更新して再起動</button><button id="updX">✕</button></div>');
-  document.getElementById('updGo').onclick=function(){restart(this);};document.getElementById('updX').onclick=function(){document.getElementById('updBar').remove();};}
- var last=0;function check(){if(Date.now()-last<5*60*1000)return;last=Date.now();
+  document.getElementById('updGo').onclick=function(){restart(this);};document.getElementById('updX').onclick=function(){document.getElementById('updBar').remove();shut=1;setTimeout(function(){shut=0;},10*60*1000);};}
+ setInterval(function(){if(pend)bar();},2000);
+ var last=0;function check(){if(Date.now()-last<30*1000)return;last=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){if(v&&v.build&&B&&v.build!==B)bar();}).catch(function(){});}
- setTimeout(check,3000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check();});
+ setTimeout(check,3000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check();});addEventListener('focus',check);addEventListener('pageshow',check);
+ setInterval(function(){if(document.visibilityState==='visible')check();},3*60*1000);
  var c=document.getElementById('stClose');if(c){c.insertAdjacentHTML('beforebegin','<div class="st-box" id="stUpd"><div class="st-h">アップデート</div><div id="updVer">いまのバージョン：'+B+'</div><div class="sx-row"><button class="btn sm cyan" id="updNow">🔄 最新版に更新して再起動</button></div></div>');
   document.getElementById('updNow').onclick=function(){restart(this);};}
 })();
