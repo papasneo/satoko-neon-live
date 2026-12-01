@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.01-2337';</script>
+<head><script>window.SNL_BUILD='2026.12.01-2348';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -342,7 +342,11 @@ function setSong(i){
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 
 /* ---------- audio ---------- */
-let AC=null,bus=null,master=null,delayIn=null,noiseBuf=null;
+let AC=null,bus=null,master=null,delayIn=null,noiseBuf=null,mbus=null,SEO=null,MUO=null;
+const volV=()=>{const v=(typeof store!=='undefined'&&store&&store.vol)||{};return {m:v.m==null?1:v.m,s:v.s==null?1:v.s};};
+function applyVol(){const v=volV();try{const t=AC?AC.currentTime:0;if(SEO)SEO.gain.setTargetAtTime(v.s,t,0.03);if(MUO)MUO.gain.setTargetAtTime(v.m,t,0.03);if(bus)bus.gain.setTargetAtTime(0.8*v.s,t,0.03);if(mbus)mbus.gain.setTargetAtTime(0.8*v.m,t,0.03);}catch(e){}try{if(window.__volHook)window.__volHook(v);}catch(e){}}
+function SEO_(){if(!SEO){SEO=AC.createGain();SEO.gain.value=volV().s;SEO.connect(AC.destination);}return SEO;}
+function MUO_(){if(!MUO){MUO=AC.createGain();MUO.gain.value=volV().m;MUO.connect(AC.destination);}return MUO;}
 function initAudio(){
   if(!AC){
     AC=new (window.AudioContext||window.webkitAudioContext)();
@@ -356,7 +360,7 @@ function killMaster(){if(AC&&master){const m=master;try{m.gain.setTargetAtTime(0
 function newBus(){
   killMaster();
   const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.attack.value=0.003;comp.release.value=0.2;
-  master=AC.createGain();master.gain.value=0.9;bus=AC.createGain();bus.gain.value=0.8;
+  master=AC.createGain();master.gain.value=0.9;bus=AC.createGain();bus.gain.value=0.8*volV().s;mbus=AC.createGain();mbus.gain.value=0.8*volV().m;mbus.connect(comp);
   bus.connect(comp);comp.connect(master);master.connect(AC.destination);
   const dl=AC.createDelay(1);dl.delayTime.value=STEP*3;const fb=AC.createGain();fb.gain.value=0.3;
   const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3000;
@@ -424,7 +428,7 @@ function fetchSong(S){if(!S.audio)return null;if(!RAW[S.id])RAW[S.id]=fetch(S.au
 async function loadSongAudio(S){if(!S.audio||AUDIO[S.id])return;const ab=await fetchSong(S);AUDIO[S.id]=await new Promise((res,rej)=>AC.decodeAudioData(ab.slice(0),res,rej));}
 function buildAudioSong(t0){
   const S=SONG,ev=[],P=(t,f)=>ev.push({t,f});
-  P(t0-S.db,t=>{const b=AUDIO[S.id];if(!b)return;const src=AC.createBufferSource();src.buffer=b;const n=AC.createGain();n.gain.value=0.95;src.connect(n);n.connect(bus);src.start(t);const CA=window.__CUTAT;if(CA){n.gain.setValueAtTime(0.95,CA);n.gain.linearRampToValueAtTime(0.0001,CA+2.4);try{src.stop(CA+2.6);}catch(e){}}});
+  P(t0-S.db,t=>{const b=AUDIO[S.id];if(!b)return;const src=AC.createBufferSource();src.buffer=b;const n=AC.createGain();n.gain.value=0.95;src.connect(n);n.connect(mbus||bus);src.start(t);const CA=window.__CUTAT;if(CA){n.gain.setValueAtTime(0.95,CA);n.gain.linearRampToValueAtTime(0.0001,CA+2.4);try{src.stop(CA+2.6);}catch(e){}}});
   SCRIPT.forEach(sc=>{for(let i=0;i<4;i++)P(t0+sc.b*BAR+i*BEAT,t=>callHit(t,i===3,null));});
   for(let b=0;b<NBARS;b++){if(META[b].s==='outro')continue;for(let st=0;st<16;st++){const t=t0+b*BAR+st*STEP;P(t,t=>hat(t,st%2?0.04:0.07,fevBus));}}
   ev.sort((a,b)=>a.t-b.t);return ev;
@@ -1280,7 +1284,7 @@ const fmt=v=>(v>0?'+':'')+v+'ms';
 const showC=()=>{$('cV').textContent=fmt(store.ofs);};
 function mClick(t,acc){const o=AC.createOscillator(),gn=AC.createGain();o.type='square';o.frequency.value=acc?1760:1100;
   gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(acc?0.45:0.3,t+0.002);gn.gain.exponentialRampToValueAtTime(0.0001,t+0.06);
-  o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+0.08);}
+  o.connect(gn);gn.connect(SEO_());o.start(t);o.stop(t+0.08);}
 function sched(){const lim=AC.currentTime+0.15;while(T0+nb*IV<lim){const t=T0+nb*IV;if(t>=AC.currentTime-0.01)mClick(t,nb%4===0);nb++;}}
 function stop(){on=false;clearInterval(timer);cancelAnimationFrame(raf);$('cPad').classList.remove('beat','acc');}
 function clearBar(){dots.forEach(d=>d.remove());dots=[];}
@@ -1340,6 +1344,37 @@ const css=document.createElement('style');css.textContent=`
 #settings{z-index:14;background:rgba(5,0,15,.96)}
 #settings.img{background:linear-gradient(rgba(5,0,15,.78),rgba(5,0,15,.92)),#05000f var(--bg) center/cover}
 .st-chara{height:150px;filter:drop-shadow(0 0 12px rgba(176,76,255,.8))}
+
+.gf{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 4px 10px;text-align:center}
+.gf-chest{position:relative;width:min(44vw,170px);aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 0 18px rgba(255,210,74,.7));animation:gfBob 2.2s ease-in-out infinite}
+.gf-chest img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1}
+.gf-ch-fb{font-style:normal;font-size:min(30vw,120px);line-height:1}
+.gf-chest img+.gf-ch-fb{visibility:hidden}
+@keyframes gfBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.gf-t{font-size:20px;font-weight:900;color:#fff27a;text-shadow:0 0 10px #ffb800}
+.gf-st{display:flex;gap:10px}.gf-st span{background:rgba(0,0,0,.45);border:1.5px solid #ffd24a;border-radius:999px;padding:4px 14px;font-weight:900;font-size:14px}.gf-st b{font-size:18px;color:#fff27a}
+.gf-d{font-size:12.5px;font-weight:700;line-height:1.6;color:#e8dcff}.gf-d small{color:#bfaee6}
+.gf-why{font-size:12.5px;font-weight:900;color:#ffb3d0;background:rgba(255,43,140,.12);border:1px solid rgba(255,43,140,.4);border-radius:10px;padding:6px 10px}
+.gf-b{display:inline-block;border:2.5px solid #fff;border-radius:999px;padding:12px 22px;font:inherit;font-weight:900;font-size:16px;color:#3a1400;background:linear-gradient(180deg,#ffe46a,#ff9d00);box-shadow:0 0 16px #ffb800,inset 0 2px 0 rgba(255,255,255,.6);text-decoration:none}
+.gf-b:disabled{filter:grayscale(.7);opacity:.6}
+.gf-mine{width:100%;margin-top:6px;border-top:1px dashed rgba(255,255,255,.25);padding-top:8px}
+.gf-mh{font-weight:900;font-size:13px;margin-bottom:6px}
+.gf-it{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;background:rgba(255,255,255,.06);border-radius:10px;padding:6px 8px;font-size:12px;font-weight:800;text-align:left}
+.gf-it small{display:block;color:#bfaee6;font-size:10px}.gf-it button,.gf-it a{border:1.5px solid #ffd24a;background:rgba(0,0,0,.4);color:#fff27a;border-radius:999px;padding:5px 10px;font:inherit;font-size:11px;font-weight:900;text-decoration:none}
+.gf-tab{color:#fff27a!important;border-color:#ffd24a!important}.gf-tab .gf-ti{display:grid;place-items:center;width:min(13vw,52px);height:min(13vw,52px);font-size:min(9vw,36px);line-height:1}
+.sh-list>.gf{grid-column:1/-1}
+.gf-pop{position:fixed;inset:0;z-index:90;background:rgba(5,0,15,.88);display:flex;align-items:center;justify-content:center;padding:20px}
+.gf-pc{width:min(92vw,380px);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.gf-big .gf-chest{width:min(62vw,240px);animation:gfShake .12s linear 7}
+.gf-pop.op .gf-big .gf-chest{animation:gfPop .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gfShake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes gfPop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:none}}
+.gf-rv{display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;transition:opacity .4s .3s;width:100%}
+.gf-pop.op .gf-rv{opacity:1}
+.gf-url{width:100%;word-break:break-all;font-size:11px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px;user-select:all;-webkit-user-select:all}
+.gf-row{display:flex;gap:8px}.gf-row .gf-b{padding:10px 16px;font-size:14px}
+.gf-cl{border:1.5px solid rgba(255,255,255,.5);background:rgba(20,0,40,.7);color:#fff;font:inherit;font-weight:900;border-radius:999px;padding:9px 26px}
+.vl{display:grid;grid-template-columns:100px 1fr 46px;align-items:center;gap:8px;width:100%;font-size:13px;font-weight:800}.vl input{width:100%;accent-color:#ff2bd6;height:28px}.vl b{text-align:right;font-variant-numeric:tabular-nums}
 .st-box{width:100%;border:1.5px solid rgba(127,246,255,.45);border-radius:16px;padding:12px;background:rgba(0,229,255,.05);display:flex;flex-direction:column;gap:10px;align-items:center}
 .st-h{align-self:flex-start;font-size:13px;font-weight:900;color:#7ff6ff;text-shadow:0 0 8px #00e5ff}
 #title.sel{background:radial-gradient(ellipse at 50% 30%,rgba(60,0,90,.55),rgba(3,0,12,.92) 75%)}
@@ -1394,9 +1429,12 @@ document.body.insertAdjacentHTML('beforeend',`<div id="home" class="ov"><button 
  <div class="kicker">SETTINGS</div><div class="logo" style="font-size:clamp(30px,10vw,44px)">せってい</div>
  <img class="st-chara" id="stChara" alt="">
  <div class="st-box" id="stName"><div class="st-h">プレイヤー名</div></div>
+ <div class="st-box" id="stVol"><div class="st-h">音量</div><label class="vl">🎵 曲・BGM<input type="range" id="volM" min="0" max="100" step="5"><b id="volMv"></b></label><label class="vl">🔔 効果音<input type="range" id="volS" min="0" max="100" step="5"><b id="volSv"></b></label></div>
  <div class="st-box" id="stOfs"><div class="st-h">音ズレ補正</div></div>
  <div class="st-box" id="stHow"><div class="st-h">あそびかた</div></div>
  <button class="btn" id="stClose">もどる</button></div></div>`);
+{const v=volV(),M=$('volM'),S=$('volS'),up=()=>{$('volMv').textContent=M.value+'%';$('volSv').textContent=S.value+'%';};M.value=Math.round(v.m*100);S.value=Math.round(v.s*100);up();
+ const ch=(e)=>{store.vol={m:+M.value/100,s:+S.value/100};up();applyVol();save();};M.oninput=ch;S.oninput=ch;let tt=0;S.onchange=()=>{try{initAudio();const t=AC.currentTime+0.02;sOsc(t,'triangle',1320,0,0.12,0.1,SEO_());}catch(e){}};}
 $('stName').append($('nameIn'));$('stOfs').append($('ofsV').parentElement,$('calibBtn'));$('stHow').append(IN.querySelector('.how'));
 // select
 IN.insertAdjacentHTML('afterbegin',`<div class="sl-bar"><button id="selBack">‹ TITLE</button><div class="sl-ttl">SELECT CD</div><button id="selGear" aria-label="設定">⚙</button></div>
@@ -2148,7 +2186,7 @@ document.querySelector('.ev-row').insertAdjacentHTML('beforeend','<button class=
 document.body.insertAdjacentHTML('beforeend',`<div id="shopOv" class="ov hidden"><div class="inner">
  <div class="kicker">SATOCOIN SHOP</div><div class="logo" style="font-size:clamp(28px,9vw,40px)">🛍 ショップ</div>
  <div class="coin-pill" style="margin:6px 0 10px">🪙 <span class="cv"></span></div>
- <div class="sh-tabs" id="shTabs"><button data-t="song">🎵 曲</button><button data-t="out">👗 きせかえ</button><button data-t="light">🔦 ペンライト</button><button data-t="stage">🌃 ステージ</button><button data-t="card">🃏 カード</button></div>
+ <div class="sh-tabs" id="shTabs"><button data-t="song">🎵 曲</button><button data-t="out">👗 きせかえ</button><button data-t="light">🔦 ペンライト</button><button data-t="stage">🌃 ステージ</button><button data-t="card">🃏 カード</button><button data-t="gift" class="gf-tab">🎁 ギフト</button></div>
  <div class="sh-list" id="shList"></div>
  <div class="sh-note">SatoCoinは、ログインボーナス・曲のクリア・デイリー達成でもらえます。スコアが高いほど、難しいほどたくさんもらえるよ。</div>
  <button class="btn sm" id="shopClose" style="margin:8px 0 14px">もどる</button></div></div>`);
@@ -2170,7 +2208,38 @@ function doBuy(k,p){if(store.coin<p){toast('SatoCoinが足りないよ');return;
   else{store.buy[t][id]=1;save();applyEq();try{renderCloset();}catch(e){}toast('解放しました！きせかえで選べるよ');}
   save();checkBadges();renderShop();}
 $('shList').addEventListener('click',e=>{const b=e.target.closest('.by');if(!b||b.disabled)return;const k=b.dataset.k;if(SHCF!==k){SHCF=k;renderShop();return;}SHCF=null;doBuy(k,+b.dataset.p);});
-$('shTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SHT=b.dataset.t;SHCF=null;renderShop();});
+$('shTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SHT=b.dataset.t;SHCF=null;if(SHT==='gift')GIFT=null;renderShop();});
+// ---------- ギフト交換所 ----------
+let GIFT=null,GIFTB=0;
+const GIFT_URL='https://script.google.com/macros/s/AKfycbxRgIfG33mWr58XI1Sq6Sq5BFE03v1XA2sgz063-T5nPkNbKgqTNBDvYATTujXoGKyavQ/exec';
+const giftApi=async(q,body)=>{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);try{const r=body?await fetch(GIFT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl.signal}):await fetch(GIFT_URL+'?'+new URLSearchParams(q),{signal:ctl.signal});return await r.json();}finally{clearTimeout(tm);}};
+const giftLoad=async()=>{try{const d=await giftApi({mode:'gift',pid:store.pid});if(d&&d.ok){GIFT=d;(d.mine||[]).forEach(m=>{store.giftUrls=store.giftUrls||{};if(!store.giftUrls[m.id]){store.giftUrls[m.id]={nm:m.nm,url:m.url,at:m.at};save();}});}else GIFT={err:(d&&d.err)||'準備中'};}catch(e){GIFT={err:'つながらなかったよ。電波のいい所でもう一度ひらいてね'};}if(SHT==='gift')renderShop();};
+const chestImg=o=>`<div class="gf-chest${o?' op':''}"><img src="art/shop/chest_${o?'open':'closed'}.webp" alt="" onerror="this.remove()"><i class="gf-ch-fb">${o?'🎁':'🧰'}</i></div>`;
+function renderGift(){const L=$('shList'),mine=Object.entries(store.giftUrls||{});
+ if(!GIFT){L.innerHTML=`<div class="gf">${chestImg(0)}<div class="gf-t">ギフト交換所</div><div class="gf-d">読み込み中…</div></div>`;giftLoad();return;}
+ if(GIFT.err){L.innerHTML=`<div class="gf">${chestImg(0)}<div class="gf-t">ギフト交換所</div><div class="gf-d">${esc(GIFT.err)}</div><button class="gf-b" id="gfRe">もう一度読み込む</button></div>`;$('gfRe').onclick=()=>{GIFT=null;renderGift();};return;}
+ const g=GIFT,got=mine.length>=g.limit,need=g.plays<g.minPlays,soldout=g.stock<=0,dbg=!!store.dbg,poor=store.coin<g.price;
+ const why=got?'🎉 交換ずみ！（1人'+g.limit+'つまで）':soldout?'ごめんね、全部なくなっちゃった…':dbg?'🛠 デバッグでコインを増やした端末では交換できません':!store.name?'ランキング用の名前を先に登録してね（設定から）':need?`ランキングに${g.minPlays}回以上登録すると交換できるよ（いま${g.plays}回）`:poor?`SatoCoinがあと ${(g.price-store.coin).toLocaleString()} 足りないよ`:'';
+ L.innerHTML=`<div class="gf">${chestImg(got)}<div class="gf-t">🎁 ${esc(g.nm)}</div>
+  <div class="gf-st"><span>残り <b>${g.stock}</b> / ${g.total}</span><span>🪙 <b>${g.price.toLocaleString()}</b></span></div>
+  <div class="gf-d">サロンのみんなで早いもの勝ち！ 交換するとギフトのURLがもらえるよ。<br><small>※1人${g.limit}つまで ／ ランキング登録${g.minPlays}回以上の人だけ</small></div>
+  ${why?`<div class="gf-why">${why}</div>`:''}
+  <button class="gf-b" id="gfGo"${why?' disabled':''}>${GIFTB===1?'ほんとに交換する？（もう一度タップ）':'🪙 '+g.price.toLocaleString()+' で交換する'}</button>
+  ${mine.length?`<div class="gf-mine"><div class="gf-mh">🎁 あなたのギフト</div>${mine.map(([id,m])=>`<div class="gf-it"><div>${esc(m.nm)}<small>${esc(m.at||'')}</small></div><button data-u="${esc(m.url)}" class="gf-cp">コピー</button><a href="${esc(m.url)}" target="_blank" rel="noopener">ひらく ↗</a></div>`).join('')}</div>`:''}</div>`;
+ $('gfGo').onclick=async()=>{if(GIFTB===0){GIFTB=1;renderGift();setTimeout(()=>{if(GIFTB===1){GIFTB=0;if(SHT==='gift')renderGift();}},4000);return;}
+  if(GIFTB!==1)return;GIFTB=2;const b=$('gfGo');b.disabled=true;b.textContent='交換中…';
+  let d;try{d=await giftApi(null,{mode:'gift',pid:store.pid,name:store.name,coin:store.coin});}catch(e){d={ok:false,err:'つながらなかったよ。もう一度ためしてね'};}
+  GIFTB=0;if(!d||!d.ok){toast(d&&d.err||'交換できなかったよ');GIFT=null;renderGift();return;}
+  addCoin(-d.price);store.giftUrls=store.giftUrls||{};store.giftUrls[d.id]={nm:d.nm,url:d.url,at:new Date().toLocaleDateString('ja-JP')};save();showCoin();
+  giftOpen(d);GIFT=null;giftLoad();};
+ L.querySelectorAll('.gf-cp').forEach(b=>b.onclick=()=>{const u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('📋 URLをコピーしたよ')).catch(()=>{prompt('このURLをコピーしてね',u);});});}
+function giftOpen(d){const P=document.createElement('div');P.className='gf-pop';P.innerHTML=`<div class="gf-pc"><div class="gf-big">${chestImg(0)}</div><div class="gf-rv"><div class="gf-t">🎉 ゲット！</div><div class="gf-d">${esc(d.nm)}</div><div class="gf-url">${esc(d.url)}</div><div class="gf-row"><button class="gf-b gf-cp2">📋 コピー</button><a class="gf-b" href="${esc(d.url)}" target="_blank" rel="noopener">ひらく ↗</a></div><div class="gf-d"><small>このURLはショップの「ギフト」タブからいつでも見られるよ。人に教えないでね！</small></div><button class="gf-cl">とじる</button></div></div>`;
+ document.body.appendChild(P);try{fxSound('fever');}catch(e){}
+ setTimeout(()=>{P.querySelector('.gf-big').innerHTML=chestImg(1);P.classList.add('op');},900);
+ P.querySelector('.gf-cp2').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(d.url):Promise.reject()).then(()=>toast('📋 URLをコピーしたよ')).catch(()=>prompt('このURLをコピーしてね',d.url));};
+ P.querySelector('.gf-cl').onclick=()=>{P.remove();renderShop();};}
+window.renderGift=renderGift;window.__giftReset=()=>{GIFT=null;};
+
 const openShop=t=>{if(t)SHT=t;SHCF=null;renderShop();$('shopOv').classList.remove('hidden');};
 $('hmShop').onclick=e=>{e.stopPropagation();openShop();};$('selShop').onclick=()=>openShop();
 $('shopClose').onclick=()=>{$('shopOv').classList.add('hidden');showCoin();};
@@ -2290,7 +2359,7 @@ document.body.insertAdjacentHTML('beforeend',`<div id="mpOv" class="hidden"><div
  <div class="mp-bar"><input type="range" id="mpSeek" min="0" max="1000" value="0"><div class="mp-tm"><span id="mpCur">0:00</span><span id="mpDur">0:00</span></div></div>
  <div class="mp-ctl"><button id="mpShuf" title="シャッフル">🔀</button><button id="mpPrev">⏮</button><button id="mpPlay">▶</button><button id="mpNext">⏭</button><button id="mpRep" title="リピート">🔁</button></div>
  <div class="mp-list" id="mpList"></div></div>`);
-const MP={au:new Audio(),i:-1,shuf:false,rep:0,ok:[]};MP.au.preload='auto';
+const MP={au:new Audio(),i:-1,shuf:false,rep:0,ok:[]};MP.au.preload='auto';MP.au.volume=volV().m;{const _vh=window.__volHook;window.__volHook=v=>{if(_vh)_vh(v);MP.au.volume=v.m;};}
 const mpAvail=()=>SONGS.filter(s=>songOk(s)||(store.clr||{})[s.id]);
 const tfmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
 const AJ=id=>(window.SATOKO_ART||{jacket:{}}).jacket[id]||'',AB=id=>{const A=window.SATOKO_ART||{songbg:{},jacket:{}};return A.songbg[id]||A.jacket[id]||'';};
@@ -2619,7 +2688,7 @@ const SES=[
 SES.forEach(n=>n.kind='se');
 window.SEPF=null;
 const applySe=()=>{const s=SES.find(x=>x.id===store.eq.se)||SES[0];window.SEPF=s.p?(k=>{if(!AC||!bus)return;try{s.p(AC.currentTime,k);}catch(e){}}):null;};
-const playSe=it=>{try{initAudio();if(AC.state!=='running')AC.resume();const t=AC.currentTime+0.02;(it.p||((t,k,d)=>sOsc(t,'sine',2093,0,0.06,0.06,d)))(t,0,AC.destination);}catch(e){}};
+const playSe=it=>{try{initAudio();if(AC.state!=='running')AC.resume();const t=AC.currentTime+0.02;(it.p||((t,k,d)=>sOsc(t,'sine',2093,0,0.06,0.06,d)))(t,0,SEO_());}catch(e){}};
 applyNote();applySe();
 {const _ae=applyEq;applyEq=function(){_ae.apply(this,arguments);applyNote();applySe();};}
 window.__GACHA_LISTS={NOTES,SES};window.__playSe=it=>playSe(it);
@@ -2839,8 +2908,8 @@ document.body.insertAdjacentHTML('beforeend',`<div id="gachaOv" class="hidden"><
 const $g=$;let busy=false,skip=false;
 const upd=()=>{const fr=!store.gacha;$g('gaCoin').textContent=(store.coin||0).toLocaleString();$g('ga1').classList.toggle('free',fr);$g('ga1').innerHTML=fr?'<em>初回無料!!</em>1回まわす<small>🎁 タダで1回</small>':`1回まわす<small>🪙 ${GP.one.toLocaleString()}</small>`;document.querySelectorAll('.ga-tab,#shGacha').forEach(b=>b.classList.toggle('free',fr));$g('ga1').disabled=busy||(!fr&&store.coin<GP.one);$g('ga10').disabled=busy||store.coin<GP.ten;};
 const wait=ms=>new Promise(r=>{const t0=performance.now();(function w(){if(skip||performance.now()-t0>=ms)r();else requestAnimationFrame(w);})();});
-const tone=(f,dur,type,vol,dl)=>{try{if(!AC)return;const t=AC.currentTime+(dl||0);sOsc(t,type||'triangle',f,0,dur,vol||0.08,AC.destination);}catch(e){}};
-const sfx={lever:()=>{for(let i=0;i<6;i++)tone(900+i*60,0.04,'square',0.025,i*0.08);},drop:()=>{try{sOsc(AC.currentTime,'sine',220,60,0.25,0.25,AC.destination);}catch(e){}},
+const tone=(f,dur,type,vol,dl)=>{try{if(!AC)return;const t=AC.currentTime+(dl||0);sOsc(t,type||'triangle',f,0,dur,vol||0.08,SEO_());}catch(e){}};
+const sfx={lever:()=>{for(let i=0;i<6;i++)tone(900+i*60,0.04,'square',0.025,i*0.08);},drop:()=>{try{sOsc(AC.currentTime,'sine',220,60,0.25,0.25,SEO_());}catch(e){}},
  pop:()=>{tone(1400,0.08,'triangle',0.1);tone(2200,0.1,'triangle',0.06,0.04);},
  rar:r=>{if((r==='SR'||r==='SSR')&&window.gRare&&window.__gjOn)return;const sc={N:[0,4],R:[0,4,7],SR:[0,4,7,12],SSR:[0,4,7,12,16,19,24]}[r];sc.forEach((n,i)=>tone(784*Math.pow(2,n/12),0.25,'triangle',0.07,i*0.07));if(r==='SSR'){try{fxSound('fever');}catch(e){}}},
  up:()=>{[0,3,7,12].forEach((n,i)=>tone(660*Math.pow(2,n/12),0.12,'square',0.03,i*0.05));}};
@@ -2910,6 +2979,8 @@ $('shTabs').insertAdjacentHTML('beforebegin','<button id="shGacha" class="sh-gac
 $('shGacha').onclick=()=>openGacha();
 $('shTabs').insertAdjacentHTML('afterbegin','<button data-t="gacha" class="ga-tab"><img src="art/shop/ic_gacha.webp" alt="">ガチャ</button>');
 $('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t=gacha]');if(!b)return;e.stopImmediatePropagation();openGacha();},true);upd();
+$('shTabs').insertAdjacentHTML('beforeend','<button data-t="gift" class="gf-tab"><span class="gf-ti">🎁</span>ギフト</button>');
+{const _rs=renderShop;renderShop=function(){if(SHT==='gift'){showCoin();document.querySelectorAll('#shTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===SHT));window.renderGift();return;}return _rs.apply(this,arguments);};}
 // ---- ショップ購入時：何をゲットしたか表示＋デイリーカードも販売 ----
 PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
 {const rv=document.createElement('div');rv.className='ga-res';rv.id='buyRev';rv.style.zIndex=75;document.body.appendChild(rv);
@@ -2931,7 +3002,7 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
 // ---------- デバッグ：タイトルのさとこ10回タップで +10000 SatoCoin ----------
 {let n=0,t0=0;const H=$('home');if(H)H.addEventListener('click',e=>{if(e.target.closest('button,a,input,label,.spop'))return;const r=H.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
  if(fx<0.2||fx>0.8||fy<0.22||fy>0.72)return;const now=Date.now();if(now-t0>5000)n=0;if(!n)t0=now;n++;
- if(n>=10){n=0;addCoin(10000);showCoin();toast('🛠 デバッグ：+10,000 SatoCoin');try{fxSound('fever');}catch(e){}}},true);}
+ if(n>=10){n=0;store.dbg=1;addCoin(10000);showCoin();toast('🛠 デバッグ：+10,000 SatoCoin');try{fxSound('fever');}catch(e){}}},true);}
 // ---------- 両手の親指で無理なく取れる譜面に補正（EASY/NORMAL/HARD） ----------
 // 左親指＝レーン0・1、右親指＝レーン2・3。ロング中の手は他を押せない／同じ手で同時押しにしない。
 {const SIDE=l=>l<2?0:1,ALT=[[0,1],[2,3]],MIR=[3,2,1,0],NEAR=0.12,EPS=0.03;
@@ -3039,6 +3110,8 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
   '🎵 新曲「主人公は私！」追加（君の推しになりたいクリアで解放／ショップで購入OK）',
   '🃏 新カード「SJ-001 主人公は私！」（この曲でBランク以上）',
   '🎸 育成のスタート画面にライブハウスの背景',
+  '🎁 ショップに「ギフト交換所」：SatoCoinでギフトと交換できる（早いもの勝ち・1人1つまで）',
+  '🔊 設定で音量を調整できるように（曲・BGM／効果音）',
   '🏠 タイトル画面：LIVEボタンを大きく（はじめての人はまずここ！）、ストーリーと育成は半分ずつに',
   '📈 育成：レッスンで能力がぐんと伸びるように（がんばれば2つくらいA〜Sランクに）',
   '😴 育成：審査と審査のあいだの予定を4回に（1回おやすみ＋レッスン3回）',
@@ -3245,7 +3318,7 @@ window.SATBG={kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,fe
    g.font='900 '+Math.max(9,Math.round(w*0.085))+'px sans-serif';g.textAlign='center';g.textBaseline='top';g.fillStyle='#fff';g.shadowColor=col;g.shadowBlur=8;g.fillText('♡ SATOKO ♡',x+w/2,y+h+4);g.shadowBlur=0;
    g.restore();}};}
 // ---------- ガチャ：SR以上のときだけ専用ジングル（BGMはなし） ----------
-{const GR=new Audio('gacha_rare.mp3');GR.preload='auto';GR.volume=0.85;let ok=false;
+{const GR=new Audio('gacha_rare.mp3');GR.preload='auto';GR.volume=0.85*volV().s;{const _vh=window.__volHook;window.__volHook=v=>{if(_vh)_vh(v);GR.volume=0.85*v.s;};}let ok=false;
  const unlock=()=>{if(ok)return;ok=true;GR.muted=true;GR.play().then(()=>{GR.pause();GR.currentTime=0;GR.muted=false;}).catch(()=>{GR.muted=false;});};
  addEventListener('pointerdown',unlock,{capture:true});
  window.gRareLen=5.1;
@@ -3644,8 +3717,8 @@ function showEv(ev){const E=$('ikEv');E.innerHTML=`<div class="ev-c"><div class=
 const mgOpen=(k,title,how)=>{const M=$('ikMg');M.style.setProperty('--c',(ST[k]||{c:'#ffb800'}).c);const gid=(window.__mgId||k),bgk=MGB[gid]||MGB[k];window.__mgId=null;M.innerHTML=`<div class="mg-h">${(ST[k]||{ic:'💼'}).ic} ${title}<small>${how}</small></div><div class="mg-a" id="mgA"${bgk?` style="background:linear-gradient(rgba(12,0,30,.28),rgba(12,0,30,.5)),url(art/iku/mg_${bgk}.webp) center/cover"`:''}></div><div class="mg-f" id="mgF"></div>`;M.classList.remove('hidden');return $('mgA');};
 const mgReady=A=>new Promise(res=>{A.insertAdjacentHTML('beforeend','<div class="mg-res" id="mgRd"><button class="mg-start">スタート！</button></div>');A.querySelector('.mg-start').onclick=async e=>{e.stopPropagation();$('mgRd').remove();for(const c of['3','2','1']){A.insertAdjacentHTML('beforeend',`<div class="mg-big mg-cnt">${c}</div>`);KS.count();await sleep(550);A.querySelector('.mg-cnt').remove();}KS.go();res();};});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const tone=(f,d,t)=>{try{initAudio();const o=AC.createOscillator(),v=AC.createGain();o.type=t||'triangle';o.frequency.value=f;v.gain.setValueAtTime(0.0001,AC.currentTime);v.gain.exponentialRampToValueAtTime(0.12,AC.currentTime+0.01);v.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+d);o.connect(v);v.connect(AC.destination);o.start();o.stop(AC.currentTime+d+0.05);}catch(e){}};
-const kOut=()=>{initAudio();if(AC.state==='suspended')AC.resume();if(!window.__ksG){const g=AC.createGain();g.gain.value=1;g.connect(AC.destination);window.__ksG=g;}return window.__ksG;};
+const tone=(f,d,t)=>{try{initAudio();const o=AC.createOscillator(),v=AC.createGain();o.type=t||'triangle';o.frequency.value=f;v.gain.setValueAtTime(0.0001,AC.currentTime);v.gain.exponentialRampToValueAtTime(0.12,AC.currentTime+0.01);v.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+d);o.connect(v);v.connect(SEO_());o.start();o.stop(AC.currentTime+d+0.05);}catch(e){}};
+const kOut=()=>{initAudio();if(AC.state==='suspended')AC.resume();if(!window.__ksG){const g=AC.createGain();g.gain.value=1;g.connect(SEO_());window.__ksG=g;}return window.__ksG;};
 const NN=n=>440*Math.pow(2,(n-69)/12);
 const kb=(f,at,d,v,ty)=>{try{const o=kOut(),t=AC.currentTime+(at||0);d=d||0.35;v=v||0.1;[[1,1],[2.005,0.3],[4.01,0.1]].forEach(([m,a])=>{const os=AC.createOscillator(),g=AC.createGain();os.type=m===1?(ty||'sine'):'sine';os.frequency.value=f*m;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v*a,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+d/Math.sqrt(m));os.connect(g);g.connect(o);os.start(t);os.stop(t+d+0.05);});}catch(e){}};
 const kg=(f1,f2,d,at,v,ty,vib)=>{try{const o=kOut(),t=AC.currentTime+(at||0);const os=AC.createOscillator(),g=AC.createGain();os.type=ty||'sine';os.frequency.setValueAtTime(f1,t);os.frequency.exponentialRampToValueAtTime(f2,t+d*0.8);
@@ -3679,7 +3752,7 @@ window.KS=KS;
 {const BG=new Audio('iku_bgm.mp3');BG.loop=true;BG.preload='none';let gn=null,on=false,lv=0;
  const vis=id=>{const e=$(id);return e&&!e.classList.contains('hidden');};
  const want=()=>vis('ikRes')||(!window.IKU&&state!=='play'&&state!=='pause'&&(vis('ikOv')||vis('ikMg')||vis('ikEv')));let pt=0;
- const route=()=>{if(gn)return true;try{initAudio();const s=AC.createMediaElementSource(BG);gn=AC.createGain();gn.gain.value=0;s.connect(gn);gn.connect(AC.destination);return true;}catch(e){return false;}};
+ const route=()=>{if(gn)return true;try{initAudio();const s=AC.createMediaElementSource(BG);gn=AC.createGain();gn.gain.value=0;s.connect(gn);gn.connect(MUO_());return true;}catch(e){return false;}};
  const set=v=>{if(gn){gn.gain.cancelScheduledValues(AC.currentTime);gn.gain.setTargetAtTime(v,AC.currentTime,0.35);}else BG.volume=v;};
  const tick=()=>{const w=want();if(w){if(pt){clearTimeout(pt);pt=0;}const v=vis('ikMg')?0.11:0.2;if(!on){on=true;route();if(AC&&AC.state==='suspended')AC.resume();const p=BG.play();if(p&&p.then)p.then(()=>{if(!want()){BG.pause();on=false;}}).catch(()=>{on=false;});}if(v!==lv){lv=v;set(v);}}
   else{if(on){on=false;lv=0;set(0);}if(!BG.paused&&!pt)pt=setTimeout(()=>{pt=0;if(!want())BG.pause();},window.IKU||state==='play'?0:600);}};
@@ -4030,7 +4103,7 @@ async function play(i){const my=++tok;fadeOut();if(i<0)return;const S=SONGS[i];i
   const c=chorus(S);if(c.t+c.len>b.duration)c.t=Math.max(0,b.duration-c.len);
   src=AC.createBufferSource();src.buffer=b;src.loop=true;src.loopStart=c.t;src.loopEnd=c.t+c.len;
   gn=AC.createGain();const t=AC.currentTime;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(VOL,t+FADE);
-  src.connect(gn);gn.connect(AC.destination);src.start(t,c.t);}
+  src.connect(gn);gn.connect(MUO_());src.start(t,c.t);}
 setInterval(()=>{
   const hid=id=>{const e=$(id);return !e||e.classList.contains('hidden');};
   const cd=$('cd');
@@ -4145,10 +4218,10 @@ const css=document.createElement('style');css.textContent=`
 
 /* 効果音（小さいクリック） */
 function tick(hi){try{if(!AC||AC.state!=='running')return;const t=AC.currentTime,o=AC.createOscillator(),g2=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(hi?1600:1100,t);o.frequency.exponentialRampToValueAtTime(hi?2400:1500,t+0.05);
-  g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(0.12,t+0.005);g2.gain.exponentialRampToValueAtTime(0.0001,t+0.09);o.connect(g2);g2.connect(AC.destination);o.start(t);o.stop(t+0.1);}catch(e){}}
+  g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(0.12,t+0.005);g2.gain.exponentialRampToValueAtTime(0.0001,t+0.09);o.connect(g2);g2.connect(SEO_());o.start(t);o.stop(t+0.1);}catch(e){}}
 function whoosh(){try{if(!AC||AC.state!=='running')return;const t=AC.currentTime,len=0.5,b=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
   const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g2=AC.createGain();s.buffer=b;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(4000,t+len);
-  g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(0.25,t+0.1);g2.gain.exponentialRampToValueAtTime(0.0001,t+len);s.connect(f);f.connect(g2);g2.connect(AC.destination);s.start(t);}catch(e){}}
+  g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(0.25,t+0.1);g2.gain.exponentialRampToValueAtTime(0.0001,t+len);s.connect(f);f.connect(g2);g2.connect(SEO_());s.start(t);}catch(e){}}
 const SPKC=['#ff2bd6','#00e5ff','#ffe600','#c77dff','#fff'];
 function sparks(x,y,n,col){if(RM)return;for(let i=0;i<n;i++){const e=document.createElement('i'),a=Math.random()*Math.PI*2,r=30+Math.random()*60;e.className='spk';e.style.left=x+'px';e.style.top=y+'px';
   e.style.setProperty('--c',col||SPKC[i%SPKC.length]);e.style.setProperty('--dx',Math.cos(a)*r+'px');e.style.setProperty('--dy',Math.sin(a)*r+'px');document.body.appendChild(e);setTimeout(()=>e.remove(),650);}}
