@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0133';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0138';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2697,7 +2697,7 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
   $('shList').innerHTML=L.length?L.map(x=>`<div class="sh-it" style="--c:${x.c}"><div class="th${x.fit?' fit':''}" style="${x.th}">${x.ic?esc(x.ic):''}${x.nw?'<em>NEW</em>':''}</div><div class="nm">${esc(x.nm)}</div><div class="ds">${esc(x.ds)}</div>
     <button class="by${SHCF===x.k?' cf':''}" data-k="${x.k}" data-p="${x.p}"${store.coin<x.p?' disabled':''}>${SHCF===x.k?'購入する？':'🪙 '+fmtC(x.p)}</button></div>`).join(''):'<div class="sh-empty">このカテゴリは全部そろってるよ！</div>';};
  // ---- きせかえ ----
- $('closet').querySelector('.inner').innerHTML=`<div class="cl-top"><b><small>DRESSING ROOM</small>支度</b><button class="cl-go" id="clGo">この支度で LIVE ▶</button><button class="cl-x" id="closetClose">もどる</button></div>
+ $('closet').querySelector('.inner').innerHTML=`<div class="cl-top"><b><small>DRESSING ROOM</small>支度</b><button class="cl-x" id="closetClose">もどる</button></div>
   <div class="cl-stage" id="clStage"><div class="cl-nm" id="clNm"></div><div class="cl-act" id="clAct"></div><img id="clImg" alt=""></div>
   <div class="cl-panel"><div class="cl-tabs" id="clTabs"><button data-t="out"><i>👗</i>衣装</button><button data-t="light"><i>🔦</i>ライト</button><button data-t="stage"><i>🌃</i>ステージ</button><button data-t="note"><i>✨</i>ノーツ</button><button data-t="se"><i>🔊</i>タップ音</button><button data-t="card"><i>🃏</i>カード</button></div>
   <div class="cl-cond" id="clCond"></div><div class="cl-grid" id="clGrid"></div><div class="cl-coin">🪙 <span class="cv"></span></div></div>`;
@@ -2761,7 +2761,7 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
   else if(a==='cun'){E.splice(E.indexOf(CL.cid),1);}
   else if(a==='cauto'){store.eq.cards=cardList().slice(0,CARD_SLOTS).map(c=>c.id);toast('⚡ ボーナスが高いカードをセットしたよ');}
   save();renderCloset();},true);
- $('clGo').onclick=()=>{$('closetClose').click();const t=$('title');if(t&&!t.classList.contains('hidden'))setTimeout(()=>$('startBtn').click(),80);else toast('曲をえらんでから LIVE START してね');};
+ window.__noGo=()=>{$('closetClose').click();const t=$('title');if(t&&!t.classList.contains('hidden'))setTimeout(()=>$('startBtn').click(),80);else toast('曲をえらんでから LIVE START してね');};
  // 選曲画面のボタンに倍率を表示
  setInterval(()=>{const b=$('closetBtn');if(!b||!b.offsetParent)return;const t=`<span class="ti">👗</span>支度・きせかえ<em class="cm">🪙×${coinMul().toFixed(2)}</em>`;if(b.dataset.h!==t){b.dataset.h=t;b.innerHTML=t;}},700);
  {const cs=document.createElement('style');cs.textContent=`
@@ -2778,6 +2778,7 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
  .cl-brd .br.bcd em{font-style:normal;color:#bfaee6;font-weight:900}
  .cl-it.cc .im{background-size:cover!important}.cl-it.ceq{border-color:#7ff6ff!important;box-shadow:0 0 10px #7ff6ff}.cl-it .st{position:absolute;left:3px;top:3px;font-style:normal;font-size:9px;font-weight:900;background:#7ff6ff;color:#002;border-radius:999px;padding:1px 5px}
  #clImg.cdv{height:86%!important;width:auto!important;border-radius:12px;box-shadow:0 0 24px var(--c,#c77dff);object-fit:contain}
+ .cl-nm,.cl-act{z-index:3}.cl-stage img.np{width:min(62%,250px)!important;margin-bottom:12%!important;position:relative;z-index:1}#clImg.cdv{position:relative;z-index:1;height:78%!important}
  #clTabs{display:none!important}.cl-panel{height:min(50vh,440px)!important;flex:none!important}.cl-cat{color:#fff27a;margin-right:8px;font-size:13px}.cl-brd .br button{height:36px!important;font-size:16px!important}
  #clTabsX{display:grid!important;grid-template-columns:repeat(6,1fr);gap:4px!important}#clTabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0!important;font-size:10px!important;line-height:1.1;min-width:0;overflow:hidden;white-space:nowrap}#clTabs button i{font-style:normal;font-size:16px;line-height:1.1}
  .sh-bn{font-size:11px;font-weight:900;border-radius:8px;padding:3px 4px;line-height:1.35}.sh-bn.up{color:#7dffb0;background:rgba(60,255,140,.12);border:1px solid rgba(60,255,140,.45)}.sh-bn.dn{color:#ffb3c6;background:rgba(255,60,120,.12);border:1px solid rgba(255,60,120,.4)}.sh-bn.eq{color:#d9c9ff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2)}
@@ -3312,7 +3313,7 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
  {d:'12.2',t:'支度システム',i:[
   '⚡ 「最強装備」ボタンで、持ってる中から一番コインが増える装備とカードを自動セット',
   '🛍 ショップで、いまの支度よりコイン倍率が上がるか下がるか表示',
-  '👗 きせかえ画面が「支度」画面に！装備とカードをそろえて曲に挑もう（「この支度で LIVE ▶」）',
+  '👗 きせかえ画面が「支度」画面に！装備とカードをそろえて曲に挑もう',
   '🃏 カードを5枚までセットしてコインボーナス（SL・SECRET +12%／LEGEND +10%／SP +8%・おまかせセットあり）'
  ]},
  {d:'12.2',t:'装備でコイン倍率アップ',i:[
