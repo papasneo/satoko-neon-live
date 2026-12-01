@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0040';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0044';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2323,18 +2323,46 @@ window.GIFTX={load:()=>{if(!GIFT)giftLoad();},
  roll:n=>{if(!window.GIFTX.ok())return null;const p=window.__giftP!=null?window.__giftP:GIFT_GACHA;if(Math.random()>=1-Math.pow(1-p,n))return null;
   return giftApi(null,{mode:'gift',via:'gacha',pid:store.pid,name:store.name,coin:store.coin}).then(d=>{if(!d||!d.ok)return null;store.giftUrls=store.giftUrls||{};store.giftUrls[d.id]={nm:d.nm,url:d.url,at:new Date().toLocaleDateString('ja-JP')+'（ガチャ）'};save();GIFT=null;return d;}).catch(()=>null);},
  open:d=>giftOpen(d,'gacha')};
+window.showMulPop=()=>{const I=coinMulInfo(),N={out:'👗 衣装',light:'🔦 ペンライト',stage:'🎪 ステージ',note:'🎵 ノーツの形',se:'🔊 タップ音'};
+ const P=document.createElement('div');P.className='spop';P.innerHTML=`<div class="pc"><div class="pk">COIN BOOST</div><div class="pt">🪙 コイン倍率 ×${I.mul.toFixed(2)}</div>
+ <div class="mul-t">${Object.keys(N).map(k=>`<div><span>${N[k]}<small>${esc((I.it[k]||{}).nm||'—')}</small></span><b>+${I.eq[k]}%</b></div>`).join('')}
+ <div><span>🃏 レアカード<small>${I.cn}枚（LEGEND級 +2%／UR級 +1%・最大+20%）</small></span><b>+${I.cd}%</b></div></div>
+ <div class="mul-n">ショップで買える衣装は +5〜10%、ガチャのノーツ・タップ音は +1〜6%。<br>合計は最大 <b>×1.50</b> まで。ギフトが先か、装備が先か…！？</div><button class="btn">とじる</button></div>`;
+ document.body.appendChild(P);P.querySelector('.btn').onclick=()=>P.remove();};
+{const cs=document.createElement('style');cs.textContent=`
+.cl-it{position:relative}.cl-bn{position:absolute;right:3px;top:3px;font-size:9.5px;font-weight:900;color:#3a1400;background:linear-gradient(180deg,#ffe46a,#ffb800);border-radius:999px;padding:1px 5px;box-shadow:0 0 6px rgba(255,184,0,.7);font-style:normal;line-height:1.4}
+.cl-mul{display:flex;flex-direction:column;align-items:center;width:100%;margin:4px 0;border:2px solid #ffd24a;border-radius:14px;background:rgba(0,0,0,.45);color:#fff;font:inherit;font-weight:800;font-size:14px;padding:5px 8px;box-shadow:0 0 12px rgba(255,184,0,.35)}
+.cl-mul b{font-size:19px;color:#fff27a}.cl-mul small{font-size:10.5px;color:#e8dcff}
+.mul-t{display:flex;flex-direction:column;gap:4px;margin:8px 0;text-align:left}
+.mul-t>div{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border-radius:10px;padding:5px 10px;font-weight:800;font-size:13px}
+.mul-t small{display:block;font-size:10px;color:#bfaee6}.mul-t b{color:#fff27a;font-size:15px}
+.mul-n{font-size:11.5px;font-weight:700;color:#e8dcff;line-height:1.6;margin-bottom:8px}.mul-n b{color:#fff27a}
+.r-mul{display:block;font-size:11px;color:#fff27a;opacity:.9}`;document.head.appendChild(cs);}
 window.renderGift=renderGift;window.__giftReset=()=>{GIFT=null;};
 
 const openShop=t=>{if(t)SHT=t;SHCF=null;renderShop();$('shopOv').classList.remove('hidden');};
 $('hmShop').onclick=e=>{e.stopPropagation();openShop();};$('selShop').onclick=()=>openShop();
 $('shopClose').onclick=()=>{$('shopOv').classList.add('hidden');showCoin();};
+// 装備・カードでコイン倍率アップ（最大×1.5）
+window.itemBonus=(t,it)=>{if(!it)return 0;
+ if(t==='out'){if(it.id==='navy')return 0;if(it.id==='saikyo')return 10;const p=it.p||(it.spr?1200:800);return p>=1200?10:p>=1000?8:5;}
+ if(t==='light')return it.id==='rainbow'?0:3;
+ if(t==='stage')return it.id==='neon'?0:4;
+ if(t==='note'||t==='se'){if(it.def)return 0;return {N:1,R:2,SR:4,SSR:6}[it.r]||1;}return 0;};
+window.cardBonus=c=>({L:2,SL:2,SP:2,SK:2,SEL:2,UR:1,SE:1,DY:1})[c.r]||0;
+window.coinMulInfo=()=>{const e=store.eq||{},GL=window.__GACHA_LISTS||{NOTES:[],SES:[]};
+ const it={out:OUTFITS.find(o=>o.id===e.out),light:LIGHTS.find(o=>o.id===e.light),stage:STAGES.find(o=>o.id===e.stage),note:GL.NOTES.find(o=>o.id===e.note),se:GL.SES.find(o=>o.id===e.se)};
+ const eq={};let eqT=0;for(const k in it){eq[k]=itemBonus(k,it[k]);eqT+=eq[k];}
+ let cd=0,cn=0;for(const c of CARDS)if(store.cards[c.id]){const b=cardBonus(c);if(b){cd+=b;cn++;}}const cdC=Math.min(20,cd);
+ const tot=Math.min(50,eqT+cdC);return {it,eq,eqT,cd:cdC,cdRaw:cd,cn,tot,mul:1+tot/100};};
+window.coinMul=()=>coinMulInfo().mul;
 // クリア報酬
 const coinFor=R=>{if(!R)return 0;const m=[0.6,1,1.4,1.8][R.diff]||1;let c=Math.floor(R.noteSc/10000)*m;
   if(R.clr)c+=[10,20,30,40][R.diff]||20;const fc=R.cnt[3]===0,ap=fc&&R.cnt[1]===0&&R.cnt[2]===0;if(ap)c+=50;else if(fc)c+=20;
-  c*=1.5;if(R.story)c*=0.5;return Math.max(1,Math.round(c));};
+  c*=1.5*coinMul();if(R.story)c*=0.5;return Math.max(1,Math.round(c));};
 const _f6=finish;finish=function(){const prev=LASTRES,dl=store.dly.total;_f6();const R=LASTRES;if(!R||R===prev)return;
-  let n=coinFor(R);const dly=store.dly.total>dl?100:0;addCoin(n+dly);
-  $('evRes').insertAdjacentHTML('afterbegin',`<span class="r-coin">🪙 +${fmtC(n)} SatoCoin${dly?`（デイリー達成 +${dly}）`:''}</span>${$('evRes').innerHTML?'<br>':''}`);};
+  let n=coinFor(R);const dly=store.dly.total>dl?100:0;addCoin(n+dly);const mu=coinMul();
+  $('evRes').insertAdjacentHTML('afterbegin',`<span class="r-coin">🪙 +${fmtC(n)} SatoCoin${mu>1?`<small class="r-mul">装備ボーナス ×${mu.toFixed(2)}</small>`:''}${dly?`（デイリー達成 +${dly}）`:''}</span>${$('evRes').innerHTML?'<br>':''}`);};
 // ログインボーナス＆最新曲のポップアップ
 document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="lbPop"><div class="pc"><div class="pk">LOGIN BONUS</div><div class="pt">🎁 ログインボーナス</div>
  <div class="lb-row" id="lbRow"></div><div class="lb-get" id="lbGet"></div><div class="lb-sub" id="lbSub"></div><button class="btn big" id="lbOk">受け取る<span class="pl">▶</span></button></div></div>
@@ -2665,9 +2693,10 @@ $('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
  renderCloset=function(){showCoin();const L=LST[CL.t],cur=CURK[CL.t]();if(!CL.sel||!L.includes(CL.sel))CL.sel=cur;
   document.querySelectorAll('#clTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===CL.t));
   $('clGrid').innerHTML=L.map(it=>{const ok=own2(it),c=it.c||it.line,im=CL.t==='out'?`<div class="im${it.th?'':' fit'}" style="background-image:url('${outThumb(it)}')"></div>`:CL.t==='note'?`<div class="im fit" style="background-image:url('${window.__npv?__npv(it.id):''}');background-position:center"></div>`:CL.t==='se'?`<div class="im sw" style="display:flex;align-items:center;justify-content:center;font-size:22px">🔊</div>`:`<div class="im sw"></div>`;
-   return `<button class="cl-it${ok?'':' lk'}${it===CL.sel?' sel':''}${it===cur?' eqd':''}" data-id="${it.id}" style="--c:${c}">${im}<span>${esc(it.nm)}</span>${it.nw&&!ok?'<em>NEW</em>':''}</button>`;}).join('');
+   return `<button class="cl-it${ok?'':' lk'}${it===CL.sel?' sel':''}${it===cur?' eqd':''}" data-id="${it.id}" style="--c:${c}">${im}<span>${esc(it.nm)}</span>${it.nw&&!ok?'<em>NEW</em>':''}${itemBonus(CL.t,it)?`<b class="cl-bn">🪙+${itemBonus(CL.t,it)}%</b>`:''}</button>`;}).join('');
+  {const I=coinMulInfo();let m=$('clMul');if(!m){$('clTabs').insertAdjacentHTML('afterend','<button id="clMul" class="cl-mul"></button>');m=$('clMul');m.onclick=()=>window.showMulPop();}m.innerHTML=`🪙 コイン倍率 <b>×${I.mul.toFixed(2)}</b><small>装備 +${I.eqT}% ／ カード +${I.cd}%　▶ くわしく</small>`;}
   const it=CL.sel,ok=own2(it),c=it.c||it.line;$('clStage').style.setProperty('--c',c);
-  $('clNm').innerHTML=`${esc(it.nm)}<small>${({out:'衣装',light:'ペンライト',stage:'ステージ',note:'ノーツの形',se:'タップ音'})[CL.t]}</small>`;
+  $('clNm').innerHTML=`${esc(it.nm)}<small>${({out:'衣装',light:'ペンライト',stage:'ステージ',note:'ノーツの形',se:'タップ音'})[CL.t]}${itemBonus(CL.t,it)?` ／ <b style="color:#fff27a">装備でコイン +${itemBonus(CL.t,it)}%</b>`:''}</small>`;
   $('clCond').textContent=ok?(it===cur?'✔ いま装備しているよ':CL.t==='se'?'もう一度タップで試聴／「装備する」で変更':'「装備する」で変更できるよ'):it.kind?'🎰 ガチャで手に入るよ':(it.cond[0]==='shop'?'🛍 ショップ限定アイテム':`🔒 ${it.cond[2]}（${Math.min(stat(it.cond[0]),it.cond[1])}/${it.cond[1]}）`);
   const p=priceOf(CL.t,it);
   $('clAct').innerHTML=ok?(it===cur?'<span class="on">装備中</span>':'<button class="eq" data-a="eq">装備する</button>'):it.kind?'<button data-a="gacha">🎰 ガチャへ</button>':`<button class="${CL.cf?'cf':''}" data-a="buy"${store.coin<p?' disabled':''}>${CL.cf?'購入する？':'🪙 '+fmtC(p)+' で買う'}</button>`;
@@ -3193,6 +3222,11 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.2',t:'装備でコイン倍率アップ',i:[
+  '🪙 衣装・ペンライト・ステージ・ノーツ・タップ音を装備するとコイン獲得が増える！（最大×1.5）',
+  '🃏 レアなカードを持っているだけでパッシブボーナス（LEGEND級 +2%／UR級 +1%、最大+20%）',
+  '👗 きせかえ画面でいまの倍率とくわしい内訳が見られるよ'
+ ]},
  {d:'12.2',t:'ショップ値下げ',i:[
   '🛍 ショップの曲・衣装・カードなどを大幅値下げ（ほぼ半額！）'
  ]},
