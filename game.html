@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0026';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0032';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -1415,6 +1415,7 @@ const css=document.createElement('style');css.textContent=`
 .gf-msg{width:100%;border:2px solid #ffd24a;border-radius:16px;padding:10px 12px;background:rgba(0,0,0,.4);box-shadow:0 0 18px rgba(255,184,0,.35)}
 .gf-mk{font-size:10px;letter-spacing:.3em;color:#ffd24a;font-weight:900}
 .gf-mt{font-size:22px;font-weight:900;color:#fff27a;text-shadow:0 0 10px #ffb800;margin:2px 0 4px}
+.gf-race{margin-top:6px!important;padding:6px 8px;border-radius:10px;background:rgba(255,43,140,.15);border:1px solid rgba(255,90,170,.5);font-size:12px!important}
 .gf-msg p{margin:0;font-size:13px;font-weight:700;line-height:1.6;color:#fff}.gf-msg b{color:#fff27a}
 .sh-gift{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:0 0 6px;padding:6px 12px 6px 8px;border:2.5px solid #ffd24a;border-radius:18px;background:linear-gradient(120deg,#5a2a00,#b07000 50%,#ffcf3a);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 16px rgba(255,200,60,.6)}
 .sh-gift .gi{width:54px;height:54px;flex:none;animation:gfBob 2s ease-in-out infinite}.sh-gift .gi img{width:100%;height:100%;object-fit:contain}
@@ -2295,7 +2296,7 @@ function renderGift(){const L=$('gfList'),mine=Object.entries(store.giftUrls||{}
   addCoin(-d.price);store.giftUrls=store.giftUrls||{};store.giftUrls[d.id]={nm:d.nm,url:d.url,at:new Date().toLocaleDateString('ja-JP')};save();showCoin();
   giftOpen(d);GIFT=null;giftLoad();};
  L.querySelectorAll('.gf-cp').forEach(b=>b.onclick=()=>{const u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('📋 URLをコピーしたよ')).catch(()=>{prompt('このURLをコピーしてね',u);});});}
-const GFMSG=`<div class="gf-msg"><div class="gf-mk">PRESENT FROM SAITO</div><div class="gf-mt">🎁 さいとうからのギフト</div><p>沢山遊んでくれた人に、さいとうからのギフト。<br><b>ゲーム内ギフトではなく、本物の「えらべるギフト 100円分」やで！</b></p></div>`;
+const GFMSG=`<div class="gf-msg"><div class="gf-mk">PRESENT FROM SAITO</div><div class="gf-mt">🎁 さいとうからのギフト</div><p>沢山遊んでくれた人に、さいとうからのギフト。<br><b>ゲーム内ギフトではなく、本物の「えらべるギフト 100円分」やで！</b></p><p class="gf-race">⚡ この宝箱のギフトは、あなただけに表示されているわけではありません。このゲームを知っている<b>さいとうの仲間たち全員の争奪戦</b>です！</p></div>`;
 function giftOpen(d,via){const P=document.createElement('div');P.className='gf-pop';
  const cf=Array.from({length:46},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(-0.4-Math.random()*1.1).toFixed(2)};--r:${Math.round(Math.random()*720-360)}deg;--d:${(0.9+Math.random()*0.9).toFixed(2)}s;--c:${['#ffd23a','#ff4fd8','#7ff6ff','#fff','#b04cff','#ff9d00'][i%6]}"></i>`).join('');
  P.innerHTML=`<div class="gf-rays"></div><div class="gf-glow"></div><div class="gf-cf">${cf}</div><div class="gf-pc">
@@ -3193,7 +3194,7 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
  {d:'12.2',t:'さいとうからのギフト',i:[
-  '🎁 ショップに「さいとうからのギフト」専用画面（本物のえらべるギフト100円分！）',
+  '🎁 ショップに「さいとうからのギフト」専用画面（本物のえらべるギフト100円分！🪙5,000で交換）',
   '🎰 ガチャでも極まれにギフトが当たるように',
   '🧰 宝箱をタップして開ける演出に'
  ]},
