@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.01-1636';</script>
+<head><script>window.SNL_BUILD='2026.12.01-1854';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -149,8 +149,8 @@ kbd{display:inline-block;border:1px solid #7ff6ff;border-radius:5px;padding:0 6p
 <body>
 <div id="boot" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 40%,#3a0060,#0a0018 60%,#05000f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s;font-family:system-ui,sans-serif">
 <style>#boot .bl{font-size:clamp(40px,13vw,64px);font-weight:900;font-style:italic;color:#fff;letter-spacing:.02em;line-height:.95;text-align:center;text-shadow:0 0 8px #ff2bd6,0 0 22px #ff2bd6,0 0 44px #b04cff;animation:bF 1.6s ease-in-out infinite}#boot .bl span{display:block;font-size:.5em;letter-spacing:.3em;color:#fff27a;text-shadow:0 0 10px #ffb800}#boot .bb{width:min(60vw,240px);height:6px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}#boot .bb i{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,#ff2bd6,#00e5ff);box-shadow:0 0 10px #ff2bd6;animation:bS 1.1s ease-in-out infinite}#boot .bt{font-size:11px;font-weight:800;letter-spacing:.4em;color:#d9c9ff}@keyframes bS{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}@keyframes bF{0%,100%{opacity:1}50%{opacity:.82}}</style>
-<img src="art/logo_title.webp" alt="Satoko Fever" style="width:min(80vw,360px);filter:drop-shadow(0 0 18px rgba(255,43,214,.55));animation:bF 1.6s ease-in-out infinite"><div class="bb"><i></i></div><div class="bt">NOW LOADING</div></div>
-<script>(function(){var t0=Date.now(),d=0;function off(){if(d)return;d=1;var b=document.getElementById('boot');if(!b)return;setTimeout(function(){b.style.opacity=0;b.style.pointerEvents='none';setTimeout(function(){b.remove()},600)},Math.max(0,700-(Date.now()-t0))+150)}function ready(){var n=0,L=['art/home_stage.webp','art/logo_title.webp'];L.forEach(function(u){var i=new Image();i.onload=i.onerror=function(){if(++n>=L.length)setTimeout(off,120)};i.src=u})}if(document.readyState!=='loading')ready();else addEventListener('DOMContentLoaded',ready);addEventListener('DOMContentLoaded',function(){setTimeout(off,8000)})})();</script>
+<img src="art/logo_title.webp" alt="Satoko Fever" style="width:min(80vw,360px);filter:drop-shadow(0 0 18px rgba(255,43,214,.55));animation:bF 1.6s ease-in-out infinite"><div id="bootPc" style="font-size:34px;font-weight:900;color:#fff;text-shadow:0 0 12px #ff2bd6;font-variant-numeric:tabular-nums">92%</div><div class="bb"><i id="bootBar" style="width:92%;animation:none;transition:width .25s"></i></div><div class="bt" id="bootTx">ステージ準備中…</div></div>
+<script>(function(){var t0=Date.now(),d=0,pc=92;try{pc=+(sessionStorage.getItem('snlP')||0)||0;sessionStorage.removeItem('snlP');}catch(e){}if(!pc){pc=60;}function sp(v){pc=Math.max(pc,Math.min(100,v));var a=document.getElementById('bootPc'),b=document.getElementById('bootBar');if(a)a.textContent=Math.floor(pc)+'%';if(b)b.style.width=pc+'%';}sp(pc);var cr=setInterval(function(){if(pc<98)sp(pc+(98-pc)*0.08);},120);function off(){if(d)return;d=1;clearInterval(cr);sp(100);var t=document.getElementById('bootTx');if(t)t.textContent='START!';var b=document.getElementById('boot');if(!b)return;setTimeout(function(){b.style.opacity=0;b.style.pointerEvents='none';setTimeout(function(){b.remove()},500)},220)}function ready(){var n=0,L=['art/home_stage.webp','art/logo_title.webp'];L.forEach(function(u){var i=new Image();i.onload=i.onerror=function(){if(++n>=L.length)setTimeout(off,120)};i.src=u})}if(document.readyState!=='loading')ready();else addEventListener('DOMContentLoaded',ready);addEventListener('DOMContentLoaded',function(){setTimeout(off,8000)})})();</script>
 <canvas id="cv"></canvas>
 <button id="pauseBtn" class="hidden" aria-label="一時停止">II</button>
 
@@ -2769,6 +2769,18 @@ const c12=document.createElement('style');c12.textContent=`
 .ga-cap.open.rb img{animation:capOpen .5s ease-out forwards}
 #gaMv{position:absolute;inset:0;z-index:6;display:none;align-items:flex-end;justify-content:center;pointer-events:none;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 #gaMv.on{display:flex}
+/* ---- ガチャの揺れ・ズレ対策 ---- */
+#gaMv img{top:var(--mt,20vh)!important;bottom:auto!important;height:var(--mh,50vh)!important;max-height:none!important;transition:opacity .22s ease!important;will-change:opacity}
+#gaMv img.l1.vis,#gaMv img.l2.vis{animation:none!important}
+#gaMv img.l3.vis{animation:mvHop2 .45s ease-out!important}
+@keyframes mvHop2{0%{transform:translateX(-50%) scale(.98)}50%{transform:translateX(-50%) scale(1.03)}100%{transform:translateX(-50%) scale(1)}}
+.ga-btns button{animation:none!important}
+.ga-btns button:active{transform:scale(.96)}
+.ga-cap.wig,.ga-cap.rb{animation:gaFloat 1.3s ease-in-out infinite!important}
+.ga-cap.rb .tp{animation:gaFlow 1.2s linear infinite}
+@keyframes gaFloat{0%,100%{transform:translateY(0);filter:drop-shadow(0 0 14px var(--c)) drop-shadow(0 0 30px var(--c))}50%{transform:translateY(-6px);filter:drop-shadow(0 0 22px var(--c)) drop-shadow(0 0 44px var(--c))}}
+.ga-res .ga-react{position:relative!important;right:auto!important;bottom:auto!important;height:min(22vh,190px)!important;margin-bottom:-6px;animation:reIn .6s cubic-bezier(.2,1.4,.4,1) .1s both!important}
+
 #gaMv img{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);height:min(60vh,540px);max-width:98vw;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 20px rgba(255,43,214,.6));opacity:0;transition:opacity .22s ease;transform-origin:50% 100%}
 #gaMv img.vis{opacity:1}
 #gaMv img.l1.vis{animation:mvBob 1s ease-in-out infinite}
@@ -2841,7 +2853,7 @@ const setCap=(cap,r)=>{cap.dataset.r=r;cap.style.setProperty('--c',RCLR[r]);cap.
 const REACT={N:'n',R:'n',SR:'sr',SSR:'ssr'};
 const MVP={};const mvPre=()=>{['lever_1','lever_2','lever_3','omen','react_n','react_sr','react_ssr','cap_n','cap_r','cap_sr','cap_ssr'].forEach(k=>{if(!MVP[k]){const i=new Image();i.src=`art/gacha/${k}.webp`;MVP[k]=i;}});};
 let mvL=0;
-const mvShow=async(src,ms,full,cls)=>{const v=$g('gaMv');if(!v.children.length)v.innerHTML='<img alt=""><img alt="">';v.classList.add('on');v.classList.toggle('full',!!full);
+const mvShow=async(src,ms,full,cls)=>{const v=$g('gaMv');if(!v.children.length)v.innerHTML='<img alt=""><img alt="">';{const r=$g('gaMc').getBoundingClientRect();v.style.setProperty('--mt',Math.max(0,r.top)+'px');v.style.setProperty('--mh',Math.max(200,r.height)+'px');}v.classList.add('on');v.classList.toggle('full',!!full);
  const nx=v.children[1-mvL],cu=v.children[mvL];const pr=new Image();pr.src=src;try{await pr.decode();}catch(e){}
  nx.className=cls||'';nx.src=src;void nx.offsetWidth;nx.classList.add('vis');cu.classList.remove('vis');mvL=1-mvL;await wait(ms);};
 const mvHide=()=>{const v=$g('gaMv');v.className='';v.innerHTML='';mvL=0;};
@@ -3026,6 +3038,8 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
  {d:'12.1',t:'新曲「主人公は私！」',i:[
   '🎵 新曲「主人公は私！」追加（君の推しになりたいクリアで解放／ショップで購入OK）',
   '🃏 新カード「SJ-001 主人公は私！」（この曲でBランク以上）',
+  '⏳ 読み込みの％表示を見直し：100％になったらすぐスタートするように',
+  '🎰 ガチャの演出を見直し：ボタンや画面がブルブル震えないように、マシンとさとこの位置ズレも修正',
   '📣 新曲のお知らせは最新の1曲だけに。まだ解放していない人は、解放条件の曲やショップへすぐ行けるように']},
  {d:'11.29',t:'育成モードの改善',i:[
   '👗 ライブ審査では、いつもの着せ替え・ペンライト・ステージは使わず、育成の衣装で出演',
