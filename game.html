@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0141';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0143';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3561,6 +3561,34 @@ window.SATBG={kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,fe
  document.addEventListener('click',e=>{const b=e.target.closest('.cz-tabs button');if(!b)return;const to=b.dataset.z,from=to==='closet'?'cards':'closet';if(!$(from).classList.contains('hidden')){$(from).classList.add('hidden');(to==='closet'?$('closetBtn'):$('cardsBtn')).click();}});
  // デイリーの中にイベント
  {const ev=$('evBtn'),dl=$('dlClose');if(ev&&dl){const w=document.createElement('div');w.className='dl-ev';w.innerHTML='<div class="dl-evh">🎉 イベント</div>';ev.className='btn';ev.innerHTML='🏆 イベントランキングを見る ↗';ev.style.display='';w.append(ev);dl.before(w);}}}
+// ---------- タイトルのボタン装飾 ----------
+{const cs=document.createElement('style');cs.textContent=`
+#home .hm-main button.mb::before{content:'';position:absolute;inset:4px;border-radius:17px;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.06) 42%,transparent 50%,rgba(0,0,0,.12));pointer-events:none;z-index:0}
+#home .hm-main button.mb>span{position:relative;z-index:1}
+#home .hm-main button.mb .ic{animation:hbFloat 2.4s ease-in-out infinite}
+#home .hm-main button.mb .lb{text-shadow:0 3px 0 rgba(90,0,60,.55),0 0 10px rgba(255,255,255,.75),0 0 22px rgba(255,255,255,.35)!important}
+#home .hm-main #hmStory .lb{text-shadow:0 3px 0 rgba(0,60,110,.6),0 0 10px rgba(255,255,255,.7)!important}
+#home .hm-main #hmIku .lb{text-shadow:0 3px 0 rgba(130,60,0,.6),0 0 10px rgba(255,255,255,.7)!important}
+#home .hm-main #hmLive{animation:hbPulse 2s ease-in-out infinite}
+#home .hm-main #hmLive .ic{animation:hbMic 1.6s ease-in-out infinite;transform-origin:50% 80%}
+#home .hm-main .hb-sp{position:absolute;z-index:1;font-style:normal;color:#fff;pointer-events:none;text-shadow:0 0 6px #fff,0 0 12px var(--g,#fff);animation:hbTw 1.8s ease-in-out infinite;line-height:1}
+#home .hm-main .hb-dots{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:22px;background:radial-gradient(circle,rgba(255,255,255,.22) 1.2px,transparent 1.6px) 0 0/14px 14px;mask:linear-gradient(90deg,#000,transparent 35%,transparent 65%,#000);-webkit-mask:linear-gradient(90deg,#000,transparent 35%,transparent 65%,#000)}
+@keyframes hbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes hbMic{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.06)}}
+@keyframes hbPulse{0%,100%{box-shadow:0 0 18px rgba(255,43,214,.8),0 0 0 0 rgba(255,154,216,.55),inset 0 3px 0 rgba(255,255,255,.45)}50%{box-shadow:0 0 28px rgba(255,43,214,1),0 0 0 7px rgba(255,154,216,0),inset 0 3px 0 rgba(255,255,255,.45)}}
+@keyframes hbTw{0%,100%{opacity:.2;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(25deg)}}
+#home .hm-tiles>button{overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 55%,#2a0040),color-mix(in srgb,var(--tc) 22%,#140024) 75%)!important;border-width:2px!important;animation:hbTile 3s ease-in-out infinite}
+.hm-tiles>button::before{content:'';position:absolute;left:4px;right:4px;top:3px;height:42%;border-radius:12px 12px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.32),transparent);pointer-events:none}
+.hm-tiles>button::after{content:'';position:absolute;top:-30%;bottom:-30%;left:-60%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:gaShine 4s ease-in-out infinite}
+.hm-tiles>button:nth-child(2)::after{animation-delay:1.3s}.hm-tiles>button:nth-child(3)::after{animation-delay:2.6s}
+.hm-tiles>button .ti{filter:drop-shadow(0 0 6px var(--tc));animation:hbFloat 2.6s ease-in-out infinite}
+.hm-tiles>button:nth-child(2) .ti{animation-delay:.4s}.hm-tiles>button:nth-child(3) .ti{animation-delay:.8s}
+.hm-tiles>button{text-shadow:0 0 8px var(--tc),0 2px 0 rgba(0,0,0,.4)}
+@keyframes hbTile{0%,100%{box-shadow:0 0 10px color-mix(in srgb,var(--tc) 55%,transparent)}50%{box-shadow:0 0 18px var(--tc)}}`;document.head.appendChild(cs);
+ const add=()=>{document.querySelectorAll('#home .hm-main button.mb').forEach(b=>{if(b.querySelector('.hb-sp'))return;const g=b.id==='hmStory'?'#7ff6ff':b.id==='hmIku'?'#fff27a':'#ff9ad8';b.style.setProperty('--g',g);
+   const big=b.id==='hmLive',P=big?[[8,14,16,0],[88,18,12,.6],[80,70,18,1.1],[14,72,11,.3],[52,10,9,.9],[64,82,10,1.5]]:[[10,16,12,0],[86,22,10,.7],[82,74,12,1.2],[16,76,9,.4]];
+   b.insertAdjacentHTML('afterbegin','<i class="hb-dots"></i>'+P.map(([x,y,f,d])=>`<i class="hb-sp" style="left:${x}%;top:${y}%;font-size:${f}px;animation-delay:${d}s">✦</i>`).join(''));});};
+ add();setTimeout(add,500);setTimeout(add,2000);}
 // ========== 育成モード β ==========
 {
 const STG=[{n:'ライブハウス',e:'🎸'},{n:'ホール',e:'🏛'},{n:'アリーナ',e:'🎪'},{n:'武道館',e:'🏯'},{n:'ドーム',e:'🏟'}];
