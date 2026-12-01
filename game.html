@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.01-2348';</script>
+<head><script>window.SNL_BUILD='2026.12.01-2350';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -1345,6 +1345,18 @@ const css=document.createElement('style');css.textContent=`
 #settings.img{background:linear-gradient(rgba(5,0,15,.78),rgba(5,0,15,.92)),#05000f var(--bg) center/cover}
 .st-chara{height:150px;filter:drop-shadow(0 0 12px rgba(176,76,255,.8))}
 
+
+.sel-grid.sel-g2{grid-template-columns:repeat(3,1fr)!important}.sg-hide{display:none!important}
+.sel-grid #selShop.sel-shop{grid-column:1/-1;height:62px!important;flex-direction:row!important;gap:10px!important;font-size:20px!important;border-width:2.5px!important;color:#fff!important;text-shadow:0 2px 3px rgba(120,0,80,.6)}
+.sel-grid #selShop.sel-shop .ti{font-size:28px!important}.sel-grid #selShop.sel-shop .tt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;font-weight:900}.sel-grid #selShop.sel-shop small{font-size:10.5px;font-weight:800;opacity:.85}
+.cz-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(72vw,320px);margin:calc(6px + env(safe-area-inset-top)) auto 10px;position:relative;z-index:2}
+.cz-tabs button{border:2px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 4px;font:inherit;font-weight:900;font-size:14px;color:#fff;background:rgba(20,0,40,.75)}
+.cz-tabs button.on{border-color:#fff;background:linear-gradient(180deg,#ff8ad8,#ff2bd6 55%,#b0108a);box-shadow:0 0 12px #ff2bd6}
+.dl-ev{width:100%;max-width:420px;margin-top:12px;padding:10px;border-radius:16px;border:1.5px solid rgba(255,184,0,.6);background:rgba(255,184,0,.08);display:flex;flex-direction:column;gap:8px;align-items:center}
+.dl-evh{font-weight:900;font-size:14px;color:#fff27a}
+.dl-ev .btn{width:100%;text-decoration:none;text-align:center}
+.ttl-sel{width:100%;font:inherit;font-weight:800;font-size:15px;color:#fff;background:rgba(20,0,40,.85);border:2px solid #7ff6ff;border-radius:12px;padding:10px}
+.ttl-n{font-size:11px;font-weight:700;color:#d9c9ff;text-align:center}
 .gf{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 4px 10px;text-align:center}
 .gf-chest{position:relative;width:min(44vw,170px);aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 0 18px rgba(255,210,74,.7));animation:gfBob 2.2s ease-in-out infinite}
 .gf-chest img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1}
@@ -1634,6 +1646,11 @@ const dyGrant=()=>{let got=null;for(let i=0;i<Math.min(store.dly.total,10);i++){
 function checkBadges(){const got=[];for(const b of BADGES)if(!store.bdg[b.id]&&b.f()){store.bdg[b.id]=Date.now();got.push(b);}if(got.length)save();return got;}
 const badgeOf=()=>BADGES.find(b=>b.id===store.ttl&&store.bdg[b.id]);
 window.myBadge=()=>{const b=badgeOf();return b?b.ic+' '+b.nm:'';};
+{const sb=$('stName');if(sb){sb.insertAdjacentHTML('afterend','<div class="st-box" id="stTtl"><div class="st-h">称号</div><select id="ttlSel" class="ttl-sel"></select><div class="ttl-n" id="ttlN"></div><button class="btn sm" id="ttlAll">🎖 称号の一覧・とり方を見る</button></div>');
+ const fill=()=>{const S=$('ttlSel'),got=BADGES.filter(b=>store.bdg&&store.bdg[b.id]);S.innerHTML='<option value="">（つけない）</option>'+got.map(b=>`<option value="${b.id}"${store.ttl===b.id?' selected':''}>${b.ic} ${esc(b.nm)}</option>`).join('');$('ttlN').textContent=`ゲットした称号 ${got.length} / ${BADGES.length}　※結果画面とランキングに表示されるよ`;};
+ window.__ttlFill=fill;fill();$('ttlSel').onchange=e=>{store.ttl=e.target.value;save();try{renderBadges();}catch(x){}toast(store.ttl?'称号をつけたよ':'称号をはずしたよ');};
+ $('ttlSel').addEventListener('pointerdown',fill);$('ttlAll').onclick=()=>{renderBadges();$('badgeOv').classList.remove('hidden');};
+ const so=$('settings');if(so)new MutationObserver(()=>{if(!so.classList.contains('hidden'))fill();}).observe(so,{attributes:true,attributeFilter:['class']});}}
 checkBadges();
 // デイリーチャレンジ（日付で毎日きまる。全員同じ日に同じお題）
 const hash=str=>{let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
@@ -3110,6 +3127,7 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
   '🎵 新曲「主人公は私！」追加（君の推しになりたいクリアで解放／ショップで購入OK）',
   '🃏 新カード「SJ-001 主人公は私！」（この曲でBランク以上）',
   '🎸 育成のスタート画面にライブハウスの背景',
+  '🧭 選曲画面のメニューを整理：ショップを大きく／きせかえとカード図鑑をタブで切りかえ／デイリーとイベントをまとめた／称号は設定から（えらぶメニュー付き）／ミュージックはタイトルから',
   '🎁 ショップに「ギフト交換所」：SatoCoinでギフトと交換できる（早いもの勝ち・1人1つまで）',
   '🔊 設定で音量を調整できるように（曲・BGM／効果音）',
   '🏠 タイトル画面：LIVEボタンを大きく（はじめての人はまずここ！）、ストーリーと育成は半分ずつに',
@@ -3323,6 +3341,20 @@ window.SATBG={kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,fe
  addEventListener('pointerdown',unlock,{capture:true});
  window.gRareLen=5.1;
  window.gRare=()=>{try{GR.currentTime=0;GR.muted=false;GR.play().catch(()=>{});}catch(e){}};}
+// ---------- 選曲画面メニュー整理（きせかえ＋図鑑／デイリー＋イベント／称号は設定へ／ショップを大きく） ----------
+{const G=document.querySelector('.sel-grid');
+ if(G){['selMusic','badgeBtn','evBtn','cardsBtn'].forEach(id=>{const b=$(id);if(b&&b.parentElement===G){b.classList.add('sg-hide');document.body.append(b);b.style.display='none';}});
+  const cl=$('closetBtn'),rk=$('rankBtn'),dy=$('dailyBtn'),sh=$('selShop');
+  if(cl)cl.innerHTML='<span class="ti">👗</span>きせかえ・図鑑';
+  if(dy){const dot=dy.querySelector('.ev-dot,#dailyDot');dy.innerHTML='<span class="ti">📅</span>デイリー・イベント';if(dot)dy.append(dot);}
+  [cl,rk,dy,sh].forEach(b=>b&&G.append(b));G.classList.add('sel-g2');
+  if(sh){sh.classList.add('sel-shop');sh.innerHTML='<span class="ti">🛍</span><span class="tt">ショップ<small>ガチャ・ギフト交換もここ！</small></span>';}}
+ // きせかえ ⇄ カード図鑑 の切りかえタブ
+ const zt=cur=>`<div class="cz-tabs"><button data-z="closet" class="${cur==='closet'?'on':''}">👗 きせかえ</button><button data-z="cards" class="${cur==='cards'?'on':''}">🃏 カード図鑑</button></div>`;
+ [['closet','closet'],['cards','cards']].forEach(([id,cur])=>{const o=$(id);if(!o)return;const inn=o.querySelector('.inner')||o;inn.insertAdjacentHTML('afterbegin',zt(cur));});
+ document.addEventListener('click',e=>{const b=e.target.closest('.cz-tabs button');if(!b)return;const to=b.dataset.z,from=to==='closet'?'cards':'closet';if(!$(from).classList.contains('hidden')){$(from).classList.add('hidden');(to==='closet'?$('closetBtn'):$('cardsBtn')).click();}});
+ // デイリーの中にイベント
+ {const ev=$('evBtn'),dl=$('dlClose');if(ev&&dl){const w=document.createElement('div');w.className='dl-ev';w.innerHTML='<div class="dl-evh">🎉 イベント</div>';ev.className='btn';ev.innerHTML='🏆 イベントランキングを見る ↗';ev.style.display='';w.append(ev);dl.before(w);}}}
 // ========== 育成モード β ==========
 {
 const STG=[{n:'ライブハウス',e:'🎸'},{n:'ホール',e:'🏛'},{n:'アリーナ',e:'🎪'},{n:'武道館',e:'🏯'},{n:'ドーム',e:'🏟'}];
