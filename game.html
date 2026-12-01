@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.01-1551';</script>
+<head><script>window.SNL_BUILD='2026.12.01-1553';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -1370,6 +1370,7 @@ const css=document.createElement('style');css.textContent=`
 .cd-info{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:76px}
 .cd-info .t{font-weight:900;font-size:clamp(19px,6vw,24px);text-shadow:0 0 10px var(--c)}
 .cd-info .s{font-size:12px;color:#d9c9ff;text-wrap:balance;word-break:keep-all}
+.cd-info .du{display:inline-block;margin:3px 0 2px;padding:1px 10px;border-radius:999px;border:1px solid var(--c);font-size:12px;font-weight:900;color:#fff;background:rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
 .cd-info .b{font-size:12px;font-weight:800;color:#7ff6ff;font-variant-numeric:tabular-nums}
 .cd-dots{display:flex;gap:8px;justify-content:center}
 .cd-dots button{width:40px;height:40px;border-radius:5px;border:2px solid transparent;background:var(--jk) center/cover,var(--c);opacity:.5;cursor:pointer;padding:0;color:#fff;font-weight:900;font-size:13px}
@@ -1408,13 +1409,15 @@ let view=songIdx,from='home';
 const jk=s=>ART.jacket[s.id]?`url('${ART.jacket[s.id]}')`:'none';
 function lockText(s){if(s.coinOnly)return '🪙 SatoCoinショップ';if(!s.unlockBy){const base=SONGS.filter(x=>!x.lock),done=base.filter(x=>(store.clr||{})[x.id]).length;return `${base.length}曲すべてクリアで解放（${done}/${base.length}）`;}
   const p=SONGS.find(x=>x.id===s.unlockBy);return `「${songOk(p)?p.title:'？？？'}」を${s.unlockNeed>=800000?'Bランク以上で':''}クリア`;}
+const SONGDUR={kyun:81,sokures:91,sukisuki:88,secret4:163,saikyo:95,kizuite:114,shuden:120,aikudasaimase:113,utage:130,nightdrive:118,myway:116,fever:115,lovemoney:99,breaktherules:115,oshi:120};
+const durTx=s=>{const v=SONGDUR[s.id]||s.sec;return v?`⏱ ${Math.floor(v/60)}:${String(Math.round(v%60)).padStart(2,'0')}`:'';};
 function renderCD(){
   const s=SONGS[view],ok=songOk(s),cd=$('cd');{const vb=ok&&ART.songbg[s.id]||ART.select;if(vb){T.classList.add('img');T.style.setProperty('--bg',`url("${vb}")`);}}
   cd.className='cd'+(ok?' out':' lk');cd.style.setProperty('--c',s.col);cd.style.setProperty('--jk',ok?jk(s):'none');
   cd.innerHTML=`<div class="cd-disc"><div class="cd-spin"><div class="cd-lbl"></div></div></div><div class="cd-case">${ART.jacket[s.id]&&ok?'<div class="cd-art"></div>':`<div class="cd-fb"><span class="n">${view+1}</span><b>${ok?s.title:'？？？'}</b><small>SATOKO FEVER</small></div>`}<div class="cd-lock">🔒<small>LOCKED</small></div></div>`;
   const I=$('cdInfo');I.style.setProperty('--c',s.col);
-  I.innerHTML=ok?`<div class="t">${s.title}</div><div class="s">${s.sub}</div><div class="b">BEST ${DIFFS.map((d,i)=>i<3||expOk(s)?d.name+' '+(store.best[s.id+'_'+i]||0).toLocaleString():'').filter(Boolean).join(' ／ ')}</div>`
-    :`<div class="t">？？？</div><div class="s">🔒 ${lockText(s)}で解放</div>`;
+  I.innerHTML=ok?`<div class="t">${s.title}</div><div class="s">${s.sub}</div>${durTx(s)?`<div class="du">${durTx(s)}</div>`:''}<div class="b">BEST ${DIFFS.map((d,i)=>i<3||expOk(s)?d.name+' '+(store.best[s.id+'_'+i]||0).toLocaleString():'').filter(Boolean).join(' ／ ')}</div>`
+    :`<div class="t">？？？</div><div class="s">🔒 ${lockText(s)}で解放</div>${durTx(s)?`<div class="du">${durTx(s)}</div>`:''}`;
   $('cdDots').innerHTML=SONGS.map((x,i)=>{const o=songOk(x);return `<button class="${i===view?'on':''}${o?'':' lk'}" data-i="${i}" style="--c:${x.col};--jk:${o?jk(x):'none'}">${o&&ART.jacket[x.id]?'':o?i+1:'🔒'}</button>`;}).join('');
   $('startBtn').disabled=!ok;
 }
@@ -3014,6 +3017,7 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
   '👗 ライブ審査では、いつもの着せ替え・ペンライト・ステージは使わず、育成の衣装で出演',
   '🧭 育成画面がスクロールなしで全部見えるように。右上に「？説明」ボタン',
   '🏟 背景が会場ごとに変化：ライブハウス → ホール → アリーナ → 武道館 → ドーム',
+  '⏱ CDセレクト画面に曲の長さを表示',
   '🐛 ポップアップの「次回から表示しない」が押せない不具合を修正',
   '📖 エンディング図鑑：集めたエンディングを一枚絵で見返せる。5つ全部そろえると 🪙 5,000 ボーナス',
   '🖼 育成のイベント8種に一枚絵を追加（差し入れ・ひらめき・ゲーマー・ライバル・ファンレター・雨の日・紫のオーラ・支え役）',
