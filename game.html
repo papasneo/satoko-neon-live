@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.01-0908';</script>
+<head><script>window.SNL_BUILD='2026.12.01-1147';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3014,6 +3014,9 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
   '👗 ライブ審査では、いつもの着せ替え・ペンライト・ステージは使わず、育成の衣装で出演',
   '🧭 育成画面がスクロールなしで全部見えるように。右上に「？説明」ボタン',
   '🏟 背景が会場ごとに変化：ライブハウス → ホール → アリーナ → 武道館 → ドーム',
+  '📖 エンディング図鑑：集めたエンディングを一枚絵で見返せる。5つ全部そろえると 🪙 5,000 ボーナス',
+  '🖼 育成のイベントにイラストが出せるように（画像が届きしだい表示）',
+  '🔁 「もう一度育てる」から難易度を選び直せるように',
   '🔇 育成のBGMがライブ審査の曲と重なって鳴り続けることがある不具合を修正',
   '⚡ 新ミニゲーム「プチゲーム チャレンジ」：めいろ・よけろ・ストップ・タッチの4連続（リズムレッスン解放後）',
   '💃 決めポーズ：「1・2・3・ポーズ」の丸を表示。早すぎ・遅すぎも表示',
@@ -3273,6 +3276,16 @@ const css=document.createElement('style');css.textContent=`
 .ik-wrap.fit .ik-note{font-size:10px;line-height:1.3}
 .ik-wrap.fit .ik-diffs button{padding:7px 16px}
 #ikBk{display:none}
+.ev-c .ev-im{height:auto!important;padding:0!important;background:none!important}.ev-c .ev-im img{width:100%;height:auto!important;max-height:30vh;aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:2px solid rgba(255,154,216,.7);box-shadow:0 0 14px rgba(255,43,214,.4)}
+.ik-zk{max-height:90vh;overflow-y:auto}.ik-zk .zg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ik-zk .zc{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px!important;border-radius:14px;border:2px solid #fff27a!important;background:rgba(40,0,70,.85)!important;box-shadow:0 0 10px rgba(255,230,0,.35);color:#fff;font:inherit;text-align:center!important}
+.ik-zk .zc img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px}
+.ik-zk .zc b{position:absolute;left:8px;top:8px;font-size:18px;font-weight:900;color:#fff27a;text-shadow:0 0 6px #000,0 0 6px #000}
+.ik-zk .zc span{font-size:11.5px;font-weight:900}
+.ik-zk .zc.lk{border:2px dashed rgba(255,255,255,.3)!important;box-shadow:none;background:rgba(20,0,40,.7)!important}
+.ik-zk .zc.lk i{width:100%;aspect-ratio:2/3;display:grid;place-items:center;font-style:normal;font-size:44px;font-weight:900;color:rgba(255,255,255,.25);background:rgba(255,255,255,.04);border-radius:10px}
+.ik-zk .zc.lk small{font-size:10px;color:#bfaee6;font-weight:700;line-height:1.3}
+.ik-zk .zg>:last-child:nth-child(odd){grid-column:1/-1;width:50%;justify-self:center}
 .rh-dots{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:flex;gap:8px;z-index:3;pointer-events:none}
 .rh-dots i{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.5);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:15px;color:rgba(255,255,255,.6);background:rgba(20,0,40,.6)}
 .rh-dots i.go{width:64px;border-radius:20px;font-size:13px;border-color:#fff27a;color:#fff27a}
@@ -3493,7 +3506,7 @@ $('ikBack').onclick=closeIku;
 const SAY=['今日もがんばろ！','みんなに会いたいな〜','ちょっと緊張してる…','攻略法、考えてきたよ！','紫のオーラ、出てる？','もっと上を目指したい！'];
 function render(){const W=$('ikW'),r=R();W.classList.remove('fit');
  if(!r||r.done){const best=store.ikBest||{};
-  W.classList.add('fit');W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE MODE β</small>さとこ育成モード</div>
+  W.classList.add('fit');W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE MODE β</small>さとこ育成モード</div><button class="ik-help" id="ikZk">📖<small>図鑑 ${Object.keys(store.ikEnds||{}).length}/5</small></button>
    <div class="ik-stage"><div class="bub">プロデューサーさん、よろしくお願いします！ いっしょにドームを目指そうね♡</div><img src="${sat('heart')}" alt=""></div>
    <div class="ik-how"><div>📅 全${WEEKS}週、毎週ひとつ予定を選ぶ</div><div>🎮 レッスンはミニゲーム。うまいほど能力アップ</div><div>🎤 4週ごとにライブ審査。能力の分だけ点数ボーナス</div><div>🏟 合格でステージアップ！ ライブハウス → ドームへ</div></div>
    ${r&&r.done?`<div class="ik-prog">前回：<b>${esc(r.endName||'')}</b>（ファン ${r.fans.toLocaleString()}人）</div>`:best.fans?`<div class="ik-prog">最高記録：ファン <b>${best.fans.toLocaleString()}</b>人 ／ ${esc(best.end||'')}</div>`:''}
@@ -3501,6 +3514,7 @@ function render(){const W=$('ikW'),r=R();W.classList.remove('fit');
    <button class="ik-big" id="ikNew">育成スタート！<small>新人アイドル さとこ、デビュー！</small></button>
    <div class="ik-note">※能力ボーナスは育成のライブ審査の中だけ。ふだんのLIVEには影響しません</div>`;
   W.querySelectorAll('#ikNd button').forEach(b=>b.onclick=()=>{SEL.nd=+b.dataset.d;W.querySelectorAll('#ikNd button').forEach(x=>x.classList.toggle('on',x===b));});
+  $('ikZk').onclick=zukan;
   $('ikNew').onclick=()=>{store.iku=newRun();store.iku.diff=SEL.nd;sv();render();};return;}
  const st=STG[r.stg],aud=r.w%4===0&&r.aud<r.w/4;W.classList.add('fit');
  W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE MODE β</small>さとこ育成モード</div><button class="ik-help" id="ikHelp">？<small>説明</small></button>
@@ -3555,15 +3569,16 @@ function nextWeek(msg){const r=R();r.w++;sv();const ev=Math.random()<0.3?EVS[Mat
 function showMsg(html,cb){const E=$('ikEv');E.innerHTML=`<div class="ev-c"><div class="t">WEEK ${R().w-1} の結果</div><div class="rs">${html}</div><button id="evOk" style="text-align:center">つぎへ ▶</button></div>`;E.classList.remove('hidden');$('evOk').onclick=()=>{E.classList.add('hidden');cb&&cb();};}
 // ---- イベント ----
 const EVS=[
- {t:'差し入れ',q:'レッスン帰り、ファンの子からクッキーの差し入れをもらったさとこ。',p:'heart',a:[['みんなで分けて食べよう！',{fa:12,fans:150}],['大事に持って帰る',{hp:20}]]},
- {t:'攻略法ひらめき',q:'「プロデューサーさん、次のステージの攻略法、思いついちゃった！」',p:'point',a:[['聞かせて！',{da:10,vo:6}],['今日は休もう',{hp:25}]]},
- {t:'実はゲーマー',q:'休憩中、こっそりゲームしてるところを見つけた。すごく上手い…！',p:'peace',a:[['配信してみる？',{fans:400,hp:-10}],['いっしょに遊ぶ',{hp:15,fa:6}]]},
- {t:'ライバル登場',q:'同じ事務所の新人が、さとこのライブを見に来たらしい。',p:'guts',a:[['負けないぞ！と特訓',{vo:10,da:10,hp:-15}],['仲良くなる',{fa:12,fans:200}]]},
- {t:'ファンレター',q:'「さとこちゃんの笑顔で元気が出ます」——ファンからの手紙が届いた。',p:'heart',a:[['お返事を書く',{fa:15}],['次のライブで伝える',{vo:8,vi:6}]]},
- {t:'雨の日',q:'外は大雨。レッスン場までの道で、さとこがずぶぬれに…',p:'turn',a:[['タクシーで送る',{hp:15}],['雨の中で発声練習！',{vo:14,hp:-10}]]},
- {t:'紫のオーラ',q:'撮影中、カメラマンが「なんか紫のオーラが見える…！」とざわついている。',p:'yatta',a:[['オーラ全開で撮影続行',{vi:16}],['ちょっと落ち着く',{hp:15,vi:5}]]},
- {t:'影の支え役',q:'スタッフが困っていたのを、さとこがさりげなく手伝っていた。',p:'clap',a:[['ありがとう、と伝える',{fa:10,hp:10}],['すごいね！とほめる',{vi:8,fa:6}]]}];
-function showEv(ev){const E=$('ikEv');E.innerHTML=`<div class="ev-c"><div class="t">💬 ${esc(ev.t)}</div><div class="im"><img src="${sat(ev.p)}" alt=""></div><div class="q">${esc(ev.q)}</div>${ev.a.map((x,i)=>`<button data-i="${i}">▶ ${esc(x[0])}</button>`).join('')}</div>`;E.classList.remove('hidden');KS.ev();
+ {id:'cookie',t:'差し入れ',q:'レッスン帰り、ファンの子からクッキーの差し入れをもらったさとこ。',p:'heart',a:[['みんなで分けて食べよう！',{fa:12,fans:150}],['大事に持って帰る',{hp:20}]]},
+ {id:'idea',t:'攻略法ひらめき',q:'「プロデューサーさん、次のステージの攻略法、思いついちゃった！」',p:'point',a:[['聞かせて！',{da:10,vo:6}],['今日は休もう',{hp:25}]]},
+ {id:'gamer',t:'実はゲーマー',q:'休憩中、こっそりゲームしてるところを見つけた。すごく上手い…！',p:'peace',a:[['配信してみる？',{fans:400,hp:-10}],['いっしょに遊ぶ',{hp:15,fa:6}]]},
+ {id:'rival',t:'ライバル登場',q:'同じ事務所の新人が、さとこのライブを見に来たらしい。',p:'guts',a:[['負けないぞ！と特訓',{vo:10,da:10,hp:-15}],['仲良くなる',{fa:12,fans:200}]]},
+ {id:'letter',t:'ファンレター',q:'「さとこちゃんの笑顔で元気が出ます」——ファンからの手紙が届いた。',p:'heart',a:[['お返事を書く',{fa:15}],['次のライブで伝える',{vo:8,vi:6}]]},
+ {id:'rain',t:'雨の日',q:'外は大雨。レッスン場までの道で、さとこがずぶぬれに…',p:'turn',a:[['タクシーで送る',{hp:15}],['雨の中で発声練習！',{vo:14,hp:-10}]]},
+ {id:'aura',t:'紫のオーラ',q:'撮影中、カメラマンが「なんか紫のオーラが見える…！」とざわついている。',p:'yatta',a:[['オーラ全開で撮影続行',{vi:16}],['ちょっと落ち着く',{hp:15,vi:5}]]},
+ {id:'support',t:'影の支え役',q:'スタッフが困っていたのを、さとこがさりげなく手伝っていた。',p:'clap',a:[['ありがとう、と伝える',{fa:10,hp:10}],['すごいね！とほめる',{vi:8,fa:6}]]}];
+function showEv(ev){const E=$('ikEv');E.innerHTML=`<div class="ev-c"><div class="t">💬 ${esc(ev.t)}</div><div class="im ev-im"><img id="evImg" src="art/iku/ev_${ev.id}.webp" alt=""></div><div class="q">${esc(ev.q)}</div>${ev.a.map((x,i)=>`<button data-i="${i}">▶ ${esc(x[0])}</button>`).join('')}</div>`;E.classList.remove('hidden');KS.ev();
+ {const im=$('evImg');im.onerror=()=>{im.onerror=null;im.parentNode.classList.remove('ev-im');im.src=sat(ev.p);};}
  E.querySelectorAll('button').forEach(b=>b.onclick=()=>{const fx=ev.a[+b.dataset.i][1],r=R(),out=[];setTimeout(KS.up,150);
   for(const[k,v]of Object.entries(fx)){if(ST[k]){r.s[k]=Math.min(MAX,r.s[k]+v);out.push(`${ST[k].ic} ${ST[k].n} +${v}`);}else if(k==='hp'){r.hp=Math.max(0,Math.min(100,r.hp+v));out.push(`💪 体力 ${v>0?'+':''}${v}`);}else if(k==='fans'){r.fans+=v;out.push(`ファン +${v}人`);}}
   sv();E.innerHTML=`<div class="ev-c"><div class="t">💬 ${esc(ev.t)}</div><div class="rs">${out.join('<br>')}</div><button id="evOk" style="text-align:center">OK</button></div>`;$('evOk').onclick=()=>{E.classList.add('hidden');render();};});}
@@ -3870,6 +3885,11 @@ function ikGetUpd(){const el=$('ikGot');if(!el)return;const L=window.__ikG||[],c
 {const _sg=showGet;showGet=function(c,isNew,unl,ns,ex){if(window.__ikG){if(state!=='result')return;window.__ikG.push({c,isNew,unl:unl||[],ns,ex:ex||[]});ikGetUpd();return;}return _sg.apply(this,arguments);};}
 const _tq=toTitle;toTitle=function(){window.__ikG=null;const back=!!window.IKU;window.IKU=null;_tq();if(back){ikEq(null);$('title').classList.add('hidden');$('home').classList.add('hidden');$('ikOv').classList.remove('hidden');render();}};
 // ---- エンディング ----
+const ENDS=[['S','ドーム公演 大成功！','満員のドームが、紫のペンライトでいっぱいに。「みんな、ほんとうにありがとう！」——さとこは、だれもが知るトップアイドルになった。','ドームの審査に合格して、最後まで駆けぬけよう'],['A','ドームの夢','ついにドームのステージへ。まだ満員にはできなかったけど、さとこの目はもう次の夢を見ている。','ドームのステージまでたどりつこう'],['B','武道館アイドル','武道館のステージで歌ったさとこ。「次はドームだね！」ファンの声援が背中を押す。','武道館のステージまで進もう'],['C','アリーナの人気者','アリーナを満員にできる人気アイドルに成長。さとこの物語は、まだまだ続く。','アリーナのステージまで進もう'],['D','がんばり屋の新人','大きな会場はまだ遠いけど、いつものライブハウスの最前列には、いつも同じ笑顔のファンがいる。','まずは24週、育てきってみよう']];
+function zukan(){const E=$('ikEv'),G=store.ikEnds||{},n=Object.keys(G).length;
+ E.innerHTML=`<div class="ev-c ik-zk"><div class="t">📖 エンディング図鑑 ${n}/5</div><div class="zg">${ENDS.map(e=>G[e[0]]?`<button class="zc" data-k="${e[0]}"><img src="art/iku/end_${e[0]}.webp" alt=""><b>${e[0]}</b><span>${esc(e[1])}</span></button>`:`<div class="zc lk"><i>？</i><b>${e[0]}</b><span>？？？</span><small>${esc(e[3])}</small></div>`).join('')}</div><div class="q" style="font-size:11.5px;text-align:center">${store.ikEndAll?'🎉 全エンディング制覇ずみ！':'5つ全部そろえると 🪙 5,000 のボーナス！'}</div><button id="evOk" style="text-align:center">とじる</button></div>`;
+ E.classList.remove('hidden');$('evOk').onclick=()=>E.classList.add('hidden');
+ E.querySelectorAll('.zc[data-k]').forEach(b=>b.onclick=()=>{const e=ENDS.find(x=>x[0]===b.dataset.k);E.innerHTML=`<div class="ev-c ik-zk"><div class="t">ENDING ${e[0]}：${esc(e[1])}</div><img class="ik-endimg" src="art/iku/end_${e[0]}.webp" alt=""><div class="q">${esc(e[2])}</div><button id="evOk" style="text-align:center">図鑑にもどる</button></div>`;$('evOk').onclick=zukan;});}
 function ending(){const r=R(),dome=r.stg>=4&&r.domeOk;$('ikW').classList.remove('fit');
  const E=dome?['S','ドーム公演 大成功！','満員のドームが、紫のペンライトでいっぱいに。「みんな、ほんとうにありがとう！」——さとこは、だれもが知るトップアイドルになった。',3000]:
   r.stg>=4?['A','ドームの夢','ついにドームのステージへ。まだ満員にはできなかったけど、さとこの目はもう次の夢を見ている。',2000]:
@@ -3877,13 +3897,13 @@ function ending(){const r=R(),dome=r.stg>=4&&r.domeOk;$('ikW').classList.remove(
   r.stg===2?['C','アリーナの人気者','アリーナを満員にできる人気アイドルに成長。さとこの物語は、まだまだ続く。',800]:
   ['D','がんばり屋の新人','大きな会場はまだ遠いけど、いつものライブハウスの最前列には、いつも同じ笑顔のファンがいる。',400];
  r.done=1;r.endName=E[1];addCoin(E[3]);const best=store.ikBest||{};if(!best.fans||r.fans>best.fans){store.ikBest={fans:r.fans,end:E[1]};}
- store.ikEnds=store.ikEnds||{};store.ikEnds[E[0]]=1;sv();
+ store.ikEnds=store.ikEnds||{};store.ikEnds[E[0]]=1;const allNow=Object.keys(store.ikEnds).length>=5&&!store.ikEndAll;if(allNow){store.ikEndAll=1;addCoin(5000);}sv();
  const W=$('ikW');W.innerHTML=`<div class="ik-h"><small>ENDING ${E[0]}</small>${esc(E[1])}</div>
   <img class="ik-endimg" src="art/iku/end_${E[0]}.webp" alt="">
-  <div class="ev-c" style="width:auto"><div class="q">${esc(E[2])}</div><div class="rs">ファン ${r.fans.toLocaleString()}人 ／ 🪙 +${E[3].toLocaleString()} SatoCoin</div></div>
+  <div class="ev-c" style="width:auto"><div class="q">${esc(E[2])}</div><div class="rs">ファン ${r.fans.toLocaleString()}人 ／ 🪙 +${E[3].toLocaleString()} SatoCoin</div>${store.ikEnds&&Object.keys(store.ikEnds).length?`<div class="rs" style="color:#fff27a">📖 エンディング図鑑 ${Object.keys(store.ikEnds).length}/5${allNow?'<br>🎉 全エンディング制覇！ ボーナス 🪙 +5,000':''}</div>`:''}</div>
   <div class="ik-stats">${Object.entries(ST).map(([k,v])=>`<div class="ik-st" style="--c:${v.c}"><div>${v.ic} ${v.n}</div><div class="bar"><i style="width:${r.s[k]/MAX*100}%"></i></div><div class="v">${r.s[k]}</div></div>`).join('')}</div>
   <button class="ik-big" id="ikAgain">もう一度育てる</button>`;
- $('ikAgain').onclick=()=>{store.iku=newRun();sv();render();};try{fxSound('fever');}catch(e){}}
+ $('ikAgain').onclick=()=>{store.iku=null;sv();render();};try{fxSound('fever');}catch(e){}}
 window.openIku=openIku;
 }
 
