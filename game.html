@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0055';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0058';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2338,6 +2338,21 @@ window.showMulPop=()=>{const I=coinMulInfo(),N={out:'👗 衣装',light:'🔦 �
 .mul-t small{display:block;font-size:10px;color:#bfaee6}.mul-t b{color:#fff27a;font-size:15px}
 .mul-n{font-size:11.5px;font-weight:700;color:#e8dcff;line-height:1.6;margin-bottom:8px}.mul-n b{color:#fff27a}
 .r-mul{display:block;font-size:11px;color:#fff27a;opacity:.9}`;document.head.appendChild(cs);}
+// お知らせ：さいとうからのギフト
+{const NID='gift1';
+ document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="gnPop"><div class="pc" style="border-color:#ffd24a;box-shadow:0 0 30px rgba(255,200,60,.6)"><div class="pk">NEWS</div><div class="pt">🎁 さいとうからのギフト！</div>
+ <img src="art/shop/chest_closed.webp" alt="" class="gn-ch">
+ <div class="gn-l"><p>🪙 SatoCoinを集めて<b>本物のギフト</b>をゲットしよう！</p><p>👗 アイテムを装備すると<b>獲得コインが増える！</b><small>（最大×2.0・選曲画面の「支度」から）</small></p><p>⚡ 仲間たちとの<b>早いもの勝ち</b>やで！</p></div>
+ <button class="btn big" id="gnGift">🎁 ギフトを見る<span class="pl">▶</span></button><button class="btn" id="gnOk">とじる</button></div></div>`);
+ const cs=document.createElement('style');cs.textContent=`.gn-ch{width:110px;height:110px;object-fit:contain;margin:2px auto;display:block;filter:drop-shadow(0 0 14px rgba(255,210,74,.8));animation:gfBob 2s ease-in-out infinite}
+ .gn-l{text-align:left;margin:4px 0 10px}.gn-l p{margin:5px 0;font-size:13.5px;font-weight:800;line-height:1.5;background:rgba(255,255,255,.06);border-radius:10px;padding:6px 10px}.gn-l b{color:#fff27a}.gn-l small{display:block;font-size:10.5px;color:#bfaee6}
+ #gnPop .btn{width:100%;margin-top:6px}#gnPop .pt{font-size:clamp(20px,6.2vw,26px)!important;white-space:nowrap}#gnOk{width:auto!important;min-height:0!important;padding:8px 26px!important;font-size:14px!important;background:rgba(255,255,255,.12)!important;border-image:none!important;border:1.5px solid rgba(255,255,255,.5)!important;border-radius:999px!important;box-shadow:none!important}`;document.head.appendChild(cs);
+ const done=()=>{store.news=store.news||{};store.news[NID]=1;save();$('gnPop').classList.add('hidden');};
+ $('gnOk').onclick=done;$('gnGift').onclick=()=>{done();window.openGiftOv();};
+ if(!(store.news||{})[NID]){const t0=Date.now();const tick=()=>{const home=$('home');
+   const busy=[...document.querySelectorAll('.spop')].some(p=>p.id!=='gnPop'&&!p.classList.contains('hidden'))||document.querySelector('.gf-pop');
+   if(home&&!home.classList.contains('hidden')&&!busy&&!document.getElementById('boot')){$('gnPop').classList.remove('hidden');}
+   else if(Date.now()-t0<300000)setTimeout(tick,700);};setTimeout(tick,2600);}}
 window.renderGift=renderGift;window.__giftReset=()=>{GIFT=null;};
 
 const openShop=t=>{if(t)SHT=t;SHCF=null;renderShop();$('shopOv').classList.remove('hidden');};
