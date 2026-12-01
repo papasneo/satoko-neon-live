@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0143';</script>
+<head><script>window.SNL_BUILD='2026.12.02-0149';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3589,6 +3589,26 @@ window.SATBG={kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,fe
    const big=b.id==='hmLive',P=big?[[8,14,16,0],[88,18,12,.6],[80,70,18,1.1],[14,72,11,.3],[52,10,9,.9],[64,82,10,1.5]]:[[10,16,12,0],[86,22,10,.7],[82,74,12,1.2],[16,76,9,.4]];
    b.insertAdjacentHTML('afterbegin','<i class="hb-dots"></i>'+P.map(([x,y,f,d])=>`<i class="hb-sp" style="left:${x}%;top:${y}%;font-size:${f}px;animation-delay:${d}s">✦</i>`).join(''));});};
  add();setTimeout(add,500);setTimeout(add,2000);}
+// ---------- タイトルロゴの演出 ----------
+{const lg=document.querySelector('#home .hm-logo');if(lg&&!lg.parentElement.classList.contains('lgw')){
+ const w=document.createElement('span');w.className='lgw';lg.parentNode.insertBefore(w,lg);w.appendChild(lg);
+ w.insertAdjacentHTML('beforeend','<i class="lg-sh"></i><i class="lg-st"></i><i class="lg-st b"></i>');
+ const setM=()=>{const u=lg.currentSrc||lg.src;if(u)w.querySelector('.lg-sh').style.setProperty('--lm',`url("${u}")`);};setM();lg.addEventListener('load',setM);
+ const cs=document.createElement('style');cs.textContent=`
+#home .lgw{position:relative;display:inline-block;line-height:0;animation:lgFloat 3.6s ease-in-out infinite}
+#home .lgw.pop{animation:lgPop .9s cubic-bezier(.2,1.6,.4,1) both,lgFloat 3.6s ease-in-out .9s infinite}
+#home .lg-sh{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--lm) center/contain no-repeat;mask:var(--lm) center/contain no-repeat;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%) no-repeat;background-size:250% 100%;background-position:150% 0;animation:lgShine 4.5s ease-in-out 1.2s infinite}
+#home .lg-st{position:absolute;left:91%;top:41%;width:26%;aspect-ratio:1;margin:-13% 0 0 -13%;pointer-events:none;background:radial-gradient(circle,#fff 0 6%,rgba(255,240,150,.85) 12%,rgba(255,210,74,.25) 30%,transparent 55%);opacity:0;animation:lgStar 4.5s ease-out 1.6s infinite}
+#home .lg-st::before,#home .lg-st::after{content:'';position:absolute;left:50%;top:50%;width:100%;height:4%;margin:-2% 0 0 -50%;background:linear-gradient(90deg,transparent,#fff,transparent);border-radius:50%}
+#home .lg-st::after{transform:rotate(90deg)}
+#home .lg-st.b{left:12%;top:22%;width:14%;margin:-7% 0 0 -7%;animation-delay:3.4s;animation-duration:5.5s}
+@keyframes lgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes lgPop{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{transform:scale(1.12) rotate(2deg);opacity:1}80%{transform:scale(.96)}100%{transform:none}}
+@keyframes lgShine{0%{background-position:150% 0}45%,100%{background-position:-60% 0}}
+@keyframes lgStar{0%{opacity:0;transform:scale(.2) rotate(0)}12%{opacity:1;transform:scale(1.15) rotate(45deg)}30%{opacity:0;transform:scale(.6) rotate(90deg)}100%{opacity:0}}`;document.head.appendChild(cs);
+ // 起動時とホームに戻った時にポンッと登場
+ const H=$('home');let was=H.classList.contains('hidden');const pop=()=>{w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');};
+ if(!was)setTimeout(pop,100);new MutationObserver(()=>{const h=H.classList.contains('hidden');if(was&&!h)pop();was=h;}).observe(H,{attributes:true,attributeFilter:['class']});}}
 // ========== 育成モード β ==========
 {
 const STG=[{n:'ライブハウス',e:'🎸'},{n:'ホール',e:'🏛'},{n:'アリーナ',e:'🎪'},{n:'武道館',e:'🏯'},{n:'ドーム',e:'🏟'}];
