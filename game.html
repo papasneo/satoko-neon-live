@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.01-1607';</script>
+<head><script>window.SNL_BUILD='2026.12.01-1636';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2117,6 +2117,7 @@ const fmtC=n=>Number(n).toLocaleString();
 .ns-b img{display:block;width:100%;aspect-ratio:900/360;object-fit:cover}
 .ns-b span{position:absolute;left:0;right:0;bottom:0;padding:6px 10px;text-align:left;font-weight:900;font-size:14px;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent)}
 .ns-b span small{display:block;font-size:11px;color:#fff27a}
+.ns-lk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:-2px}.ns-lk .btn{font-size:12px;padding:9px 4px;min-height:0;line-height:1.3}
 .ns-chk{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:800;color:#d9c9ff;margin:4px 0 10px}
 .ns-chk input{width:20px;height:20px;accent-color:#ff2bd6}
 #shopOv{z-index:22;background:rgba(5,0,15,.97)}
@@ -2183,17 +2184,21 @@ const _f6=finish;finish=function(){const prev=LASTRES,dl=store.dly.total;_f6();c
 // ログインボーナス＆最新曲のポップアップ
 document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="lbPop"><div class="pc"><div class="pk">LOGIN BONUS</div><div class="pt">🎁 ログインボーナス</div>
  <div class="lb-row" id="lbRow"></div><div class="lb-get" id="lbGet"></div><div class="lb-sub" id="lbSub"></div><button class="btn big" id="lbOk">受け取る<span class="pl">▶</span></button></div></div>
-<div class="spop hidden" id="nsPop"><div class="pc" style="border-color:#ff2bd6;box-shadow:0 0 30px rgba(255,43,214,.55)"><div class="pk">NEW SONGS</div><div class="pt">🎵 最新の3曲</div>
+<div class="spop hidden" id="nsPop"><div class="pc" style="border-color:#ff2bd6;box-shadow:0 0 30px rgba(255,43,214,.55)"><div class="pk">NEW SONG</div><div class="pt">🎵 新曲が出たよ！</div>
  <div class="ns-list" id="nsList"></div><label class="ns-chk"><input type="checkbox" id="nsHide">次回から表示しない</label><button class="btn" id="nsOk">とじる</button></div></div>`);
-const NEW3=['shujinko','oshi','breaktherules'],NKEY=NEW3.join(',');
+const NEW3=['shujinko'],NKEY=NEW3.join(',');
 function showNew(){if(store.newHide===NKEY)return;const A=window.SATOKO_ART||{};
   $('nsList').innerHTML=NEW3.map(id=>{const s=SONGS.find(x=>x.id===id);if(!s)return '';const ok=songOk(s);
-    return `<button class="ns-b" data-id="${id}" style="--c:${s.col}"><img src="art/banner_${id}.webp" alt=""><span>${esc(s.title)}<small>${ok?'▶ タップで遊ぶ':s.coinOnly?'🪙 SatoCoinショップで解放':'🔒 '+esc(lockText(s))+'で解放'}</small></span></button>`;}).join('');
+    const pre=s.unlockBy&&SONGS.find(x=>x.id===s.unlockBy);
+    return `<button class="ns-b" data-id="${id}" style="--c:${s.col}"><img src="art/banner_${id}.webp" alt=""><span>${esc(s.title)}<small>${ok?'▶ タップで遊ぶ':'🔒 '+esc(lockText(s))+'で解放'}</small></span></button>`+
+     (ok?'':`<div class="ns-lk">${pre?`<button class="btn" data-go="${pre.id}">${songOk(pre)?'▶ 「'+esc(pre.title)+'」を遊ぶ':'🔒 先に'+esc(lockText(pre))}</button>`:''}<button class="btn" data-shop="1">🪙 ショップで買う</button></div>`);}).join('');
   $('nsHide').checked=false;$('nsPop').classList.remove('hidden');}
 $('nsOk').onclick=()=>{if($('nsHide').checked){store.newHide=NKEY;save();}$('nsPop').classList.add('hidden');};
-$('nsList').addEventListener('click',e=>{const b=e.target.closest('.ns-b');if(!b)return;const s=SONGS.find(x=>x.id===b.dataset.id);$('nsOk').click();
-  if(!songOk(s)){if(s.coinOnly)openShop('song');else toast('🔒 '+lockText(s)+'で解放');return;}
-  $('hmLive').click();setTimeout(()=>{const i=SONGS.indexOf(s),dot=document.querySelector(`#cdDots button[data-i="${i}"]`);if(dot)dot.click();},350);});
+const nsGo=s=>{$('nsOk').click();$('hmLive').click();setTimeout(()=>{const i=SONGS.indexOf(s),dot=document.querySelector(`#cdDots button[data-i="${i}"]`);if(dot)dot.click();},350);};
+$('nsList').addEventListener('click',e=>{const sh=e.target.closest('[data-shop]');if(sh){$('nsOk').click();openShop('song');return;}
+  const g=e.target.closest('[data-go]');if(g){const p=SONGS.find(x=>x.id===g.dataset.go);if(songOk(p))nsGo(p);else toast('🔒 '+lockText(p)+'で解放');return;}
+  const b=e.target.closest('.ns-b');if(!b)return;const s=SONGS.find(x=>x.id===b.dataset.id);
+  if(!songOk(s)){toast('🔒 '+lockText(s)+'で解放。下のボタンから進めるよ');return;}nsGo(s);});
 function loginBonus(){const today=jst();if(store.lb.last===today)return false;
   store.lb.streak=store.lb.last===jst(-1)?store.lb.streak+1:1;store.lb.last=today;const day=(store.lb.streak-1)%7,v=LBV[day];addCoin(v);
   $('lbRow').innerHTML=LBV.map((x,i)=>`<div class="lb-d${i<day?' done':i===day?' now':''}">${i+1}日目<b>${x}</b></div>`).join('');
@@ -3020,7 +3025,8 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
 {const CLOG=[
  {d:'12.1',t:'新曲「主人公は私！」',i:[
   '🎵 新曲「主人公は私！」追加（君の推しになりたいクリアで解放／ショップで購入OK）',
-  '🃏 新カード「SJ-001 主人公は私！」（この曲でBランク以上）']},
+  '🃏 新カード「SJ-001 主人公は私！」（この曲でBランク以上）',
+  '📣 新曲のお知らせは最新の1曲だけに。まだ解放していない人は、解放条件の曲やショップへすぐ行けるように']},
  {d:'11.29',t:'育成モードの改善',i:[
   '👗 ライブ審査では、いつもの着せ替え・ペンライト・ステージは使わず、育成の衣装で出演',
   '🧭 育成画面がスクロールなしで全部見えるように。右上に「？説明」ボタン',
