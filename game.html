@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.01-2009';</script>
+<head><script>window.SNL_BUILD='2026.12.01-2322';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3038,6 +3038,8 @@ PRICE.card.DY=1200;PRICE.card.SE=1000;PRICE.card.SEL=2000;
  {d:'12.1',t:'新曲「主人公は私！」',i:[
   '🎵 新曲「主人公は私！」追加（君の推しになりたいクリアで解放／ショップで購入OK）',
   '🃏 新カード「SJ-001 主人公は私！」（この曲でBランク以上）',
+  '🎸 育成のスタート画面にライブハウスの背景',
+  '🏠 タイトル画面：LIVEボタンを大きく（はじめての人はまずここ！）、ストーリーと育成は半分ずつに',
   '📈 育成：レッスンで能力がぐんと伸びるように（がんばれば2つくらいA〜Sランクに）',
   '😴 育成：ライブ審査のあとはオフで体力 +45。毎週休まなくても3回レッスンできる',
   '🎤 育成：審査に「第一審査〜最終審査」の名前と、合格したらどうなるかを表示',
@@ -3280,6 +3282,7 @@ const css=document.createElement('style');css.textContent=`
 #ikOv{padding-top:calc(10px + env(safe-area-inset-top))!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
 #ikOv .ik-h{min-height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 92px}
 #ikOv .ik-h b{align-self:center;margin:2px 0 0}
+#ikOv .ik-h{white-space:nowrap;font-size:clamp(17px,5.4vw,24px)!important;padding:0 80px!important}#ikOv .ik-h small{letter-spacing:.12em!important;font-size:9px!important}
 .ik-wrap{position:relative}
 .ik-wrap.fit{height:100%;gap:7px}
 .ik-wrap.fit .ik-h{font-size:22px;flex:0 0 auto}
@@ -3529,6 +3532,21 @@ const css=document.createElement('style');css.textContent=`
 #home .hm-main button.mb .ic{font-size:clamp(24px,7vw,32px)!important}
 #home .hm-main #hmIku{background:linear-gradient(160deg,#fff27a,#ffb800 55%,#e07a00)!important;box-shadow:0 0 18px rgba(255,184,0,.8),inset 0 3px 0 rgba(255,255,255,.5)!important;color:#fff!important}
 #home .hm-main #hmIku .beta{position:absolute;top:5px;right:6px;font-size:9px;font-style:normal;background:#ff2bd6;color:#fff;border-radius:6px;padding:1px 5px;text-shadow:none}
+/* ---- LIVEを大きく、STORYと育成は半分ずつ ---- */
+#home .hm-main{grid-template-columns:1fr 1fr!important;gap:8px!important;width:min(94vw,440px)!important}
+#home .hm-main>.hm-livew{grid-column:1/-1;order:-1}
+#home .hm-main button#hmLive{height:clamp(84px,12vh,108px)!important;flex-direction:row!important;gap:12px!important;border-width:3px!important}
+#home .hm-main button#hmLive .ic{font-size:clamp(36px,10vw,46px)!important}
+#home .hm-main button#hmLive .lb{font-size:clamp(30px,9vw,40px)!important;letter-spacing:.08em}
+#home .hm-main button#hmLive .sb{font-size:12px!important}
+#home .hm-main button#hmLive .tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}
+#home .hm-main .hm-first{position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;font-size:11.5px;font-weight:900;color:#ff2b8a;background:#fff;border-radius:999px;padding:2px 12px;box-shadow:0 0 10px rgba(255,255,255,.8),0 2px 0 #c0128f;animation:hmFirst 1.6s ease-in-out infinite}
+@keyframes hmFirst{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
+#home .hm-main button#hmStory,#home .hm-main button#hmIku{height:clamp(60px,8.4vh,76px)!important;flex-direction:row!important;gap:8px!important}
+#home .hm-main button#hmStory .ic,#home .hm-main button#hmIku .ic{font-size:clamp(24px,7vw,30px)!important}
+#home .hm-main button#hmStory .lb,#home .hm-main button#hmIku .lb{font-size:clamp(17px,5vw,21px)!important}
+#home .hm-main button#hmStory .tx,#home .hm-main button#hmIku .tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+
 `;document.head.appendChild(css);
 document.body.insertAdjacentHTML('beforeend',`<div id="ikOv" class="hidden"><button class="tback" id="ikBack">‹ もどる</button><div class="ik-wrap" id="ikW"></div></div>
 <div id="ikMg" class="hidden"></div><div id="ikEv" class="hidden"></div><div id="ikRes" class="hidden"></div>`);
@@ -3545,7 +3563,7 @@ const SAY=['今日もがんばろ！','みんなに会いたいな〜','ちょ�
 function render(){const W=$('ikW'),r=R();W.classList.remove('fit');
  if(!r||r.done){const best=store.ikBest||{};
   W.classList.add('fit');W.innerHTML=`<div class="ik-h"><small>IDOL PRODUCE MODE β</small>さとこ育成モード</div><button class="ik-help" id="ikZk">📖<small>図鑑 ${Object.keys(store.ikEnds||{}).length}/5</small></button>
-   <div class="ik-stage"><div class="bub">プロデューサーさん、よろしくお願いします！ いっしょにドームを目指そうね♡</div><img src="${sat('heart')}" alt=""></div>
+   <div class="ik-stage" style="background:${bgOf(0)}"><em class="ik-ven">🎸 デビューはライブハウスから！</em>${crowd(300)}<div class="bub">プロデューサーさん、よろしくお願いします！ いっしょにドームを目指そうね♡</div><img src="${sat('heart')}" alt=""></div>
    <div class="ik-how"><div>📅 全${WEEKS}週、毎週ひとつ予定を選ぶ</div><div>🎮 レッスンはミニゲーム。うまいほど能力アップ</div><div>🎤 4週ごとにライブ審査。能力の分だけ点数ボーナス</div><div>🏟 合格でステージアップ！ ライブハウス → ドームへ</div></div>
    ${r&&r.done?`<div class="ik-prog">前回：<b>${esc(r.endName||'')}</b>（ファン ${r.fans.toLocaleString()}人）</div>`:best.fans?`<div class="ik-prog">最高記録：ファン <b>${best.fans.toLocaleString()}</b>人 ／ ${esc(best.end||'')}</div>`:''}
    <div class="ik-prog"><b>難易度をえらんでね</b>（ライブ審査はこの難易度）</div><div class="ik-diffs" id="ikNd">${['EASY','NORMAL','HARD'].map((n,d)=>`<button data-d="${d}" class="${SEL.nd===d?'on':''}">${n}</button>`).join('')}</div>
@@ -3921,6 +3939,8 @@ function ikGetUpd(){const el=$('ikGot');if(!el)return;const L=window.__ikG||[],c
  L.forEach(g=>{if(g.ns)it.push(`<span class="gs">🎵 新曲解放「${esc(g.ns.title)}」</span>`);[g.c,...g.ex].filter(Boolean).forEach(x=>it.push(`<span class="gk" style="--rc:${RCOL[x.r]||'#fff'}">🃏 ${esc(x.no?x.no+' ':'')}${esc(x.nm)}${g.isNew&&x===g.c?'<b>NEW</b>':''}</span>`));g.unl.forEach(u=>it.push(`<span class="gu">🔓 ${esc(u.nm)}</span>`));});
  el.innerHTML=it.length?`<div class="gt">🎁 今回の獲得</div><div class="gl">${it.join('')}</div>`:'';}
 {const _sg=showGet;showGet=function(c,isNew,unl,ns,ex){if(window.__ikG){if(state!=='result')return;window.__ikG.push({c,isNew,unl:unl||[],ns,ex:ex||[]});ikGetUpd();return;}return _sg.apply(this,arguments);};}
+{const L=$('hmLive');if(L){const w=L.parentElement&&L.parentElement.classList.contains('hm-main')?null:L.parentElement;(w||L).classList.add('hm-livew');(w||L).insertAdjacentHTML('afterbegin','<span class="hm-first">はじめての人は まずはここ！</span>');
+ ['hmLive','hmStory','hmIku'].forEach(id=>{const b=$(id);if(!b)return;const lb=b.querySelector('.lb'),sb=b.querySelector('.sb');if(lb&&sb&&!b.querySelector('.tx')){const t=document.createElement('span');t.className='tx';lb.before(t);t.append(lb,sb);}});}}
 const _tq=toTitle;toTitle=function(){window.__ikG=null;const back=!!window.IKU;window.IKU=null;_tq();if(back){ikEq(null);$('title').classList.add('hidden');$('home').classList.add('hidden');$('ikOv').classList.remove('hidden');render();}};
 // ---- エンディング ----
 const ENDS=[['S','ドーム公演 大成功！','満員のドームが、紫のペンライトでいっぱいに。「みんな、ほんとうにありがとう！」——さとこは、だれもが知るトップアイドルになった。','ドームの審査に合格して、最後まで駆けぬけよう'],['A','ドームの夢','ついにドームのステージへ。まだ満員にはできなかったけど、さとこの目はもう次の夢を見ている。','ドームのステージまでたどりつこう'],['B','武道館アイドル','武道館のステージで歌ったさとこ。「次はドームだね！」ファンの声援が背中を押す。','武道館のステージまで進もう'],['C','アリーナの人気者','アリーナを満員にできる人気アイドルに成長。さとこの物語は、まだまだ続く。','アリーナのステージまで進もう'],['D','がんばり屋の新人','大きな会場はまだ遠いけど、いつものライブハウスの最前列には、いつも同じ笑顔のファンがいる。','まずは24週、育てきってみよう']];
