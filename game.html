@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-0258';</script>
+<head><script>window.SNL_BUILD='2026.12.02-1024';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -234,8 +234,13 @@ const FONT='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothi
 /* ---------- layout ---------- */
 let W,H,DPR,cx,horizonY,judgeY,hwJ,hwH,bgGrad,signFs,figTop,figHF,figR;
 let OUT=null,LIT=null,STG=null;
+// 画質（自動／高画質／標準／軽量）とフレームレート
+const GFX={get m(){try{return localStorage.getItem('snlGfx')||'auto';}catch(e){return 'auto';}},cap:null,
+ dpr(){const d=window.devicePixelRatio||1,m=this.m;const c=m==='high'?2:m==='mid'?1.5:m==='low'?1:(this.cap||2);return Math.max(1,Math.min(d,c));},
+ get fps(){try{return +(localStorage.getItem('snlFps')||60);}catch(e){return 60;}}};
+window.GFX=GFX;
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  DPR=GFX.dpr();W=innerWidth;H=innerHeight;
   cv.width=W*DPR|0;cv.height=H*DPR|0;g.setTransform(DPR,0,0,DPR,0,0);
   cx=W/2;horizonY=H*0.31;judgeY=H*0.78;
   hwJ=Math.min(W*0.49,H*0.42,340);hwH=hwJ*0.14;
@@ -609,7 +614,7 @@ function ikEq(o){if(o){OUT=o;LIT=LIGHTS[0];STG=STAGES[0];if(typeof resize==='fun
 let songIdx=Math.min(SONGS.length-1,Math.max(0,store.song|0));{let ch=0;for(const x of SONGS)if(x.unlockBy&&[0,1,2,3].some(d=>(store.best||{})[x.id+'_'+d]>0)){store.unl=store.unl||{};if(!store.unl[x.id]){store.unl[x.id]=1;ch=1;}}if(ch)save();}
 function expOk(s){return !!(store.exp||{})[s.id];}function songOk(s){return !s.lock||(s.unlockBy?!!(store.unl||{})[s.id]:!!store.unl4);}if(!songOk(SONGS[songIdx]))songIdx=0;let diff=Math.min(3,Math.max(0,store.diff|0));
 setSong(songIdx);
-let state='title',G=null,schedTimer=null;
+let state='title',G=null,schedTimer=null;try{Object.defineProperty(window,'__gs',{get:()=>state,configurable:true});}catch(e){}
 let JT=[],pops=[],flash=0,flashCol='255,255,255',lastBeat=-99,lineFlash=0,COMS=[],comSide=0,nextAmb=0,laneFlash=[0,0,0,0,0],parts=[],rings=[],jtxt=null,callout=null,shake=0,comboPop=0,lastTs=0;
 
 let EVT_LAG=0;const evLag=e=>{const d=performance.now()-((e&&e.timeStamp)||0);return d>0&&d<250?d/1000:0;};
@@ -1112,8 +1117,16 @@ function drawHud(t,wall,dt){
    const mm=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');g.font=`800 10px ${FONT}`;g.textAlign='left';g.textBaseline='top';g.fillStyle='rgba(255,255,255,.85)';g.fillText(mm(Math.max(0,t))+' / '+mm(SONG_LEN),bx+110,by+bh+3);}
 }
 
+let gfLast=0,gfAcc=[],gfT0=0,gfNote=0;
 function frame(ts){
   requestAnimationFrame(frame);
+  if(GFX.fps<=30&&ts-gfLast<30)return;
+  if(state==='play'&&GFX.m==='auto'&&gfLast){gfAcc.push(ts-gfLast);if(!gfT0)gfT0=ts;
+    if(ts-gfT0>2500){gfAcc.sort((a,b)=>a-b);const med=gfAcc[gfAcc.length>>1];const cur=GFX.dpr();
+      if(med>(GFX.fps<=30?40:22)&&cur>1){GFX.cap=cur>1.6?1.5:cur>1.3?1.25:1;resize();if(!gfNote)gfNote=1;}
+      gfAcc=[];gfT0=ts;}}
+  else{gfAcc=[];gfT0=0;if(gfNote===1&&state==='result'){gfNote=2;setTimeout(()=>{try{toast('⚙ カクつきを検知したので画質を自動で下げたよ（設定で変更できます）');}catch(e){}},4500);}}
+  gfLast=ts;
   const wall=ts/1000;let dt=lastTs?Math.min(0.05,wall-lastTs):0;lastTs=wall;
   if(state==='pause')dt=0;
   const live=!!(G&&AC&&state!=='title');
@@ -3317,6 +3330,10 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.2',t:'動作の軽量化',i:[
+  '⚙ 設定に「画質（自動／高画質／標準／軽量）」と「フレームレート（60／30fps）」を追加',
+  '📱 自動モードでは、カクつきを検知すると画質を自動で下げるように'
+ ]},
  {d:'12.2',t:'リザルト演出',i:[
   '🎉 リザルト画面に演出を追加！判定数→スコアが順番にカウントアップして、ランクがバーン！（タップでスキップ）',
   '🪙 獲得コインに「基本＋装備ボーナス」の内訳を表示（大きく表示）',
@@ -3582,6 +3599,15 @@ window.SATBG={kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,fe
    w.insertAdjacentHTML('beforeend',`<em class="cc-bn${b?'':' no'}${on?' set':''}">${on?'SET中 ':''}🪙+${b}%</em>`);});};
  const _zc=zoomCard;zoomCard=function(id){_zc.apply(this,arguments);const c=CARDS.find(x=>x.id===id);const ci=$('zoomCard').querySelector('.cinfo');if(!c||!ci)return;const b=cardBonus(c),on=((store.eq&&store.eq.cards)||[]).includes(c.id);
   ci.insertAdjacentHTML('afterbegin',`<span class="ceff">🪙 支度でセット：コイン +${b}%${on?'（セット中）':''}</span>`);};}
+// ---------- 設定：画質とフレームレート ----------
+{const box=$('stVol');if(box){box.insertAdjacentHTML('afterend',`<div class="st-box" id="stGfx"><div class="st-h">画質・なめらかさ</div>
+ <div class="gx-l">画質</div><div class="gx-seg" id="gxQ"><button data-v="auto">自動</button><button data-v="high">高画質</button><button data-v="mid">標準</button><button data-v="low">軽量</button></div>
+ <div class="gx-l">フレームレート</div><div class="gx-seg" id="gxF"><button data-v="60">60fps</button><button data-v="30">30fps 省エネ</button></div>
+ <div class="gx-n">カクつく時は「軽量」や「30fps」にしてみてね。自動は重い時に画質を下げるよ。</div></div>`);
+ const cs=document.createElement('style');cs.textContent=`.gx-l{font-size:11px;font-weight:800;color:#bfaee6;margin:6px 0 3px;text-align:left}.gx-seg{display:flex!important;gap:4px;width:100%}.gx-seg button{flex:1 1 0!important;min-width:0;width:auto!important;white-space:nowrap;border:1.5px solid rgba(255,255,255,.3);border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:900;font-size:12px;padding:7px 2px}.gx-seg button.on{border-color:#7ff6ff;background:linear-gradient(180deg,rgba(0,229,255,.35),rgba(0,120,180,.3));box-shadow:0 0 10px rgba(0,229,255,.6)}.gx-n{font-size:10.5px;color:#bfaee6;margin-top:6px;line-height:1.5;text-align:left}`;document.head.appendChild(cs);
+ const upd=()=>{document.querySelectorAll('#gxQ button').forEach(b=>b.classList.toggle('on',b.dataset.v===GFX.m));document.querySelectorAll('#gxF button').forEach(b=>b.classList.toggle('on',+b.dataset.v===GFX.fps));};upd();
+ $('gxQ').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('snlGfx',b.dataset.v);}catch(x){}GFX.cap=null;resize();upd();toast('画質：'+b.textContent);};
+ $('gxF').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('snlFps',b.dataset.v);}catch(x){}upd();toast('フレームレート：'+b.textContent);};}}
 // ---------- リザルト演出（数字が順番に上がる・タップでスキップ） ----------
 // レイアウト：ランクとスコアを横並び・称号コメントは非表示・SatoCoinを大きく
 {const rk=$('rRank'),sc=$('rScore'),bn=$('rBonus');if(rk&&sc&&!rk.parentElement.classList.contains('rs-row')){const row=document.createElement('div');row.className='rs-row';rk.parentNode.insertBefore(row,rk);
@@ -4676,7 +4702,7 @@ function movie(){
   fetch('game.html?fresh='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(){location.replace('./');})
   .catch(function(){if(btn){btn.disabled=false;btn.textContent='🔄 最新版に更新して再起動';}alert('更新に失敗しました。電波のいい所でもう一度試してね');});}
  window.snlRestart=restart;
- var pend=0,shut=0;function playing(){try{return ['play','pause','fail','result'].indexOf(state)>=0;}catch(e){return false;}}
+ var pend=0,shut=0;function playing(){try{return ['play','pause','fail','result'].indexOf(window.__gs)>=0;}catch(e){return false;}}
  function bar(){if(document.getElementById('updBar')||shut)return;var h=document.getElementById('home');if(playing()||(h&&h.classList.contains('hidden')&&document.getElementById('title').classList.contains('hidden'))){pend=1;return;}pend=0;
   document.body.insertAdjacentHTML('beforeend','<div id="updBar"><span>✨ 新しいバージョンがあります</span><button id="updGo">更新して再起動</button><button id="updX">✕</button></div>');
   document.getElementById('updGo').onclick=function(){restart(this);};document.getElementById('updX').onclick=function(){document.getElementById('updBar').remove();shut=1;setTimeout(function(){shut=0;},10*60*1000);};}
