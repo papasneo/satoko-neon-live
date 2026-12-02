@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-2019';</script>
+<head><script>window.SNL_BUILD='2026.12.02-2151';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2478,7 +2478,15 @@ window.showMulPop=()=>{const I=coinMulInfo(),N={out:'👗 衣装',light:'🔦 �
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;show();});
  addEventListener('appinstalled',()=>{DP=null;show();try{toast('🎉 インストールしたよ！ホーム画面のアイコンから遊んでね');}catch(x){}});
  const go=async()=>{if(DP){const d=DP;DP=null;try{d.prompt();const r=await d.userChoice;if(r&&r.outcome==='accepted')toast('🎉 インストール中…');}catch(x){guide();}show();}else guide();};
- if($('instBtn'))$('instBtn').onclick=go;window.snlInstall=go;show();}
+ if($('instBtn'))$('instBtn').onclick=go;window.snlInstall=go;show();
+ // 1曲遊んでリザルトを閉じた後に、1回だけおすすめ
+ const ask=()=>{if(store.instAsk||SA()||!(DP||IOS||INAPP||AND))return;if(['play','pause','fail','result'].includes(window.__gs)||[...document.querySelectorAll('.spop')].some(p=>!p.classList.contains('hidden')))return setTimeout(ask,1500);
+  store.instAsk=1;save();const P=document.createElement('div');P.className='spop';
+  P.innerHTML=`<div class="pc" style="border-color:#7ff6ff;box-shadow:0 0 30px rgba(0,229,255,.55)"><div class="pk">RECOMMEND</div><div class="pt">📲 アプリにすると快適！</div>
+   <div class="inst-st"><div>📱 <b>全画面</b>で遊べて、ブラウザのバーがじゃまにならない</div><div>⚡ 次からの<b>起動が速く</b>なる</div><div>🏠 ホーム画面のアイコンから<b>すぐ遊べる</b></div></div>
+   <button class="btn big" id="iaGo">📲 追加する<span class="pl">▶</span></button><button class="nm-later" id="iaNo">あとで（ホームの左上からいつでも追加できるよ）</button></div>`;
+  document.body.appendChild(P);P.querySelector('#iaGo').onclick=()=>{P.remove();go();};P.querySelector('#iaNo').onclick=()=>P.remove();};
+ {const RS=$('result');let was=RS.classList.contains('hidden');new MutationObserver(()=>{const h=RS.classList.contains('hidden');if(!was&&h&&!store.instAsk)setTimeout(ask,700);was=h;}).observe(RS,{attributes:true,attributeFilter:['class']});}}
 // お知らせ：さいとうからのギフト
 {const NID='gift1';
  document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="gnPop"><div class="pc" style="border-color:#ffd24a;box-shadow:0 0 30px rgba(255,200,60,.6)"><div class="pk">NEWS</div><div class="pt">🎁 さいとうからのギフト！</div>
@@ -3454,6 +3462,9 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.2',t:'アプリ化のおすすめ',i:[
+  '📲 ブラウザで遊んでいる人に、1曲遊んだ後に1回だけ「ホーム画面に追加」をおすすめ'
+ ]},
  {d:'12.2',t:'ギフト入荷のお知らせ',i:[
   '🎁 ギフトが入荷したら、起動時にお知らせが出るように'
  ]},
