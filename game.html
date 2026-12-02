@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-1056';</script>
+<head><script>window.SNL_BUILD='2026.12.02-1113';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2071,7 +2071,7 @@ document.body.insertAdjacentHTML('beforeend',`<div id="storyOv" class="ov hidden
 const AR=()=>window.SATOKO_ART||{jacket:{},songbg:{}};
 const ST_ORD=['kyun','sokures','sukisuki','secret4','saikyo','kizuite','shuden','aikudasaimase','utage','nightdrive','myway','lovemoney','breaktherules','oshi','shujinko','fever'],ST2='myway';
 const CH=()=>ST_ORD.map(id=>SONGS.find(s=>s.id===id)).filter(s=>s&&STORY[s.id]);
-const HASCG={kyun:1,sokures:1,sukisuki:1,secret4:1,saikyo:1,kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1};const cgOf=id=>HASCG[id]?'art/story/'+id+'.webp':(AR().songbg[id]||AR().jacket[id]||'');
+const HASCG={kyun:1,sokures:1,sukisuki:1,secret4:1,saikyo:1,kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,lovemoney:1,breaktherules:1,oshi:1,shujinko:1,fever:1};const cgOf=id=>HASCG[id]?'art/story/'+id+'.webp':(AR().songbg[id]||AR().jacket[id]||'');
 const chOpen=s=>{const L=CH(),i=L.indexOf(s);return i<=0||!!store.story.e[L[i-1].id]||!!store.story.p[s.id];};
 const chOk=s=>chOpen(s);
 const stNew=()=>CH().some(s=>(chOk(s)&&!store.story.p[s.id])||(SC(s.id)&&store.story.p[s.id]&&!store.story.e[s.id]));
@@ -3418,7 +3418,8 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 {const CLOG=[
  {d:'12.2',t:'ストーリー第二部',i:[
   '📖 ストーリー「第二部 全国ツアー編」6話を追加！（第一部の最終話を読むと解放）',
-  '🎆 新しい称号「さとこ物語 第二部 完読」'
+  '🎆 新しい称号「さとこ物語 第二部 完読」',
+  '🖼 第二部の各話にも、後編の最後に専用イラスト'
  ]},
  {d:'12.2',t:'育成ミニゲームを遊びやすく',i:[
   '🎯 リズム系ミニゲームの下に「タップガイド」を追加！ アイコンが光る線に重なった瞬間にタップするだけ',
