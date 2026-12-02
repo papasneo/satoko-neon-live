@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-1127';</script>
+<head><script>window.SNL_BUILD='2026.12.02-1156';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -620,7 +620,12 @@ let state='title',G=null,schedTimer=null;try{Object.defineProperty(window,'__gs'
 let JT=[],pops=[],flash=0,flashCol='255,255,255',lastBeat=-99,lineFlash=0,COMS=[],comSide=0,nextAmb=0,laneFlash=[0,0,0,0,0],parts=[],rings=[],jtxt=null,callout=null,shake=0,comboPop=0,lastTs=0;
 
 let EVT_LAG=0;const evLag=e=>{const d=performance.now()-((e&&e.timeStamp)||0);return d>0&&d<250?d/1000:0;};
-function songTime(){const lat=AC.outputLatency||AC.baseLatency||0;return AC.currentTime-G.t0-lat-store.ofs/1000-EVT_LAG;}
+// Androidなどで AC.currentTime が数十ms単位でしか進まない端末でも、ノーツがなめらかに動くように補間する
+let CKO=null,CKL=0;
+function acNow(){const now=performance.now()/1000,ct=AC.currentTime;if(AC.state!=='running'){CKO=null;return ct;}
+  if(CKO===null||now-CKL>0.5){CKO=ct-now;}CKL=now;const err=ct-(now+CKO);if(Math.abs(err)>0.08)CKO=ct-now;else CKO+=err*0.06;return now+CKO;}
+let LATC=0,LATT=0;const latNow=()=>{const n=performance.now();if(n-LATT>1000){LATT=n;LATC=AC.outputLatency||AC.baseLatency||0;}return LATC;};
+function songTime(){return acNow()-G.t0-latNow()-store.ofs/1000-EVT_LAG;}
 function schedule(){if(!G||!AC||state!=='play')return;const lim=AC.currentTime+0.3;while(G.ei<G.ev.length&&G.ev[G.ei].t<lim){const e=G.ev[G.ei++];if(e.t>=AC.currentTime-0.03)e.f(Math.max(e.t,AC.currentTime));}}
 
 function startGame(){
@@ -3419,6 +3424,9 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.2',t:'スマホでの動きをなめらかに',i:[
+  '📱 一部のAndroidスマホで、ノーツがカクカク動いて見える問題を改善'
+ ]},
  {d:'12.2',t:'ストーリー第二部',i:[
   '📖 ストーリー「第二部 全国ツアー編」6話を追加！（第一部の最終話を読むと解放）',
   '🎆 新しい称号「さとこ物語 第二部 完読」',
