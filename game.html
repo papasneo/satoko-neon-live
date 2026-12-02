@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-1113';</script>
+<head><script>window.SNL_BUILD='2026.12.02-1127';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -237,7 +237,9 @@ let OUT=null,LIT=null,STG=null;
 // 画質（自動／高画質／標準／軽量）とフレームレート
 const GFX={get m(){try{return localStorage.getItem('snlGfx')||'auto';}catch(e){return 'auto';}},cap:null,
  dpr(){const d=window.devicePixelRatio||1,m=this.m;const c=m==='high'?2:m==='mid'?1.5:m==='low'?1:(this.cap||2);return Math.max(1,Math.min(d,c));},
- get fps(){try{return +(localStorage.getItem('snlFps')||60);}catch(e){return 60;}}};
+ get fps(){try{return +(localStorage.getItem('snlFps')||60);}catch(e){return 60;}},
+ get fig(){try{return localStorage.getItem('snlFig')!=='0';}catch(e){return true;}},
+ get fx(){try{return localStorage.getItem('snlFx')!=='0';}catch(e){return true;}}};
 window.GFX=GFX;
 function resize(){
   DPR=GFX.dpr();W=innerWidth;H=innerHeight;
@@ -777,12 +779,12 @@ function drawStage(vt,I,pulse,fever,wall,sec){
   const gr=g.createRadialGradient(cx,horizonY,0,cx,horizonY,W*0.85);
   gr.addColorStop(0,`rgba(${STG.glow},${0.16+0.28*pulse*I})`);gr.addColorStop(.5,`rgba(255,43,214,${0.05+0.1*pulse*I})`);gr.addColorStop(1,'rgba(255,43,214,0)');
   g.fillStyle=gr;g.fillRect(0,0,W,H);
-  if(fever){g.fillStyle=hsl(wall*120,0.07+0.08*pulse);g.fillRect(0,0,W,H);}
+  if(fever&&GFX.fx){g.fillStyle=hsl(wall*120,0.07+0.08*pulse);g.fillRect(0,0,W,H);}
   g.lineWidth=1;
   for(let k=0;k<10;k++){const s=((k/10+vt*0.45)%1+1)%1,f=persp(s),y=horizonY+(H-horizonY)*f;g.strokeStyle=`rgba(${STG.grid},${0.05+f*0.18})`;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
   g.strokeStyle=`rgba(${STG.grid},0.1)`;
   for(let k=-8;k<=8;k++){g.beginPath();g.moveTo(cx+k*hwH*0.6,horizonY);g.lineTo(cx+k*W*0.22,H);g.stroke();}
-  const n=Math.round(2+I*6)+(fever?10:0);
+  const n=GFX.fx?Math.round(2+I*6)+(fever?10:0):3;
   for(let i=0;i<n;i++){
     const ox=W*(i+0.5)/n,a=Math.PI/2+Math.sin(vt*(0.55+i*0.13)*(fever?2.2:1)+i*1.7)*0.75,L=H*1.2;
     g.strokeStyle=fever?hsl(wall*200+i*40,1):`rgba(${RGB[i%4]},1)`;
@@ -791,7 +793,7 @@ function drawStage(vt,I,pulse,fever,wall,sec){
   }
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
   if(state==='title')return;
-  if(!(window.HWA<0.75))drawFigure(vt,pulse,I,fever,sec);
+  if(!(window.HWA<0.75)&&GFX.fig)drawFigure(vt,pulse,I,fever,sec);
   const sy=SIGNY(),flick=(I<0.4&&Math.random()<0.04)?0.4:1;
   if(!topBusy(vt))neonText('SATOKO',cx,sy,signFs,fever?hsl(wall*160,1):'#ff2bd6',flick,true);
   g.font=`800 ${Math.max(11,signFs*0.22)}px ${FONT}`;g.fillStyle='#7ff6ff';g.textAlign='center';g.fillText('さとこフィーバー',cx,sy-signFs*0.68);
@@ -958,13 +960,13 @@ function drawCrowd(vt,I,fever,wall){
     }
   });
 }
-function firework(x,y){const n=34,l0=Math.floor(Math.random()*5)-1;for(let i=0;i<n;i++){if(parts.length>900)break;const a=i/n*Math.PI*2,sp=110+Math.random()*170;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.9+Math.random()*0.5,max:1.4,l:Math.random()<0.3?-1:l0,gr:130,drag:1});}rings.push({x,y,l:Math.max(0,l0),life:0.4,big:2});}
+function firework(x,y){if(!GFX.fx)return;const n=34,l0=Math.floor(Math.random()*5)-1;for(let i=0;i<n;i++){if(parts.length>900)break;const a=i/n*Math.PI*2,sp=110+Math.random()*170;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.9+Math.random()*0.5,max:1.4,l:Math.random()<0.3?-1:l0,gr:130,drag:1});}rings.push({x,y,l:Math.max(0,l0),life:0.4,big:2});}
 function hearts(x,y,n){for(let i=0;i<n;i++){if(parts.length>900)break;const a=-Math.PI/2+(Math.random()-0.5)*2.2,sp=90+Math.random()*160;parts.push({x:x+(Math.random()-0.5)*40,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1+Math.random()*0.5,max:1.5,heart:1,gr:-30,drag:1,c:['#ff6ad5','#c77dff','#fff','#ff2bd6'][i%4]});}}
 const SPR=l=>l<0?GLOW_W:l===4?GLOW_AURA:GLOW[l];
 let PFA=0;
 function drawPads(vt,pulse,fever,wall){
   const y0=judgeY+18,y1=H-8,lw=hwJ*2/NL,lp=LPAL[LIT.id];if(y1-y0<30)return;
-  {const on=state==='play'&&(fever||window.BGC);PFA+=((on?1:0)-PFA)*0.06;
+  {const on=state==='play'&&(fever||window.BGC)&&GFX.fig;PFA+=((on?1:0)-PFA)*0.06;
    if(PFA>0.02){const bi=Math.floor(vt/BAR),pose=['heart','peace','yatta','point'][((bi%4)+4)%4],S=SKX(),I=SKIX()[pose];
     if(S[pose]&&I&&I.complete&&I.naturalWidth){const iw=I.naturalWidth,ih=I.naturalHeight,sh=ih*0.46,ph=y1-y0,dh=ph*1.08,dw=dh*iw/sh,bob=Math.sin(vt/BEAT*Math.PI*2)*3*(0.5+pulse);
      const lx=cx-hwJ,rw=hwJ*2;g.save();rr(lx,y0,rw,ph,14);g.clip();
@@ -1143,12 +1145,13 @@ function frame(ts){
   const fever=!!(live&&(G.fever||G.zone));
   for(let l=0;l<5;l++)laneFlash[l]=Math.max(0,laneFlash[l]-dt*6);
   comboPop=Math.max(0,comboPop-dt*6);shake=Math.max(0,shake-dt*30);flash=Math.max(0,flash-dt*2.5);lineFlash=Math.max(0,lineFlash-dt*6);
+  const FXON=GFX.fx;if(!FXON){shake=0;flash=0;}
   const bt=Math.floor(vt/BEAT);if(bt!==lastBeat){lastBeat=bt;if(fever&&state==='play'&&bt%2===0)firework(W*(0.1+0.8*Math.random()),H*(0.05+0.25*Math.random()));if(state==='result'&&G&&G.celebrate&&Math.random()<0.6)firework(W*(0.1+0.8*Math.random()),H*(0.05+0.35*Math.random()));}
   g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle=bgGrad;g.fillRect(0,0,W,H);
   {const bi=live&&(SONGBG[SONG.id]||(window.JKBG||{})[SONG.id]);if(bi&&bi.complete&&bi.naturalWidth){
     const chor=sec==='drop'||sec==='rush';window.BGA=window.BGA==null?0.2:window.BGA;BGA+=((chor?0.8:0.2)-BGA)*Math.min(1,dt*2.5);
-    if(chor&&!window.BGC&&state==='play'){flash=Math.max(flash,0.7);flashCol='255,255,255';}window.BGC=chor;
-    const z=1.05+0.03*Math.sin(wall*0.18)+(chor?0.015*pulse:0),sc=Math.max(W/bi.naturalWidth,H/bi.naturalHeight)*z,iw=bi.naturalWidth*sc,ih=bi.naturalHeight*sc;
+    if(chor&&!window.BGC&&state==='play'&&GFX.fx){flash=Math.max(flash,0.7);flashCol='255,255,255';}window.BGC=chor;
+    const z=FXON?1.05+0.03*Math.sin(wall*0.18)+(chor?0.015*pulse:0):1.05,sc=Math.max(W/bi.naturalWidth,H/bi.naturalHeight)*z,iw=bi.naturalWidth*sc,ih=bi.naturalHeight*sc;
     const SK=window.SATBG&&SATBG[SONG.id]&&bi===SONGBG[SONG.id],kk=SK?Math.max(0,(BGA-0.2)/0.6):0;window.HWA=1-0.6*kk;
     g.globalAlpha=BGA;g.drawImage(bi,(W-iw)/2+Math.sin(wall*0.11)*W*0.015,(H-ih)/2+H*0.07*kk,iw,ih);g.globalAlpha=1;
     if(BGA>0.25){const k=(BGA-0.2)/0.6*(window.HWA<1?0.55:1),gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(10,0,25,'+(0.15*k)+')');gr.addColorStop(0.42,'rgba(10,0,25,'+(0.3*k)+')');gr.addColorStop(1,'rgba(6,0,18,'+(0.72*k)+')');g.fillStyle=gr;g.fillRect(0,0,W,H);}}}
@@ -1156,11 +1159,11 @@ function frame(ts){
   drawStage(vt,I,pulse*I+0.15,fever,wall,sec);
   if(shake>0)g.setTransform(DPR,0,0,DPR,0,0);
   drawHighway(vt,live?G.ap:1.3,pulse,fever,wall);
-  if(fever)drawFever(vt,pulse,wall);
+  if(fever&&FXON)drawFever(vt,pulse,wall);
   if(live)drawNotes(vt,G.ap,fever,wall);
   drawPads(vt,pulse,fever,wall);
   drawFx(dt);
-  drawTrail(wall);
+  if(FXON)drawTrail(wall);
   if(state==='play'&&vt>0&&vt<SONG_LEN-BAR&&wall>nextAmb){if(nextAmb)spawnCom(FANCOM[Math.floor(Math.random()*FANCOM.length)],false);nextAmb=wall+1.2+Math.random()*1.3;}
   if(live&&state!=='result'){g.setTransform(DPR,0,0,DPR,0,0);drawHud(vt,wall,dt);drawRush(vt,wall,pulse);}
 }
@@ -3427,7 +3430,8 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
  ]},
  {d:'12.2',t:'動作の軽量化',i:[
   '⚙ 設定に「画質（自動／高画質／標準／軽量）」と「フレームレート（60／30fps）」を追加',
-  '📱 自動モードでは、カクつきを検知すると画質を自動で下げるように'
+  '📱 自動モードでは、カクつきを検知すると画質を自動で下げるように',
+  '🎛 設定に「プレイ中のさとこ表示」「チカチカ演出」のON/OFFと「低スペック用にまとめて軽くする」ボタンを追加'
  ]},
  {d:'12.2',t:'リザルト演出',i:[
   '🎉 リザルト画面に演出を追加！判定数→スコアが順番にカウントアップして、ランクがバーン！（タップでスキップ）',
@@ -3698,10 +3702,18 @@ window.SATBG={kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,fe
 {const box=$('stVol');if(box){box.insertAdjacentHTML('afterend',`<div class="st-box" id="stGfx"><div class="st-h">画質・なめらかさ</div>
  <div class="gx-l">画質</div><div class="gx-seg" id="gxQ"><button data-v="auto">自動</button><button data-v="high">高画質</button><button data-v="mid">標準</button><button data-v="low">軽量</button></div>
  <div class="gx-l">フレームレート</div><div class="gx-seg" id="gxF"><button data-v="60">60fps</button><button data-v="30">30fps 省エネ</button></div>
- <div class="gx-n">カクつく時は「軽量」や「30fps」にしてみてね。自動は重い時に画質を下げるよ。</div></div>`);
- const cs=document.createElement('style');cs.textContent=`.gx-l{font-size:11px;font-weight:800;color:#bfaee6;margin:6px 0 3px;text-align:left}.gx-seg{display:flex!important;gap:4px;width:100%}.gx-seg button{flex:1 1 0!important;min-width:0;width:auto!important;white-space:nowrap;border:1.5px solid rgba(255,255,255,.3);border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:900;font-size:12px;padding:7px 2px}.gx-seg button.on{border-color:#7ff6ff;background:linear-gradient(180deg,rgba(0,229,255,.35),rgba(0,120,180,.3));box-shadow:0 0 10px rgba(0,229,255,.6)}.gx-n{font-size:10.5px;color:#bfaee6;margin-top:6px;line-height:1.5;text-align:left}`;document.head.appendChild(cs);
- const upd=()=>{document.querySelectorAll('#gxQ button').forEach(b=>b.classList.toggle('on',b.dataset.v===GFX.m));document.querySelectorAll('#gxF button').forEach(b=>b.classList.toggle('on',+b.dataset.v===GFX.fps));};upd();
+ <div class="gx-l">プレイ中のさとこ（上で踊る）</div><div class="gx-seg" id="gxS"><button data-v="1">表示する</button><button data-v="0">表示しない</button></div>
+ <div class="gx-l">チカチカ・派手な演出（フラッシュ・揺れ・花火）</div><div class="gx-seg" id="gxE"><button data-v="1">あり</button><button data-v="0">なし</button></div>
+ <button class="gx-lite" id="gxLite">📱 低スペック用にまとめて軽くする</button>
+ <div class="gx-n">カクつく時は「📱 まとめて軽くする」を押してね（軽量・30fps・さとこ非表示・演出なし）。チカチカが苦手な人も「なし」にできるよ。</div></div>`);
+ const cs=document.createElement('style');cs.textContent=`.gx-l{font-size:11px;font-weight:800;color:#bfaee6;margin:6px 0 3px;text-align:left}.gx-seg{display:flex!important;gap:4px;width:100%}.gx-seg button{flex:1 1 0!important;min-width:0;width:auto!important;white-space:nowrap;border:1.5px solid rgba(255,255,255,.3);border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:900;font-size:12px;padding:7px 2px}.gx-seg button.on{border-color:#7ff6ff;background:linear-gradient(180deg,rgba(0,229,255,.35),rgba(0,120,180,.3));box-shadow:0 0 10px rgba(0,229,255,.6)}.gx-lite{display:block;width:100%;margin-top:10px;border:2px solid #fff27a;border-radius:12px;background:linear-gradient(180deg,rgba(255,214,80,.3),rgba(255,140,0,.2));color:#fff;font:inherit;font-weight:900;font-size:13.5px;padding:9px;box-shadow:0 0 10px rgba(255,200,60,.4)}.gx-n{font-size:10.5px;color:#bfaee6;margin-top:6px;line-height:1.5;text-align:left}`;document.head.appendChild(cs);
+ const seg=(id,k)=>{document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===GFX[k]));};
+ const upd=()=>{seg('gxS','fig');seg('gxE','fx');document.querySelectorAll('#gxQ button').forEach(b=>b.classList.toggle('on',b.dataset.v===GFX.m));document.querySelectorAll('#gxF button').forEach(b=>b.classList.toggle('on',+b.dataset.v===GFX.fps));};upd();
  $('gxQ').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('snlGfx',b.dataset.v);}catch(x){}GFX.cap=null;resize();upd();toast('画質：'+b.textContent);};
+ const set=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
+ $('gxS').onclick=e=>{const b=e.target.closest('button');if(!b)return;set('snlFig',b.dataset.v);upd();toast('プレイ中のさとこ：'+b.textContent);};
+ $('gxE').onclick=e=>{const b=e.target.closest('button');if(!b)return;set('snlFx',b.dataset.v);upd();toast('派手な演出：'+b.textContent);};
+ $('gxLite').onclick=()=>{set('snlGfx','low');set('snlFps','30');set('snlFig','0');set('snlFx','0');GFX.cap=null;resize();upd();toast('📱 低スペック用の設定にしたよ');};
  $('gxF').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('snlFps',b.dataset.v);}catch(x){}upd();toast('フレームレート：'+b.textContent);};}}
 // ---------- リザルト演出（数字が順番に上がる・タップでスキップ） ----------
 // レイアウト：ランクとスコアを横並び・称号コメントは非表示・SatoCoinを大きく
