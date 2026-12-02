@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-1641';</script>
+<head><script>window.SNL_BUILD='2026.12.02-2019';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3732,9 +3732,9 @@ window.SATBG={kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,fe
  // デイリーの中にイベント
  {const ev=$('evBtn'),dl=$('dlClose');if(ev&&dl){const w=document.createElement('div');w.className='dl-ev';w.innerHTML='<div class="dl-evh">🎉 イベント</div>';ev.className='btn';ev.innerHTML='🏆 イベントランキングを見る ↗';ev.style.display='';w.append(ev);dl.before(w);}}}
 // ---------- カード図鑑にカードの効果 ----------
-{const cs=document.createElement('style');cs.textContent=`.ccw{position:relative}.cc-bn{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);z-index:3;white-space:nowrap;font-style:normal;font-size:10px;font-weight:900;color:#3a1400;background:linear-gradient(180deg,#ffe46a,#ffb800);border:1.5px solid #fff;border-radius:999px;padding:1px 7px;box-shadow:0 0 8px rgba(255,184,0,.7);pointer-events:none}
+{const cs=document.createElement('style');cs.textContent=`.ccw{position:relative}.cc-bn{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:3;white-space:nowrap;font-style:normal;font-size:10px;font-weight:900;color:#3a1400;background:linear-gradient(180deg,#ffe46a,#ffb800);border:1.5px solid #fff;border-radius:999px;padding:1px 7px;box-shadow:0 0 8px rgba(255,184,0,.7);pointer-events:none}
  .cc-bn.no{color:#ddd;background:rgba(40,20,60,.9);border-color:rgba(255,255,255,.4);box-shadow:none}.cc-bn.set{background:linear-gradient(180deg,#9ffcff,#00c8e6);color:#002}
- #cardGrid{row-gap:16px!important}.cc-note{font-size:11.5px;font-weight:800;color:#fff27a;text-align:center;margin:2px 0 6px}
+ .cc-note{font-size:11.5px;font-weight:800;color:#fff27a;text-align:center;margin:2px 0 6px}
  .cinfo .ceff{font-size:13px;font-weight:900;color:#3a1400;background:linear-gradient(180deg,#ffe46a,#ffb800);border-radius:10px;padding:5px 10px;align-self:center}`;document.head.appendChild(cs);
  const _rcd=renderCards;renderCards=function(){_rcd.apply(this,arguments);const E=(store.eq&&store.eq.cards)||[];
   if(!$('ccNote'))$('cardCnt').insertAdjacentHTML('afterend','<div class="cc-note" id="ccNote">🃏 支度画面でセットすると獲得コインUP！（5枚まで）</div>');
