@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-1156';</script>
+<head><script>window.SNL_BUILD='2026.12.02-1629';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2460,6 +2460,25 @@ window.showMulPop=()=>{const I=coinMulInfo(),N={out:'👗 衣装',light:'🔦 �
    const busy=[...document.querySelectorAll('.spop')].some(p=>p.id!=='nmPop'&&!p.classList.contains('hidden'));
    const free=home&&!home.classList.contains('hidden')&&!busy&&!document.getElementById('boot');idle=free?idle+1:0;if(idle>=3){$('nmIn').value='';$('nmPop').classList.remove('hidden');}
    else if(Date.now()-t0<300000)setTimeout(tick,600);};setTimeout(tick,1500);}}
+// ---------- アプリとしてインストール（ホーム画面に追加） ----------
+{const SA=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+ const ua=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),INAPP=/Line\/|Instagram|FBAN|FBAV|TikTok|Twitter/i.test(ua),AND=/Android/.test(ua);
+ let DP=null;
+ const cs=document.createElement('style');cs.textContent=`#instBtn{position:absolute!important;z-index:6;left:12px!important;top:calc(62px + env(safe-area-inset-top))!important;margin:0!important;width:auto!important;border:2px solid #7ff6ff;border-radius:999px;background:linear-gradient(180deg,rgba(0,229,255,.35),rgba(0,90,160,.45));color:#fff;font:inherit;font-weight:900;font-size:11.5px;padding:4px 10px;box-shadow:0 0 12px rgba(0,229,255,.6);animation:instP 2s ease-in-out infinite}
+ #instBtn.hidden{display:none}@keyframes instP{50%{box-shadow:0 0 20px rgba(0,229,255,1)}}
+ .inst-st{text-align:left;display:flex;flex-direction:column;gap:6px;margin:8px 0 10px}.inst-st div{background:rgba(255,255,255,.07);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:800;line-height:1.5}.inst-st b{color:#7ff6ff}`;document.head.appendChild(cs);
+ const H=$('home');if(H)H.insertAdjacentHTML('beforeend','<button id="instBtn" class="hidden">📲 アプリにする</button>');
+ const show=()=>{const b=$('instBtn');if(!b)return;b.classList.toggle('hidden',SA()||!(DP||IOS||INAPP||AND));};
+ const guide=()=>{const P=document.createElement('div');P.className='spop';
+  const steps=INAPP?['このアプリ内ブラウザではインストールできないよ','右上の「︙」や「…」メニューから <b>「ブラウザで開く」</b>（Safari / Chrome）を選んでね','開いたら、もう一度「📲 アプリにする」を押してね']
+   :IOS?['Safariの下（iPadは上）にある <b>共有ボタン</b>（□に↑のマーク）をタップ','メニューを下にスクロールして <b>「ホーム画面に追加」</b> をタップ','右上の <b>「追加」</b> を押したら完成！ ホーム画面のアイコンから遊べるよ']
+   :['Chromeの右上の <b>「︙」メニュー</b> をタップ','<b>「アプリをインストール」</b> か <b>「ホーム画面に追加」</b> をタップ','<b>「インストール」</b> を押したら完成！'];
+  P.innerHTML=`<div class="pc"><div class="pk">INSTALL</div><div class="pt">📲 アプリにする方法</div><div class="inst-st">${steps.map((t,i)=>`<div>${i+1}. ${t}</div>`).join('')}</div><div class="lb-sub" style="font-size:11.5px">アプリにすると全画面で遊べて、読み込みも速くなるよ</div><button class="btn">とじる</button></div>`;
+  document.body.appendChild(P);P.querySelector('.btn').onclick=()=>P.remove();};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;show();});
+ addEventListener('appinstalled',()=>{DP=null;show();try{toast('🎉 インストールしたよ！ホーム画面のアイコンから遊んでね');}catch(x){}});
+ const go=async()=>{if(DP){const d=DP;DP=null;try{d.prompt();const r=await d.userChoice;if(r&&r.outcome==='accepted')toast('🎉 インストール中…');}catch(x){guide();}show();}else guide();};
+ if($('instBtn'))$('instBtn').onclick=go;window.snlInstall=go;show();}
 // お知らせ：さいとうからのギフト
 {const NID='gift1';
  document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="gnPop"><div class="pc" style="border-color:#ffd24a;box-shadow:0 0 30px rgba(255,200,60,.6)"><div class="pk">NEWS</div><div class="pt">🎁 さいとうからのギフト！</div>
@@ -3424,6 +3443,9 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.2',t:'アプリとしてインストール',i:[
+  '📲 ホーム画面に「アプリにする」ボタンを追加（Androidはボタンからそのままインストール、iPhoneは追加方法を案内）'
+ ]},
  {d:'12.2',t:'スマホでの動きをなめらかに',i:[
   '📱 一部のAndroidスマホで、ノーツがカクカク動いて見える問題を改善'
  ]},
