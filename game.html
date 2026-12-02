@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.02-1640';</script>
+<head><script>window.SNL_BUILD='2026.12.02-1641';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2391,7 +2391,7 @@ function renderGift(){const L=$('gfList'),mine=Object.entries(store.giftUrls||{}
  const g=GIFT,got=g.limit>0&&mine.length>=g.limit,need=g.plays<g.minPlays,soldout=g.stock<=0,dbg=!!store.dbg,poor=store.coin<g.price;
  const why=got?'🎉 交換ずみ！（1人'+g.limit+'つまで）':soldout?'ごめんね、全部なくなっちゃった…':dbg?'🛠 デバッグでコインを増やした端末では交換できません':!store.name?'ランキング用の名前を先に登録してね（設定から）':need?`ランキングに${g.minPlays}回以上登録すると交換できるよ（いま${g.plays}回）`:poor?`SatoCoinがあと ${(g.price-store.coin).toLocaleString()} 足りないよ`:'';
  L.innerHTML=`<div class="gf">${GFMSG}${chestImg(got)}<div class="gf-t">🎁 ${esc(g.nm)}</div>
-  <div class="gf-st"><span>${store.pid==='3b2v540o240c3s1n'?`🛠 管理者用：残り <b>${g.stock}</b> / ${g.total}（交換済み ${g.total-g.stock}）`:soldout?'品切れ':'🎁 <b>在庫あり</b>'}</span><span>🪙 <b>${g.price.toLocaleString()}</b></span></div>
+  <div class="gf-st"><span>${soldout?'品切れ…':`残り <b>${g.stock}</b> / ${g.total}`}${store.pid==='3b2v540o240c3s1n'?`<small style="display:block;font-size:10px;color:#bfaee6">🛠 交換済み ${g.total-g.stock}</small>`:''}</span><span>🪙 <b>${g.price.toLocaleString()}</b></span></div>
   <div class="gf-d">交換するとギフトのURLがもらえるよ。早いもの勝ち！<br><small>${g.limit>0?`※1人${g.limit}つまで ／ `:''}ランキング登録${g.minPlays}回以上の人だけ ／ ガチャでも極まれに出るかも…！？</small></div>
   ${why?`<div class="gf-why">${why}</div>`:''}
   <button class="gf-b" id="gfGo"${why?' disabled':''}>${GIFTB===1?'ほんとに交換する？（もう一度タップ）':'🪙 '+g.price.toLocaleString()+' で交換する'}</button>
@@ -2494,6 +2494,17 @@ window.showMulPop=()=>{const I=coinMulInfo(),N={out:'👗 衣装',light:'🔦 �
    const busy=[...document.querySelectorAll('.spop')].some(p=>p.id!=='gnPop'&&!p.classList.contains('hidden'))||document.querySelector('.gf-pop')||(!store.name&&!window.__nmDone);
    if(home&&!home.classList.contains('hidden')&&!busy&&!document.getElementById('boot')){$('gnPop').classList.remove('hidden');}
    else if(Date.now()-t0<300000)setTimeout(tick,700);};setTimeout(tick,2600);}}
+// 入荷のお知らせ（在庫数・総数が前回より増えたら）
+{document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="gsPop"><div class="pc" style="border-color:#ffd24a;box-shadow:0 0 30px rgba(255,200,60,.6)"><div class="pk">NEW ARRIVAL</div><div class="pt">🎁 ギフト入荷！</div>
+ <img src="art/shop/chest_closed.webp" alt="" class="gn-ch"><div class="lb-sub" id="gsTx" style="line-height:1.6;margin:4px 0 10px"></div>
+ <button class="btn big" id="gsGo">🎁 ギフトを見る<span class="pl">▶</span></button><button class="btn" id="gsOk">とじる</button></div></div>`);
+ $('gsOk').onclick=()=>$('gsPop').classList.add('hidden');$('gsGo').onclick=()=>{$('gsPop').classList.add('hidden');window.openGiftOv();};
+ const chk=async()=>{let d;try{d=await giftApi({mode:'gift',pid:store.pid});}catch(e){return;}if(!d||!d.ok)return;
+  const seen=store.gfSeen;store.gfSeen={t:d.total,s:d.stock};save();if(!seen||!(d.stock>0))return;
+  if(d.total>seen.t||d.stock>seen.s){$('gsTx').innerHTML=`本物の <b style="color:#fff27a">${esc(d.nm)}</b> が入荷したよ！<br>残り <b style="color:#fff27a;font-size:20px">${d.stock}</b> / ${d.total}　早いもの勝ち！`;
+   const t0=Date.now();let idle=0;const tick=()=>{const home=$('home'),busy=[...document.querySelectorAll('.spop')].some(p=>p.id!=='gsPop'&&!p.classList.contains('hidden'))||document.querySelector('.gf-pop')||(!store.name&&!window.__nmDone);
+    const free=home&&!home.classList.contains('hidden')&&!busy&&!document.getElementById('boot');idle=free?idle+1:0;if(idle>=3)$('gsPop').classList.remove('hidden');else if(Date.now()-t0<300000)setTimeout(tick,700);};setTimeout(tick,2000);}};
+ setTimeout(chk,3500);}
 window.renderGift=renderGift;window.__giftReset=()=>{GIFT=null;};
 
 const openShop=t=>{if(t)SHT=t;SHCF=null;renderShop();$('shopOv').classList.remove('hidden');};
@@ -3443,6 +3454,9 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.2',t:'ギフト入荷のお知らせ',i:[
+  '🎁 ギフトが入荷したら、起動時にお知らせが出るように'
+ ]},
  {d:'12.2',t:'アプリとしてインストール',i:[
   '📲 ホーム画面に「アプリにする」ボタンを追加（Androidはボタンからそのままインストール、iPhoneは追加方法を案内）'
  ]},
