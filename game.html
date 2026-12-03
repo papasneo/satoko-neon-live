@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.03-2335';</script>
+<head><script>window.SNL_BUILD='2026.12.03-2342';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -1223,7 +1223,7 @@ function renderSel(){
   const base=SONGS.filter(s=>!s.lock),done=base.filter(s=>(store.clr||{})[s.id]).length;
   $('songs').innerHTML=SONGS.map((s,i)=>!songOk(s)?`<button class="song lockd" disabled style="--c:#888"><span class="no">${i+1}</span><span class="tx"><b>？？？</b><small>${s.coinOnly?'🪙 SatoCoinショップでのみ解放':s.unlockBy?(()=>{const p=SONGS.find(x=>x.id===s.unlockBy);return `「${songOk(p)?p.title:'？？？'}」を${s.unlockNeed>=800000?'Bランク以上で':''}クリアで解放`;})():`${base.length}曲すべてクリアで解放（${done}/${base.length}）`}</small></span><span class="bs">LOCK</span></button>`:`<button class="song${i===songIdx?' on':''}${s.lock&&!(s.unlockBy?(store.seen||{})[s.id]:store.seen4)?' newly':''}" data-i="${i}" style="--c:${s.col}"><span class="no">${i+1}</span><span class="tx"><b>${s.title}</b><small>${s.sub}</small></span><span class="bs">BEST<br>${(store.best[s.id+'_'+diff]||0).toLocaleString()}</span></button>`).join('');
   {if(!SONGS.some(s=>s.lock))$('songs').insertAdjacentHTML('beforeend',`<button class="song lockd" disabled style="--c:#888"><span class="no">${SONGS.length+1}</span><span class="tx"><b>？？？</b><small>${base.length}曲すべてクリアで解放（${done}/${base.length}）</small></span><span class="bs">LOCK</span></button>`);}
-  $('diffs').innerHTML=DIFFS.map((d,i)=>i===3&&!expOk(SONGS[songIdx])?`<button class="diff lk" disabled style="--c:#777" title="HARDをクリアで解放">🔒<small>EXPERT</small></button>`:`<button class="diff${i===diff?' on':''}${i===3?' ex':''}" data-i="${i}" style="--c:${d.col}">${d.name}</button>`).join('');
+  $('diffs').innerHTML=DIFFS.map((d,i)=>i===3&&!expOk(SONGS[songIdx])?`<button class="diff lk" disabled style="--c:#777" title="HARDをクリアで解放">🔒<small>EXPERT</small><i class="dcn">🪙×1.8</i></button>`:`<button class="diff${i===diff?' on':''}${i===3?' ex':''}" data-i="${i}" style="--c:${d.col}">${d.name}<i class="dcn">🪙×${['0.6','1.0','1.4','1.8'][i]}</i></button>`).join('');
 }
 $('songs').addEventListener('click',e=>{const b=e.target.closest('.song');if(!b||b.disabled)return;songIdx=+b.dataset.i;if(SONGS[songIdx].lock){const S0=SONGS[songIdx];if(S0.unlockBy){store.seen=store.seen||{};store.seen[S0.id]=1;}else store.seen4=1;save();}setSong(songIdx);renderSel();const S=SONGS[songIdx];if(S.audio)fetchSong(S).catch(()=>{RAW[S.id]=null;});});
 $('diffs').addEventListener('click',e=>{const b=e.target.closest('.diff');if(!b)return;diff=+b.dataset.i;renderSel();});
@@ -3465,6 +3465,9 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.3',t:'難易度ごとのコイン倍率を表示',i:[
+  '🪙 曲選択の難易度ボタンに、もらえるSatoCoinの倍率を表示（EASY ×0.6／NORMAL ×1.0／HARD ×1.4／EXPERT ×1.8）'
+ ]},
  {d:'12.2',t:'アプリ化のおすすめ',i:[
   '📲 ブラウザで遊んでいる人に、1曲遊んだ後に1回だけ「ホーム画面に追加」をおすすめ'
  ]},
@@ -3764,7 +3767,8 @@ window.SATBG={kizuite:1,shuden:1,aikudasaimase:1,utage:1,nightdrive:1,myway:1,fe
  <div class="gx-l">チカチカ・派手な演出（フラッシュ・揺れ・花火）</div><div class="gx-seg" id="gxE"><button data-v="1">あり</button><button data-v="0">なし</button></div>
  <button class="gx-lite" id="gxLite">📱 低スペック用にまとめて軽くする</button>
  <div class="gx-n">カクつく時は「📱 まとめて軽くする」を押してね（軽量・30fps・さとこ非表示・演出なし）。チカチカが苦手な人も「なし」にできるよ。</div></div>`);
- const cs=document.createElement('style');cs.textContent=`.gx-l{font-size:11px;font-weight:800;color:#bfaee6;margin:6px 0 3px;text-align:left}.gx-seg{display:flex!important;gap:4px;width:100%}.gx-seg button{flex:1 1 0!important;min-width:0;width:auto!important;white-space:nowrap;border:1.5px solid rgba(255,255,255,.3);border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:900;font-size:12px;padding:7px 2px}.gx-seg button.on{border-color:#7ff6ff;background:linear-gradient(180deg,rgba(0,229,255,.35),rgba(0,120,180,.3));box-shadow:0 0 10px rgba(0,229,255,.6)}.gx-lite{display:block;width:100%;margin-top:10px;border:2px solid #fff27a;border-radius:12px;background:linear-gradient(180deg,rgba(255,214,80,.3),rgba(255,140,0,.2));color:#fff;font:inherit;font-weight:900;font-size:13.5px;padding:9px;box-shadow:0 0 10px rgba(255,200,60,.4)}.gx-n{font-size:10.5px;color:#bfaee6;margin-top:6px;line-height:1.5;text-align:left}`;document.head.appendChild(cs);
+ const cs=document.createElement('style');cs.textContent=`#diffs .diff{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.dcn{display:block;font-style:normal;font-size:10.5px;font-weight:900;color:#fff27a;text-shadow:0 0 4px #000,0 1px 0 #000;margin-top:1px}#diffs .diff.lk .dcn{opacity:.7}
+.gx-l{font-size:11px;font-weight:800;color:#bfaee6;margin:6px 0 3px;text-align:left}.gx-seg{display:flex!important;gap:4px;width:100%}.gx-seg button{flex:1 1 0!important;min-width:0;width:auto!important;white-space:nowrap;border:1.5px solid rgba(255,255,255,.3);border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:900;font-size:12px;padding:7px 2px}.gx-seg button.on{border-color:#7ff6ff;background:linear-gradient(180deg,rgba(0,229,255,.35),rgba(0,120,180,.3));box-shadow:0 0 10px rgba(0,229,255,.6)}.gx-lite{display:block;width:100%;margin-top:10px;border:2px solid #fff27a;border-radius:12px;background:linear-gradient(180deg,rgba(255,214,80,.3),rgba(255,140,0,.2));color:#fff;font:inherit;font-weight:900;font-size:13.5px;padding:9px;box-shadow:0 0 10px rgba(255,200,60,.4)}.gx-n{font-size:10.5px;color:#bfaee6;margin-top:6px;line-height:1.5;text-align:left}`;document.head.appendChild(cs);
  const seg=(id,k)=>{document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===GFX[k]));};
  const upd=()=>{seg('gxS','fig');seg('gxE','fx');document.querySelectorAll('#gxQ button').forEach(b=>b.classList.toggle('on',b.dataset.v===GFX.m));document.querySelectorAll('#gxF button').forEach(b=>b.classList.toggle('on',+b.dataset.v===GFX.fps));};upd();
  $('gxQ').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('snlGfx',b.dataset.v);}catch(x){}GFX.cap=null;resize();upd();toast('画質：'+b.textContent);};
