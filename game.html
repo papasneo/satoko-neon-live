@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.03-2342';</script>
+<head><script>window.SNL_BUILD='2026.12.03-2349';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -1223,7 +1223,7 @@ function renderSel(){
   const base=SONGS.filter(s=>!s.lock),done=base.filter(s=>(store.clr||{})[s.id]).length;
   $('songs').innerHTML=SONGS.map((s,i)=>!songOk(s)?`<button class="song lockd" disabled style="--c:#888"><span class="no">${i+1}</span><span class="tx"><b>？？？</b><small>${s.coinOnly?'🪙 SatoCoinショップでのみ解放':s.unlockBy?(()=>{const p=SONGS.find(x=>x.id===s.unlockBy);return `「${songOk(p)?p.title:'？？？'}」を${s.unlockNeed>=800000?'Bランク以上で':''}クリアで解放`;})():`${base.length}曲すべてクリアで解放（${done}/${base.length}）`}</small></span><span class="bs">LOCK</span></button>`:`<button class="song${i===songIdx?' on':''}${s.lock&&!(s.unlockBy?(store.seen||{})[s.id]:store.seen4)?' newly':''}" data-i="${i}" style="--c:${s.col}"><span class="no">${i+1}</span><span class="tx"><b>${s.title}</b><small>${s.sub}</small></span><span class="bs">BEST<br>${(store.best[s.id+'_'+diff]||0).toLocaleString()}</span></button>`).join('');
   {if(!SONGS.some(s=>s.lock))$('songs').insertAdjacentHTML('beforeend',`<button class="song lockd" disabled style="--c:#888"><span class="no">${SONGS.length+1}</span><span class="tx"><b>？？？</b><small>${base.length}曲すべてクリアで解放（${done}/${base.length}）</small></span><span class="bs">LOCK</span></button>`);}
-  $('diffs').innerHTML=DIFFS.map((d,i)=>i===3&&!expOk(SONGS[songIdx])?`<button class="diff lk" disabled style="--c:#777" title="HARDをクリアで解放">🔒<small>EXPERT</small><i class="dcn">🪙×1.8</i></button>`:`<button class="diff${i===diff?' on':''}${i===3?' ex':''}" data-i="${i}" style="--c:${d.col}">${d.name}<i class="dcn">🪙×${['0.6','1.0','1.4','1.8'][i]}</i></button>`).join('');
+  $('diffs').innerHTML=DIFFS.map((d,i)=>i===3&&!expOk(SONGS[songIdx])?`<button class="diff lk" disabled style="--c:#777" title="HARDをクリアで解放">🔒<small>EXPERT</small><i class="dcn">🪙×1.8 B以上</i></button>`:`<button class="diff${i===diff?' on':''}${i===3?' ex':''}" data-i="${i}" style="--c:${d.col}">${d.name}<i class="dcn">🪙×${['0.6','1.0','1.4','1.8'][i]}${i>=2?' B以上':''}</i></button>`).join('');
 }
 $('songs').addEventListener('click',e=>{const b=e.target.closest('.song');if(!b||b.disabled)return;songIdx=+b.dataset.i;if(SONGS[songIdx].lock){const S0=SONGS[songIdx];if(S0.unlockBy){store.seen=store.seen||{};store.seen[S0.id]=1;}else store.seen4=1;save();}setSong(songIdx);renderSel();const S=SONGS[songIdx];if(S.audio)fetchSong(S).catch(()=>{RAW[S.id]=null;});});
 $('diffs').addEventListener('click',e=>{const b=e.target.closest('.diff');if(!b)return;diff=+b.dataset.i;renderSel();});
@@ -2178,7 +2178,7 @@ function failGame(){
   FO.className='';void FO.offsetWidth;FO.classList.add('on');setTimeout(()=>FO.classList.add('btns'),2300);}
 const dmg=v=>{if(!G||G.hp==null||G.failed||state!=='play')return;G.hp=Math.min(100,Math.max(G.exp?0:2,G.hp+v));setLife();if(G.exp&&G.hp<=0)failGame();};
 const _sg3=startGame;startGame=function(){FO.className='hidden';_sg3();if(!G)return;
-  G.hp=22;G.exp=diff===3?1:0;const u=260/Math.max(1,G.N);G.gain=[u,u,u*0.5];const L=[3.2,4.5,6,6][diff]||6;G.loss=[L,L*0.5];
+  G.exp=diff===3?1:0;G.hp=G.exp?100:22;const u=260/Math.max(1,G.N)*(G.exp?0.7:1);G.gain=[u,u,u*0.5];const L=[3.2,4.5,9,15][diff]||6;G.loss=[L,L*0.5];
   $('lifeLbl').textContent='GAUGE';LB.style.display='flex';setLife();};
 const _j3=judge;judge=function(n,k,d){_j3(n,k,d);if(G&&G.gain)dmg(G.gain[k]||0);};
 const _mc3=missCore;missCore=function(n){_mc3(n);if(G&&G.loss)dmg(-G.loss[0]);};
@@ -2540,12 +2540,14 @@ window.coinMulInfo=()=>{const e=store.eq||{},GL=window.__GACHA_LISTS||{NOTES:[],
  const tot=Math.min(100,eqT+cdC);return {it,eq,eqT,cd:cdC,cdRaw:cd,cn,cs,tot,mul:1+tot/100};};
 window.coinMul=()=>coinMulInfo().mul;
 // クリア報酬
-const coinFor=R=>{if(!R)return 0;const m=[0.6,1,1.4,1.8][R.diff]||1;let c=Math.floor(R.noteSc/10000)*m;
-  if(R.clr)c+=[10,20,30,40][R.diff]||20;const fc=R.cnt[3]===0,ap=fc&&R.cnt[1]===0&&R.cnt[2]===0;if(ap)c+=50;else if(fc)c+=20;
+// HARD・EXPERTは「クリア＆Bランク以上」の時だけ高倍率。そうでなければNORMALと同じ
+const coinQ=R=>!!(R&&(R.diff<2||(R.clr&&R.noteSc>=800000)));
+const coinFor=R=>{if(!R)return 0;const q=coinQ(R),d=q?R.diff:Math.min(R.diff,1);const m=[0.6,1,1.4,1.8][d]||1;let c=Math.floor(R.noteSc/10000)*m;
+  if(R.clr)c+=[10,20,30,40][d]||20;const fc=R.cnt[3]===0,ap=fc&&R.cnt[1]===0&&R.cnt[2]===0;if(ap)c+=50;else if(fc)c+=20;
   c*=1.5*coinMul();if(R.story)c*=0.5;return Math.max(1,Math.round(c));};
 const _f6=finish;finish=function(){const prev=LASTRES,dl=store.dly.total;_f6();const R=LASTRES;if(!R||R===prev)return;
   let n=coinFor(R);const dly=store.dly.total>dl?100:0;addCoin(n+dly);const mu=coinMul(),base=Math.min(n,Math.max(1,Math.round(n/mu))),bon=n-base;
-  $('evRes').insertAdjacentHTML('afterbegin',`<span class="r-coin">🪙 +<b class="rc-n" data-v="${n}">${fmtC(n)}</b> SatoCoin${dly?`（デイリー達成 +${dly}）`:''}<small class="r-mul">基本 ${fmtC(base)}${bon>0?` ＋ <b>装備ボーナス +${fmtC(bon)}</b>（×${mu.toFixed(2)}）`:''}</small></span>${$('evRes').innerHTML?'<br>':''}`);};
+  $('evRes').insertAdjacentHTML('afterbegin',`<span class="r-coin">🪙 +<b class="rc-n" data-v="${n}">${fmtC(n)}</b> SatoCoin${dly?`（デイリー達成 +${dly}）`:''}${R.diff>=2&&!coinQ(R)?`<small class="r-mul" style="color:#ff9ab8">⚠ ${R.diff===3?'EXPERT':'HARD'}の倍率（×${R.diff===3?'1.8':'1.4'}）は、クリア＆Bランク以上で！ 今回はNORMAL扱い</small>`:''}<small class="r-mul">基本 ${fmtC(base)}${bon>0?` ＋ <b>装備ボーナス +${fmtC(bon)}</b>（×${mu.toFixed(2)}）`:''}</small></span>${$('evRes').innerHTML?'<br>':''}`);};
 // ログインボーナス＆最新曲のポップアップ
 document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="lbPop"><div class="pc"><div class="pk">LOGIN BONUS</div><div class="pt">🎁 ログインボーナス</div>
  <div class="lb-row" id="lbRow"></div><div class="lb-get" id="lbGet"></div><div class="lb-sub" id="lbSub"></div><button class="btn big" id="lbOk">受け取る<span class="pl">▶</span></button></div></div>
@@ -3466,7 +3468,9 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
  {d:'12.3',t:'難易度ごとのコイン倍率を表示',i:[
-  '🪙 曲選択の難易度ボタンに、もらえるSatoCoinの倍率を表示（EASY ×0.6／NORMAL ×1.0／HARD ×1.4／EXPERT ×1.8）'
+  '🪙 曲選択の難易度ボタンに、もらえるSatoCoinの倍率を表示（EASY ×0.6／NORMAL ×1.0／HARD ×1.4／EXPERT ×1.8）',
+  '⚠ HARD・EXPERTの高いコイン倍率は「クリア＆Bランク以上」の時だけ（それ以外はNORMAL扱い）',
+  '💥 HARDとEXPERTでミスした時のゲージの減りを大きく（EXPERTはゲージ満タンから始まり、ミスが続くと失敗）'
  ]},
  {d:'12.2',t:'アプリ化のおすすめ',i:[
   '📲 ブラウザで遊んでいる人に、1曲遊んだ後に1回だけ「ホーム画面に追加」をおすすめ'
