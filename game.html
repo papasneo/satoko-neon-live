@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.04-1742';</script>
+<head><script>window.SNL_BUILD='2026.12.04-1752';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2577,6 +2577,47 @@ const coinFor=R=>{if(!R)return 0;const q=coinQ(R),d=q?R.diff:Math.min(R.diff,1);
 const _f6=finish;finish=function(){const prev=LASTRES,dl=store.dly.total;_f6();const R=LASTRES;if(!R||R===prev)return;
   let n=coinFor(R);const dly=store.dly.total>dl?100:0;addCoin(n+dly);const mu=coinMul(),base=Math.min(n,Math.max(1,Math.round(n/mu))),bon=n-base;
   $('evRes').insertAdjacentHTML('afterbegin',`<span class="r-coin">🪙 +<b class="rc-n" data-v="${n}">${fmtC(n)}</b> SatoCoin${dly?`（デイリー達成 +${dly}）`:''}${R.diff>=2&&!coinQ(R)?`<small class="r-mul" style="color:#ff9ab8">⚠ ${R.diff===3?'EXPERT':'HARD'}の倍率（×${R.diff===3?'1.8':'1.4'}）は、クリア＆Bランク以上で！ 今回はNORMAL扱い</small>`:''}<small class="r-mul">基本 ${fmtC(base)}${bon>0?` ＋ <b>装備ボーナス +${fmtC(bon)}</b>（×${mu.toFixed(2)}）`:''}</small></span>${$('evRes').innerHTML?'<br>':''}`);};
+// ---------- 👻 ライバル（ゴーストバトル） ----------
+{const RVURL='https://script.google.com/macros/s/AKfycbxRgIfG33mWr58XI1Sq6Sq5BFE03v1XA2sgz063-T5nPkNbKgqTNBDvYATTujXoGKyavQ/exec';
+ const key=()=>SONGS[songIdx].id+'_'+diff;
+ const cur=()=>{const r=store.rv;return r&&r.k===key()?r:null;};
+ const cs=document.createElement('style');cs.textContent=`
+ .rv-chip{display:flex;align-items:center;justify-content:center;gap:6px;margin:-4px auto 2px;max-width:92%;border:1.5px solid #b04cff;border-radius:999px;background:rgba(20,0,40,.7);color:#fff;font:inherit;font-weight:900;font-size:12px;padding:2px 12px;box-shadow:0 0 12px rgba(176,76,255,.55)}
+ .rv-chip.on{border-color:#ff4f6d;box-shadow:0 0 14px rgba(255,79,109,.8);animation:rvChip 1.6s ease-in-out infinite}.rv-chip b{color:#ffd24a;font-variant-numeric:tabular-nums}
+ @keyframes rvChip{50%{box-shadow:0 0 22px rgba(255,79,109,1)}}
+ .rvl{display:flex;flex-direction:column;gap:5px;max-height:46vh;overflow:auto;margin:8px 0;text-align:left}
+ .rvl button{display:flex;align-items:center;gap:8px;border:1.5px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:800;font-size:13px;padding:8px 10px}
+ .rvl button.on{border-color:#ff4f6d;background:rgba(255,79,109,.2)}.rvl .p{min-width:26px;color:#ffd24a}.rvl .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvl .s{font-variant-numeric:tabular-nums;color:#7ff6ff}.rvl .up{font-size:10px;color:#ff9ab8;margin-left:4px}
+ #rvHud{position:fixed;left:50%;top:calc(68px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;pointer-events:none;display:flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:rgba(10,0,25,.6);border:1.5px solid rgba(255,255,255,.35);font-weight:900;font-size:12.5px;color:#fff;white-space:nowrap;transition:border-color .2s}
+ #rvHud.hidden{display:none}#rvHud .d{font-size:15px;font-variant-numeric:tabular-nums}#rvHud.w{border-color:#5dffb0}#rvHud.w .d{color:#5dffb0}#rvHud.l{border-color:#ff4f6d}#rvHud.l .d{color:#ff7a90}
+ .rv-res{display:block;margin:4px auto 6px;padding:7px 10px;border-radius:14px;font-weight:900;font-size:15px;line-height:1.35}
+ .rv-res.w{background:linear-gradient(90deg,rgba(93,255,176,.25),rgba(0,229,255,.2));border:2px solid #5dffb0;color:#fff}.rv-res.l{background:rgba(255,79,109,.15);border:2px solid #ff4f6d;color:#fff}
+ .rv-res big{display:block;font-size:22px;letter-spacing:.06em}.rv-res.w big{color:#5dffb0;text-shadow:0 0 12px #5dffb0}.rv-res.l big{color:#ff7a90}.rv-res small{display:block;font-size:11.5px;color:#e8dcff}`;document.head.appendChild(cs);
+ const sb=$('startBtn');sb.insertAdjacentHTML('beforebegin','<button id="rvBtn" class="rv-chip">👻 ライバル：なし</button>');
+ const lab=()=>{const r=cur(),b=$('rvBtn');if(!b)return;const t=r?`👻 VS ${esc(r.name)} <b>${Number(r.score).toLocaleString()}</b>`:'👻 ライバルを選んでバトル！';if(b.dataset.h!==t){b.dataset.h=t;b.innerHTML=t;b.classList.toggle('on',!!r);}};
+ setInterval(()=>{if(!$('title').classList.contains('hidden'))lab();},500);lab();
+ const pick=async()=>{const S=SONGS[songIdx],k=key(),bk=k,my=store.best[bk]||0;const P=document.createElement('div');P.className='spop';
+  P.innerHTML=`<div class="pc" style="border-color:#ff4f6d;box-shadow:0 0 30px rgba(255,79,109,.5)"><div class="pk">GHOST BATTLE</div><div class="pt">👻 ライバルをえらぶ</div>
+  <div class="lb-sub" style="line-height:1.5">${esc(S.title)}（${DIFFS[diff].name}）<br>プレイ中、ライバルとの点差がリアルタイムで出るよ。自分より上の人に勝つと <b style="color:#ffd24a">🪙+100</b>！</div>
+  <div class="rvl" id="rvL"><div class="lb-sub">ランキングを読み込み中…</div></div><button class="btn" id="rvX">とじる</button></div>`;
+  document.body.appendChild(P);P.querySelector('#rvX').onclick=()=>P.remove();
+  const rows=[{name:'なし',score:0,none:1}];if(my)rows.push({name:'自分の自己ベスト',score:my,me:1});
+  let d=null;try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);const r=await fetch(RVURL+'?'+new URLSearchParams({song:S.id,diff,pid:store.pid}),{signal:ctl.signal});clearTimeout(tm);d=await r.json();}catch(e){}
+  const top=(d&&d.top)||[];for(const x of top.slice(0,20))if(!x.me)rows.push({name:x.name,score:+x.score,pos:x.pos});
+  const c=cur();
+  P.querySelector('#rvL').innerHTML=rows.map((x,i)=>`<button data-i="${i}" class="${(c&&!x.none&&c.name===x.name&&c.score===x.score)||(!c&&x.none)?'on':''}"><span class="p">${x.none?'—':x.me?'👤':x.pos+'位'}</span><span class="n">${esc(x.name)}${!x.none&&!x.me&&x.score>my?'<span class="up">格上</span>':''}</span><span class="s">${x.none?'':x.score.toLocaleString()}</span></button>`).join('')+(d?'':'<div class="lb-sub">ランキングにつながらなかったよ（自己ベストとは戦えるよ）</div>')+(d&&!top.length?'<div class="lb-sub">まだ誰もランキングに登録してないよ</div>':'');
+  P.querySelector('#rvL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=rows[+b.dataset.i];store.rv=x.none?null:{k,name:x.name,score:x.score,me:!!x.me};save();lab();P.remove();toast(x.none?'ライバルなしにしたよ':`👻 ${x.name} とバトル！`);};};
+ $('rvBtn').onclick=pick;
+ // プレイ中の表示
+ document.body.insertAdjacentHTML('beforeend','<div id="rvHud" class="hidden"></div>');
+ let RV=null;const H=$('rvHud');
+ const _sg=startGame;startGame=function(){_sg.apply(this,arguments);RV=null;H.classList.add('hidden');if(!G||G.story||window.STORYPLAY)return;const r=cur();if(!r)return;RV={...r,prev:store.best[key()]||0};};
+ setInterval(()=>{if(!RV||state!=='play'||!G){if(state!=='play')H.classList.add('hidden');return;}
+  const done=G.cnt.reduce((a,b)=>a+b,0),pace=Math.round(RV.score*Math.min(1,done/Math.max(1,G.N))),me=total(),df=me-pace;
+  H.classList.remove('hidden');H.className=df>=0?'w':'l';H.innerHTML=`👻 ${esc(RV.name)} <span class="d">${df>=0?'+':''}${df.toLocaleString()}</span>`;},120);
+ const _f7=finish;finish=function(){const prev=LASTRES,rv=RV;RV=null;H.classList.add('hidden');_f7.apply(this,arguments);const R=LASTRES;if(!rv||!R||R===prev)return;
+  const win=R.score>rv.score,df=R.score-rv.score,up=win&&!rv.me&&rv.score>rv.prev;if(up)addCoin(100);
+  $('evRes').insertAdjacentHTML('afterbegin',`<span class="rv-res ${win?'w':'l'}"><big>${win?'👻 WIN!!':'👻 LOSE…'}</big>VS ${esc(rv.name)}（${Number(rv.score).toLocaleString()}）　${df>=0?'+':''}${df.toLocaleString()}${up?'<small>🎉 格上撃破ボーナス 🪙+100</small>':win&&rv.me?'<small>自己ベスト更新！</small>':!win?'<small>もう一回挑戦しよう！</small>':''}</span>`);};}
 // ログインボーナス＆最新曲のポップアップ
 document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="lbPop"><div class="pc"><div class="pk">LOGIN BONUS</div><div class="pt">🎁 ログインボーナス</div>
  <div class="lb-row" id="lbRow"></div><div class="lb-get" id="lbGet"></div><div class="lb-sub" id="lbSub"></div><button class="btn big" id="lbOk">受け取る<span class="pl">▶</span></button></div></div>
@@ -3497,6 +3538,10 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.4',t:'👻 ゴーストバトル',i:[
+  '👻 曲選択の「ライバル」から、ランキングの人や自分の自己ベストを選んでバトル！',
+  '📊 プレイ中はライバルとの点差がリアルタイムで表示。自分より上の人に勝つと 🪙+100'
+ ]},
  {d:'12.4',t:'タップ音を大きく',i:[
   '🔊 ノーツをタップした時の音を大きく（設定の「効果音」の音量でも調整できるよ）'
  ]},
