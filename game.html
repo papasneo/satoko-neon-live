@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.04-1257';</script>
+<head><script>window.SNL_BUILD='2026.12.04-1735';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2490,12 +2490,20 @@ window.showMulPop=()=>{const I=coinMulInfo(),N={out:'👗 衣装',light:'🔦 �
  let DP=null;
  const cs=document.createElement('style');cs.textContent=`#instBtn{position:absolute!important;z-index:6;left:12px!important;top:calc(62px + env(safe-area-inset-top))!important;margin:0!important;width:auto!important;border:2px solid #7ff6ff;border-radius:999px;background:linear-gradient(180deg,rgba(0,229,255,.35),rgba(0,90,160,.45));color:#fff;font:inherit;font-weight:900;font-size:11.5px;padding:4px 10px;box-shadow:0 0 12px rgba(0,229,255,.6);animation:instP 2s ease-in-out infinite}
  #instBtn.hidden{display:none}@keyframes instP{50%{box-shadow:0 0 20px rgba(0,229,255,1)}}
- .inst-st{text-align:left;display:flex;flex-direction:column;gap:6px;margin:8px 0 10px}.inst-st div{background:rgba(255,255,255,.07);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:800;line-height:1.5}.inst-st b{color:#7ff6ff}`;document.head.appendChild(cs);
+ .inst-st{text-align:left;display:flex;flex-direction:column;gap:6px;margin:8px 0 10px}.inst-st div{background:rgba(255,255,255,.07);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:800;line-height:1.5}.inst-st b{color:#7ff6ff}.inst-st small{display:block;font-size:11px;color:#bfaee6}
+ .ig{margin-top:6px;background:#1c1c1e;border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#fff}
+ .ig-r{display:flex;align-items:center;gap:8px;background:#2c2c2e;border-radius:8px;padding:6px 9px;position:relative}.ig-r i{font-style:normal;width:16px;text-align:center;opacity:.8}
+ .ig .hl{outline:2.5px solid #ff2b4f;outline-offset:-1px}.ig-r em{margin-left:auto;font-style:normal;color:#ff9ab8;font-size:11px}
+ .ig-top{display:flex;align-items:center;justify-content:space-between;padding:2px 4px}.ig-top span:first-child{opacity:.7}.ig-add{background:#0a84ff;border-radius:999px;padding:3px 10px;font-size:12px}
+ .ig-app{display:flex;align-items:center;gap:8px;background:#2c2c2e;border-radius:8px;padding:6px 9px}.ig-app img{width:30px;height:30px;border-radius:7px}
+ .ig-sw{margin-left:auto;width:34px;height:20px;border-radius:999px;background:#30d158;position:relative}.ig-sw::after{content:'';position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}`;document.head.appendChild(cs);
  const H=$('home');if(H)H.insertAdjacentHTML('beforeend','<button id="instBtn" class="hidden">📲 アプリにする</button>');
  const show=()=>{const b=$('instBtn');if(!b)return;b.classList.toggle('hidden',SA()||!(DP||IOS||INAPP||AND));};
+ const IMG1=`<div class="ig"><div class="ig-r"><i>☆</i>お気に入りに追加</div><div class="ig-r"><i>🔍</i>ページを検索</div><div class="ig-r hl"><i>⊞</i>ホーム画面に追加<em>👈 ここ！</em></div><div class="ig-r"><i>✎</i>マークアップ</div></div>`;
+ const IMG2=`<div class="ig"><div class="ig-top"><span>✕</span><b>ホーム画面に追加</b><span class="ig-add hl">追加</span></div><div class="ig-app"><img src="icon-192.png" alt=""><span>Satoko Fever</span></div><div class="ig-r hl">Webアプリとして開く<span class="ig-sw"></span></div></div>`;
  const guide=()=>{const P=document.createElement('div');P.className='spop';
   const steps=INAPP?['このアプリ内ブラウザではインストールできないよ','右上の「︙」や「…」メニューから <b>「ブラウザで開く」</b>（Safari / Chrome）を選んでね','開いたら、もう一度「📲 アプリにする」を押してね']
-   :IOS?['Safariの下（iPadは上）にある <b>共有ボタン</b>（□に↑のマーク）をタップ','メニューを下にスクロールして <b>「ホーム画面に追加」</b> をタップ','右上の <b>「追加」</b> を押したら完成！ ホーム画面のアイコンから遊べるよ']
+   :IOS?['Safariの <b>共有ボタン</b>（□に↑のマーク）をタップ<small>見当たらない時は「…」→「共有」</small>','メニューを下にスクロールして <b>「ホーム画面に追加」</b> をタップ'+IMG1,'<b>「Webアプリとして開く」をオン</b>のまま、右上の <b>「追加」</b> をタップ！'+IMG2,'ホーム画面のアイコンから遊べるよ 🎉']
    :['Chromeの右上の <b>「︙」メニュー</b> をタップ','<b>「アプリをインストール」</b> か <b>「ホーム画面に追加」</b> をタップ','<b>「インストール」</b> を押したら完成！'];
   P.innerHTML=`<div class="pc"><div class="pk">INSTALL</div><div class="pt">📲 アプリにする方法</div><div class="inst-st">${steps.map((t,i)=>`<div>${i+1}. ${t}</div>`).join('')}</div><div class="lb-sub" style="font-size:11.5px">アプリにすると全画面で遊べて、読み込みも速くなるよ</div><button class="btn">とじる</button></div>`;
   document.body.appendChild(P);P.querySelector('.btn').onclick=()=>P.remove();};
