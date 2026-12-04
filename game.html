@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.04-1752';</script>
+<head><script>window.SNL_BUILD='2026.12.04-2307';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2519,6 +2519,41 @@ window.showMulPop=()=>{const I=coinMulInfo(),N={out:'👗 衣装',light:'🔦 �
    <button class="btn big" id="iaGo">📲 追加する<span class="pl">▶</span></button><button class="nm-later" id="iaNo">あとで（ホームの左上からいつでも追加できるよ）</button></div>`;
   document.body.appendChild(P);P.querySelector('#iaGo').onclick=()=>{P.remove();go();};P.querySelector('#iaNo').onclick=()=>P.remove();};
  {const RS=$('result');let was=RS.classList.contains('hidden');new MutationObserver(()=>{const h=RS.classList.contains('hidden');if(!was&&h&&!store.instAsk)setTimeout(ask,700);was=h;}).observe(RS,{attributes:true,attributeFilter:['class']});}}
+// ---------- さとこ本人の言葉（ボイス・プロフィール） ----------
+{const V={
+ morning:['おはよー！今日も楽しくいこっ！'],
+ night:['おつかれさまー！よく頑張ったね、美味しいもの食べよ！'],
+ tap:['よし、まずはやってみよっか！','テンション上がる〜！','休みなく毎日が遊びです。笑','気になるラーメン屋さん、また見つけちゃった♡','これとこれを組み合わせたら…どうなるかな？','いつも応援してくれて本当にありがとう！','これからも一緒に毎日を遊び尽くそうね〜！','いつかオーロラを見に北欧に行きたいな♡','最近はAIと壁打ちするのにハマってます！','冷蔵庫の余り物でパパッと料理するの、得意なんです！笑'],
+ great:['えっ、すごーい！！天才じゃん！おめでとう〜！','やったー！！最高〜！','テンション上がる〜！'],
+ good:['おつかれさまー！よく頑張ったね、美味しいもの食べよ！','やったー！！最高〜！','よし、次もやってみよっか！'],
+ miss:['ドンマイドンマイ！次いってみよ！やってみたことがすごいんだから！','よし、まずはやってみよっか！']};
+ const rnd=a=>a[Math.floor(Math.random()*a.length)];window.SVOICE=V;
+ const cs=document.createElement('style');cs.textContent=`
+ .sv-b{position:absolute;z-index:40;max-width:min(78vw,300px);padding:8px 12px;border-radius:16px;background:#fff;color:#4a1060;font-weight:900;font-size:13.5px;line-height:1.45;box-shadow:0 4px 18px rgba(255,43,214,.55);pointer-events:none;animation:svIn .35s cubic-bezier(.2,1.6,.4,1) both}
+ .sv-b::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+ .sv-b.out{animation:svOut .3s ease-in forwards}@keyframes svIn{from{opacity:0;transform:translate(-50%,8px) scale(.7)}to{transform:translate(-50%,0)}}@keyframes svOut{to{opacity:0;transform:translate(-50%,-6px) scale(.9)}}
+ #svProf{position:absolute!important;z-index:6;right:12px!important;left:auto!important;bottom:auto!important;top:calc(62px + env(safe-area-inset-top))!important;border:2px solid #ff9ad8;border-radius:999px;background:linear-gradient(180deg,rgba(255,79,216,.4),rgba(120,0,90,.5));color:#fff;font:inherit;font-weight:900;font-size:11.5px;padding:4px 10px!important;margin:0!important;width:auto!important;box-shadow:0 0 12px rgba(255,79,216,.6)}
+ .pf-l{display:flex;flex-direction:column;gap:5px;max-height:58vh;overflow:auto;margin:8px 0;text-align:left}
+ .pf-l div{background:rgba(255,255,255,.07);border-radius:12px;padding:7px 10px}.pf-l b{display:block;font-size:11.5px;color:#ff9ad8}.pf-l span{font-size:13px;font-weight:800;line-height:1.5}
+ .rs-sv{position:absolute!important;right:4px;top:28px;left:auto!important;transform:none!important;max-width:150px;font-size:11.5px;padding:6px 9px;animation:svIn2 .35s .2s cubic-bezier(.2,1.6,.4,1) both}.rs-sv::after{left:auto;right:26px}
+ @keyframes svIn2{from{opacity:0;transform:scale(.6)}}`;document.head.appendChild(cs);
+ // ホーム：さとこをタップするとしゃべる
+ const H=$('home'),C=$('hmChara');let tb=null;
+ const say=(t,ms)=>{if(!C||H.classList.contains('hidden'))return;if(tb)tb.remove();const b=document.createElement('div');b.className='sv-b';b.textContent=t;
+  const r=C.getBoundingClientRect();b.style.position='fixed';b.style.left=(r.left+r.width/2)+'px';b.style.transform='translate(-50%,0)';document.body.appendChild(b);b.style.top=Math.max(8,r.top+r.height*0.12-b.offsetHeight)+'px';tb=b;
+  const me=b;setTimeout(()=>{me.classList.add('out');setTimeout(()=>me.remove(),320);},ms||3200);};
+ if(C){C.style.pointerEvents='auto';C.addEventListener('click',e=>{e.stopPropagation();say(rnd(V.tap));});}
+ // 起動時のあいさつ（朝はおはよう、夜はおつかれさま）
+ {const h=new Date().getHours(),t=h>=5&&h<11?rnd(V.morning):h>=18||h<5?rnd(V.night):null;if(t){let n=0;const tick=()=>{const busy=[...document.querySelectorAll('.spop')].some(p=>!p.classList.contains('hidden'));if(!busy&&!H.classList.contains('hidden'))say(t,4000);else if(n++<60)setTimeout(tick,1000);};setTimeout(tick,1800);}}
+ // プロフィール
+ const PF=[['好きな食べ物','ラーメン♡ 気になるお店があるとすぐ食べに行っちゃいます。'],['苦手な食べ物','特にないです！新しいお店を開拓するのも大好き。'],['好きな色','黒やピンクも好き！でも紫もミステリアスで素敵で、ついつい目がいっちゃう。'],['休みの日','休みなく毎日が遊びです。笑 楽しいことを追いかけてたら、毎日あっという間！'],['ハマってるゲーム','「Satoko Fever」！ 一度始めると止まらない面白さ。'],['特技','冷蔵庫の余り物でパパッと料理すること！ 実験感覚で作るのが好き。'],['性格をひとことで','「好奇心旺盛」 興味を持ったら、まずやってみる行動派！'],['マイブーム','AIエージェントと対談（壁打ち）すること！'],['好きな季節','夏！ 海に行ったり、アイスクリームを食べたりできるから。'],['行ってみたい場所','オーロラを見に北欧へ♡ 一生に一度は、光のカーテンを自分の目で見たい！'],['大事にしてること','「楽しむこと」と「スピード感」！ 面白そうと思ったらすぐ動いて、やりながら良くしていく。'],['攻略法の考え方','「これとこれを組み合わせたら？」と実験感覚で！ AIと壁打ちして突破口を見つけるのも好き。'],['推し会のみんなへ','いつも応援してくれて本当にありがとう！ みんなと一緒にワクワクできる時間が一番のエネルギー。これからも一緒に毎日を遊び尽くそうね〜！']];
+ const prof=()=>{const P=document.createElement('div');P.className='spop';P.innerHTML=`<div class="pc" style="border-color:#ff9ad8;box-shadow:0 0 30px rgba(255,79,216,.5)"><div class="pk">PROFILE</div><div class="pt">💌 さとこのひみつ</div><div class="lb-sub">さとこ本人に聞いてみたよ！</div>
+  <div class="pf-l">${PF.map(([q,a])=>`<div><b>${q}</b><span>${a}</span></div>`).join('')}</div><button class="btn">とじる</button></div>`;document.body.appendChild(P);P.querySelector('.btn').onclick=()=>P.remove();};
+ H.insertAdjacentHTML('beforeend','<button id="svProf">💌 さとこのひみつ</button>');$('svProf').onclick=e=>{e.stopPropagation();prof();};window.openProf=prof;
+ // リザルト：結果に合わせてひとこと
+ const RS=$('result');let was=RS.classList.contains('hidden');
+ new MutationObserver(()=>{const h=RS.classList.contains('hidden');if(was&&!h&&!RS.classList.contains('ikres')){const R=LASTRES;const card=RS.querySelector('.card');if(R&&card){card.querySelectorAll('.rs-sv').forEach(e=>e.remove());
+   const fc=R.cnt&&R.cnt[3]===0,t=!R.clr?rnd(V.miss):(fc||R.noteSc>=950000)?rnd(V.great):rnd(V.good);const b=document.createElement('div');b.className='sv-b rs-sv';b.textContent=t;card.appendChild(b);}}was=h;}).observe(RS,{attributes:true,attributeFilter:['class']});}
 // お知らせ：さいとうからのギフト
 {const NID='gift1';
  document.body.insertAdjacentHTML('beforeend',`<div class="spop hidden" id="gnPop"><div class="pc" style="border-color:#ffd24a;box-shadow:0 0 30px rgba(255,200,60,.6)"><div class="pk">NEWS</div><div class="pt">🎁 さいとうからのギフト！</div>
@@ -3538,6 +3573,11 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.4',t:'さとこ本人の言葉',i:[
+  '💬 ホームのさとこをタップすると、さとこ本人の言葉でしゃべるように！（朝と夜はあいさつも）',
+  '💌 ホームに「さとこのひみつ」（本人に聞いたプロフィール）を追加',
+  '🎤 リザルトでも、結果に合わせてさとこがひとこと'
+ ]},
  {d:'12.4',t:'👻 ゴーストバトル',i:[
   '👻 曲選択の「ライバル」から、ランキングの人や自分の自己ベストを選んでバトル！',
   '📊 プレイ中はライバルとの点差がリアルタイムで表示。自分より上の人に勝つと 🪙+100'
