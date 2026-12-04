@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.04-1735';</script>
+<head><script>window.SNL_BUILD='2026.12.04-1742';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3075,8 +3075,9 @@ const SES=[
  {id:'chime',nm:'メロディコンガ',r:'SSR',c:'#ffe600',p:(t,k,d)=>{const c=(G&&G.combo)||0,f=196*Math.pow(2,PENTA[c%PENTA.length]/12);sOsc(t,'sine',f*1.5,f,0.13,0.2,d);sNz(t,'bandpass',f*4,2,0.02,0.04,d);}}];
 SES.forEach(n=>n.kind='se');
 window.SEPF=null;
-const applySe=()=>{const s=SES.find(x=>x.id===store.eq.se)||SES[0];window.SEPF=s.p?(k=>{if(!AC||!bus)return;try{s.p(AC.currentTime,k);}catch(e){}}):null;};
-const playSe=it=>{try{initAudio();if(AC.state!=='running')AC.resume();const t=AC.currentTime+0.02;(it.p||((t,k,d)=>sOsc(t,'sine',2093,0,0.06,0.06,d)))(t,0,SEO_());}catch(e){}};
+const applySe=()=>{const s=SES.find(x=>x.id===store.eq.se)||SES[0];window.SEPF=s.p?(k=>{if(!AC||!bus)return;try{s.p(AC.currentTime,k,TAPG());}catch(e){}}):null;};
+const TAPG=()=>{let g=window.__tapg;if(!g||g.context!==AC){g=AC.createGain();g.gain.value=1.8;g.connect(bus);window.__tapg=g;}return g;};
+const playSe=it=>{try{initAudio();if(AC.state!=='running')AC.resume();const t=AC.currentTime+0.02;(it.p||((t,k,d)=>sOsc(t,'sine',2093,0,0.06,0.06,d)))(t,0,(()=>{let g=window.__tapp;if(!g||g.context!==AC){g=AC.createGain();g.gain.value=1.8*0.8;g.connect(SEO_());window.__tapp=g;}return g;})());}catch(e){}};
 applyNote();applySe();
 {const _ae=applyEq;applyEq=function(){_ae.apply(this,arguments);applyNote();applySe();};}
 window.__GACHA_LISTS={NOTES,SES};window.__playSe=it=>playSe(it);
@@ -3496,6 +3497,9 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
 
 // ---------- 更新履歴＋STORY/LIVEボタンを左右に並べる ----------
 {const CLOG=[
+ {d:'12.4',t:'タップ音を大きく',i:[
+  '🔊 ノーツをタップした時の音を大きく（設定の「効果音」の音量でも調整できるよ）'
+ ]},
  {d:'12.4',t:'新曲「既読のまま午前0時」',i:[
   '🎵 新曲「既読のまま午前0時」追加（主人公は私！クリアで解放／ショップで購入OK）',
   '🃏 新カード「KD-001 既読のまま午前0時」（この曲でBランク以上）',
