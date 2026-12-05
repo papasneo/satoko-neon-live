@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.05-2319';</script>
+<head><script>window.SNL_BUILD='2026.12.05-2324';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3646,7 +3646,7 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
   '🎤 一部の曲で歌詞の表示が遅れていたのを修正',
   '↻ ポーズ画面に「最初からやり直す」ボタンを追加',
   '🔧 ボタンに縦線が入る表示を全画面で修正',
-  '🎯 音ズレ調整に「音ズレテストPRO」を追加（いつものライブ画面で1曲プレイしてズレを測定）'
+  '🎯 音ズレ調整に「音ズレテストPRO」を追加（専用曲をライブ画面でプレイしてズレを測定。目を閉じて音だけで測るモードも）'
  ]},
  {d:'12.5',t:'新曲「ランタン・ドリーム」',i:[
   '🏮 新曲「ランタン・ドリーム」追加（ラーメン大好きさとこさんクリアで解放／ショップで購入OK）',
@@ -5125,34 +5125,58 @@ const C=$('calib'),IN=C.querySelector('.inner');
 IN.querySelector('.kicker').insertAdjacentHTML('afterend','<div class="ozTabs"><button id="ozT1" class="on">ベーシック</button><button id="ozT2">PRO</button></div>');
 $('cClose').insertAdjacentHTML('beforebegin',`<div id="ozPro">
  <div class="oz-h">音ズレテストPRO</div>
- <div class="oz-l">いつものライブ画面で<b>1曲ふつうにプレイ</b>して、あなたのタップが音に対して何ms早い／遅いかを測ります。曲の前半・中盤・後半でズレが変わるかもわかるよ。<br><small>※スコア・コイン・ランキングには反映されません</small></div>
- <label>曲</label><select id="ozSong"></select>
- <label>むずかしさ</label><div class="oz-d" id="ozDiff"><button data-d="0">EASY</button><button data-d="1" class="on">NORMAL</button><button data-d="2">HARD</button></div>
+ <div class="oz-l">いつものライブ画面で、<b>音ズレテスト専用の曲</b>（120BPM・40秒）をプレイ。ドンッ・カッの音とノーツがぴったり重なってるから、タップのズレがはっきり測れます。<br><small>※スコア・コイン・ランキングには反映されません</small></div>
+ <label>やり方</label><div class="oz-d" id="ozMode"><button data-m="0" class="on">👀 見ながら</button><button data-m="1">🙈 目を閉じて</button></div>
+ <div class="oz-l" id="ozMl" style="margin-top:8px;font-size:12px"></div>
  <button class="btn big oz-go" id="ozGo">▶ PROテスト開始</button>
  <div class="oz-his" id="ozHis"></div>
 </div>`);
 document.body.insertAdjacentHTML('beforeend','<div id="ozHud"><div class="a">音ズレテストPRO</div><div class="b" id="ozHb">—</div><div class="c" id="ozHc"></div></div><div id="ozRes" class="hidden"><div class="in" id="ozIn"></div></div>');
-let pd=1;
+let pm=0,PS=null;
 const fm=v=>(v>0?'+':'')+v+'ms';
-function hist(){const h=store.ozp||{},ks=Object.keys(h);if(!ks.length){$('ozHis').innerHTML='';return;}
-  $('ozHis').innerHTML='<b style="color:#7ff6ff">これまでの結果</b><br>'+ks.map(k=>{const s=SONGS.find(x=>x.id===k);return s?`${s.title}：平均 ${fm(h[k].a)}（${h[k].n}打）`:''}).filter(x=>x).join('<br>');}
-function fill(){const sel=$('ozSong');sel.innerHTML=SONGS.map((s,i)=>songOk(s)?`<option value="${i}">${s.title}</option>`:'').join('');sel.value=String(songOk(SONGS[songIdx])?songIdx:0);hist();}
+const MN={eye:'👀 見ながら',blind:'🙈 目を閉じて'};
+function hist(){const h=store.ozp||{},ks=Object.keys(h).filter(k=>MN[k]);if(!ks.length){$('ozHis').innerHTML='';return;}
+  $('ozHis').innerHTML='<b style="color:#7ff6ff">前回の結果</b><br>'+ks.map(k=>`${MN[k]}：平均 ${fm(h[k].a)}（ばらつき ±${h[k].sd||'?'}ms）`).join('<br>');}
+const ML=['ノーツを見ながら、音に合わせてタップ。<b>実際のプレイに近い感覚</b>で測れます。','ノーツは消えます。目を閉じて<b>「カッ」の音だけ</b>を聞いて、画面のどこでもタップ。<b>スマホの音の遅れをいちばん正確に</b>測れます。'];
+function fill(){$('ozMl').innerHTML=ML[pm];hist();}
 function tab(p){C.classList.toggle('pro',p);$('ozT1').classList.toggle('on',!p);$('ozT2').classList.toggle('on',p);if(p){try{window.__calStop&&window.__calStop();}catch(e){}fill();}}
 $('ozT1').onclick=()=>tab(false);$('ozT2').onclick=()=>tab(true);
-$('ozDiff').onclick=e=>{const b=e.target.closest('button');if(!b)return;pd=+b.dataset.d;[...$('ozDiff').children].forEach(x=>x.classList.toggle('on',x===b));};
+$('ozMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;pm=+b.dataset.m;[...$('ozMode').children].forEach(x=>x.classList.toggle('on',x===b));fill();};
+// 専用曲：120BPM。ノーツの瞬間に必ず「ドンッ＋カッ」が鳴る（WebAudioで直接生成＝圧縮による遅れゼロ）
+const OZB=0.5,OZN0=8,OZNN=72,OZPAT=[1,2,1,2,0,1,2,3,3,2,1,0,1,1,2,2];
+const OZS={id:'ozpro',title:'音ズレテスト',sub:'',col:'#00e5ff',bpm:120,style:'audio',audio:'synth',db:0,callEvery:99,rushI:[],seed:1,
+  sec:[['intro',2],['verse',18],['outro',2]],lyr:[],chartMs:[0,1,2].map(()=>Array.from({length:OZNN},(_,i)=>[(OZN0+i)*OZB*1000,OZPAT[i%OZPAT.length]]))};
+function synth(){const sr=AC.sampleRate,beats=22*4,len=Math.ceil((beats*OZB+1.5)*sr),buf=AC.createBuffer(1,len,sr),d=buf.getChannelData(0);
+  const add=(t,dur,f)=>{const s0=Math.round(t*sr),n=Math.round(dur*sr);for(let i=0;i<n&&s0+i<len;i++)d[s0+i]+=f(i/sr);};
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647*2-1;};
+  const kick=t=>{let ph=0;add(t,0.3,x=>{const f=45+90*Math.exp(-x*35);ph+=2*Math.PI*f/sr;return Math.sin(ph)*Math.exp(-x*14)*0.85;});};
+  const rim=(t,a)=>add(t,0.08,x=>(rnd()*0.55*Math.exp(-x*110)+Math.sin(2*Math.PI*1850*x)*0.6*Math.exp(-x*70))*a);
+  const snare=t=>add(t,0.2,x=>rnd()*0.32*Math.exp(-x*22));
+  const hat=t=>{let p=0;add(t,0.05,x=>{const v=rnd(),o=v-p;p=v;return o*0.12*Math.exp(-x*90);});};
+  const tick=(t,hi)=>add(t,0.06,x=>Math.sin(2*Math.PI*(hi?2600:2000)*x)*0.55*Math.exp(-x*60));
+  for(let b=0;b<beats;b++){const t=b*OZB;
+    if(b<OZN0){tick(t,b%4===0);continue;}
+    if(b<OZN0+OZNN){kick(t);rim(t,1);if(b%2===1)snare(t);hat(t+OZB/2);}
+    else if(b===OZN0+OZNN){kick(t);snare(t);}}
+  let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(d[i]));if(pk>0.95)for(let i=0;i<len;i++)d[i]*=0.95/pk;
+  return buf;}
+function restore(){if(!PS)return;const i=SONGS.indexOf(OZS);if(i>=0)SONGS.splice(i,1);songIdx=PS[0];diff=PS[1];store.song=PS[0];store.diff=PS[1];save();PS=null;}
+const _dn=drawNotes;drawNotes=function(){if(window.OZP&&window.OZP.blind)return;return _dn.apply(this,arguments);};
+const _hl=hitLane;hitLane=function(l,pid,x,y){const O=window.OZP;if(O&&O.blind&&G&&state==='play'){const t=songTime();let bl=l,bd=1e9;for(let k=0;k<NL;k++){const a=G.lanes[k];for(let i=G.heads[k];i<a.length;i++){const n=a[i];if(n.j)continue;const dd=Math.abs(n.t-t);if(dd<bd){bd=dd;bl=k;}break;}}l=bl;}return _hl.call(this,l,pid,x,y);};
 $('ozGo').onclick=()=>{try{initAudio();if(AC.state!=='running')AC.resume();}catch(e){}
-  window.STORYPLAY=null;window.IKU=null;songIdx=+$('ozSong').value;diff=pd;
-  window.OZP={d:[],t:[],miss:0,song:SONGS[songIdx].id,ofs:store.ofs};
-  C.classList.add('hidden');$('home')&&$('home').classList.add('hidden');renderSel();startOrLoad();};
+  window.STORYPLAY=null;window.IKU=null;if(!PS)PS=[songIdx,diff];
+  window.OZP={d:[],t:[],miss:0,mode:pm?'blind':'eye',blind:!!pm,ofs:store.ofs};
+  C.classList.add('hidden');$('home')&&$('home').classList.add('hidden');
+  if(!AUDIO.ozpro)AUDIO.ozpro=synth();if(SONGS.indexOf(OZS)<0)SONGS.push(OZS);songIdx=SONGS.indexOf(OZS);diff=1;startGame();};
 const _jg=judge;judge=function(n,k,d){_jg(n,k,d);const O=window.OZP;if(!O||!G||n.tail||state!=='play')return;
   const ms=Math.round(d*1000);O.d.push(ms);O.t.push(n.t);
   const a=Math.round(O.d.reduce((p,c)=>p+c,0)/O.d.length),H=$('ozHb');H.textContent=Math.abs(ms)<=15?'ジャスト':ms<0?`${-ms}ms 早い`:`${ms}ms 遅い`;
   H.style.color=Math.abs(ms)<=15?'#3dff8b':ms<0?'#7ff6ff':'#ff9ad8';$('ozHc').textContent='平均 '+fm(a)+'（'+O.d.length+'打）';};
 const _ms=missCore;missCore=function(n){_ms(n);if(window.OZP&&state==='play'&&n&&n.t!=null)window.OZP.miss++;};
-const _sg=startGame;startGame=function(){if(window.OZP){const O=window.OZP;O.d=[];O.t=[];O.miss=0;}_sg.apply(this,arguments);const on=!!window.OZP;$('ozHud').style.display=on?'block':'none';if(on){$('ozHb').textContent='—';$('ozHc').textContent='音に合わせてタップ！';}};
+const _sg=startGame;startGame=function(){if(window.OZP){const O=window.OZP;O.d=[];O.t=[];O.miss=0;}_sg.apply(this,arguments);const on=!!window.OZP;$('ozHud').style.display=on?'block':'none';if(on){if(PS){store.song=PS[0];store.diff=PS[1];save();}$('ozHb').textContent='—';$('ozHc').textContent=window.OZP.blind?'目を閉じて「カッ」に合わせてどこでもタップ':'音に合わせてタップ！';}};
 function show(){const O=window.OZP;window.OZP=null;$('ozHud').style.display='none';
   state='result';clearInterval(schedTimer);setFeverAudio(false);killMaster();$('pauseBtn').classList.add('hidden');$('pause').classList.add('hidden');
-  const S=SONGS.find(x=>x.id===O.song),D=O.d,n=D.length,I=$('ozIn');
+  const D=O.d,n=D.length,I=$('ozIn');
   if(n<12){I.innerHTML=`<div class="big">—</div><div class="sub">タップ数が少なすぎて測れへんかった（${n}打）</div><div class="row"><button class="btn" id="ozAg">もう一回</button><button class="btn cyan" id="ozBk">戻る</button></div>`;}
   else{const so=[...D].sort((a,b)=>a-b),cut=Math.floor(n*0.08),m=so.slice(cut,n-cut),avg=m.reduce((a,b)=>a+b,0)/m.length,med=so[Math.floor(n/2)];
     const sd=Math.sqrt(m.reduce((a,b)=>a+(b-avg)*(b-avg),0)/m.length);
@@ -5163,10 +5187,10 @@ function show(){const O=window.OZP;window.OZP=null;$('ozHud').style.display='non
     let msg='';
     if(Math.abs(a)<=10)msg='✨ ほぼジャスト！今の補正のままでバッチリです。';
     else msg=`あなたのタップは平均 <b>${Math.abs(a)}ms ${a>0?'遅め':'早め'}</b>。補正を <b>${fm(rec)}</b> にすると、ノーツの来るタイミングがあなたの感覚にピッタリ合います。`;
-    if(drift>=30)msg+=`<br>⚠ 曲の途中でズレ方が ${drift}ms 変わってます。この曲の譜面側がズレてる可能性があるので、さいとうに「${S?S.title:''}」で出たって教えてな。`;
+    if(drift>=30)msg+=`<br>前半と後半でズレ方が ${drift}ms 変わってます。慣れてくるとズレが変わるタイプかも。もう一回やると安定するよ。`;
     else if(sd>=45)msg+='<br>ばらつきが大きめ（±'+Math.round(sd)+'ms）。もう一回やると精度が上がるよ。';
-    store.ozp=store.ozp||{};store.ozp[O.song]={a,n,at:Date.now()};save();
-    I.innerHTML=`<div class="kicker">音ズレテストPRO 結果</div><div style="font-size:13px;color:#cbb8ff;margin:4px 0 10px">♪ ${S?S.title:''} ／ ${n}打 ／ ミス ${O.miss}</div>
+    store.ozp=store.ozp||{};store.ozp[O.mode]={a,n,sd:Math.round(sd),at:Date.now()};save();
+    I.innerHTML=`<div class="kicker">音ズレテストPRO 結果</div><div style="font-size:13px;color:#cbb8ff;margin:4px 0 10px">${MN[O.mode]} ／ ${n}打 ／ ミス ${O.miss}</div>
      <div class="big" style="color:${Math.abs(a)<=10?'#3dff8b':a<0?'#7ff6ff':'#ff9ad8'}">${fm(a)}</div><div class="sub">平均のズレ（＋＝遅い／−＝早い）・中央値 ${fm(med)}・ばらつき ±${Math.round(sd)}ms</div>
      <div class="hist">${bins.map((v,i)=>`<i style="left:${i*3.225}%;height:${Math.round(v/mx*100)}%"></i>`).join('')}<em></em></div><div class="ax"><span>← 150ms 早い</span><span>ジャスト</span><span>150ms 遅い →</span></div>
      <div class="seg">${['前半','中盤','後半'].map((l,i)=>`<div>${l}<b>${seg[i]==null?'—':fm(seg[i])}</b></div>`).join('')}</div>
@@ -5178,7 +5202,7 @@ function show(){const O=window.OZP;window.OZP=null;$('ozHud').style.display='non
   $('ozAg').onclick=()=>{$('ozRes').classList.add('hidden');toTitle();$('ozGo').click();};
   $('ozBk').onclick=()=>{$('ozRes').classList.add('hidden');toTitle();C.classList.remove('hidden');tab(true);};}
 const _fz=finish;finish=function(){if(window.OZP&&state==='play'){show();return;}return _fz.apply(this,arguments);};
-const _tt=toTitle;toTitle=function(){const O=window.OZP;if(O&&(state==='play'||state==='pause')&&O.d.length>=12){show();return;}window.OZP=null;$('ozHud').style.display='none';return _tt.apply(this,arguments);};
+const _tt=toTitle;toTitle=function(){const O=window.OZP;if(O&&(state==='play'||state==='pause')&&O.d.length>=12){show();return;}window.OZP=null;$('ozHud').style.display='none';restore();return _tt.apply(this,arguments);};
 }
 }
 
