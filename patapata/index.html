@@ -916,6 +916,8 @@ function drawHUD(){
   const tw=ctx.measureText(ct).width;drawCoin(W-58-tw-16,30,0,0);
   if(mode==='weekly'){ctx.font='bold 11px '+FONT;otext('今週のコース',W-58,46,'#ffffff',INK,4);}
   for(let i=0;i<RAMEN_NEED;i++){ctx.save();ctx.globalAlpha=(G.fever>0||i<G.ramen)?1:0.3;ctx.translate(W-30-(RAMEN_NEED-1-i)*30,106);ctx.scale(0.42,0.42);drawRamen(0,0,i<G.ramen?G.t:0);ctx.restore();}
+  for(let i=0;i<3;i++){ctx.save();ctx.globalAlpha=i<G.drunk?1:0.3;ctx.translate(W-30-(2-i)*30,138);ctx.scale(0.5,0.5);drawBeer(0,0,i<G.drunk?G.t:0);ctx.restore();} // ビール何杯目か
+  if(G.drunk>0){ctx.font='bold 11px '+FONT;ctx.textAlign='right';ctx.textBaseline='top';otext(G.drunk+'杯目',W-14,154,'#fff',INK,3.5);}
   let x=18;const y=92;
   if(G.barrier)x=pill(x,y,'バリア',1,'#b48cf0');
   if(G.fever>0)x=pill(x,y,'フィーバー',G.fever/FEVER_T,'#ff6fd0');
