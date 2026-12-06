@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.06-1225';</script>
+<head><script>window.SNL_BUILD='2026.12.06-1659';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3695,6 +3695,7 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
   '↻ ポーズ画面に「最初からやり直す」ボタンを追加',
   '🔧 ボタンに縦線が入る表示を全画面で修正',
   '💡 曲が始まる前のロード画面に、便利なTIPSを表示',
+  '📤 設定画面に「このゲームをシェア」ボタンを追加（LINE・X・URLコピー）',
   '🎉 ギフト交換で5%の確率で「大当たり」！ギフトが2つ出てくるように',
   '🔈 ライブ開始時に音が止まったまま0:00で固まることがある不具合に対策（自動で復帰／タップで再開）',
   '🎯 音ズレテストPRO：設定画面から始めた時に画面が切り替わらない不具合を修正',
@@ -5274,6 +5275,20 @@ const _tt=toTitle;toTitle=function(){const O=window.OZP;if(O&&(state==='play'||s
  // アプリに戻ってきた時・画面をタップした時にも念のため再開
  document.addEventListener('pointerdown',()=>{if(state==='play'&&AC&&AC.state!=='running'){try{AC.resume();}catch(e){}}},true);
 }
+
+/* ---------- 設定画面：このゲームをシェア ---------- */
+{const URL0='https://papasneo.github.io/satoko-neon-live/',TX='さとこを推しまくるリズムゲーム「Satoko Fever」🎤✨ 無料でブラウザですぐ遊べるよ！';
+ $('stClose').insertAdjacentHTML('beforebegin',`<div class="st-box" id="stShare"><div class="st-h">このゲームをシェア</div>
+  <div style="font-size:12px;color:#d9c9ff;margin-bottom:8px">友だちにも「Satoko Fever」を教えてあげてね！</div>
+  <button class="btn" id="shGame" style="width:100%">📤 シェアする</button>
+  <div style="display:flex;gap:6px;margin-top:8px;width:100%">
+   <a class="sg-b" style="background:#06c755" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(TX+'\n'+URL0)}">LINE</a>
+   <a class="sg-b" style="background:#000" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(TX)}&url=${encodeURIComponent(URL0)}">X</a>
+   <button class="sg-b" id="shCopy" style="background:rgba(255,255,255,.15)">🔗 URLコピー</button></div></div>`);
+ const st=document.createElement('style');st.textContent='.sg-b{flex:1 1 0;min-width:0;white-space:nowrap;padding:0 6px;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;border:0;color:#fff;font:inherit;font-weight:900;font-size:14px;text-decoration:none;cursor:pointer}';document.head.appendChild(st);
+ const copy=()=>{(navigator.clipboard?navigator.clipboard.writeText(TX+'\n'+URL0):Promise.reject()).then(()=>toast('🔗 URLをコピーしたよ')).catch(()=>prompt('このURLをコピーしてね',URL0));};
+ $('shCopy').onclick=copy;
+ $('shGame').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Satoko Fever',text:TX,url:URL0});}catch(e){}}else copy();};}
 }
 
 </script>
