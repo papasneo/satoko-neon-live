@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.06-1023';</script>
+<head><script>window.SNL_BUILD='2026.12.06-1039';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -3684,6 +3684,7 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
   '↻ ポーズ画面に「最初からやり直す」ボタンを追加',
   '🔧 ボタンに縦線が入る表示を全画面で修正',
   '💡 曲が始まる前のロード画面に、便利なTIPSを表示',
+  '🔈 ライブ開始時に音が止まったまま0:00で固まることがある不具合に対策（自動で復帰／タップで再開）',
   '🎯 音ズレテストPRO：設定画面から始めた時に画面が切り替わらない不具合を修正',
   '🎁 ログインボーナスを受け取る前にアプリ更新すると消えてしまう不具合を修正（受け取るボタンを押した時に付与）',
   '🎯 音ズレ調整に「音ズレテストPRO」を追加（専用曲をライブ画面でプレイしてズレを測定。目を閉じて音だけで測るモードも）'
@@ -5248,6 +5249,18 @@ function show(){const O=window.OZP;window.OZP=null;$('ozHud').style.display='non
 {const st=document.createElement('style');st.textContent='body.playing .sv-b{display:none!important}';document.head.appendChild(st);setInterval(()=>document.body.classList.toggle('playing',state==='play'||state==='pause'),500);}
 const _fz=finish;finish=function(){if(window.OZP&&state==='play'){show();return;}return _fz.apply(this,arguments);};
 const _tt=toTitle;toTitle=function(){const O=window.OZP;if(O&&(state==='play'||state==='pause')&&O.d.length>=12){show();return;}window.OZP=null;$('ozHud').style.display='none';restore();return _tt.apply(this,arguments);};
+}
+
+/* ---------- 音が止まってライブが進まない時の復帰（AudioContextが止まったまま＝0:00で固まる対策） ---------- */
+{document.body.insertAdjacentHTML('beforeend','<div id="acFix" class="hidden" style="position:fixed;inset:0;z-index:60;background:rgba(5,0,15,.72);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#fff;font-weight:900;text-align:center"><div style="font-size:48px">🔈</div><div style="font-size:22px">タップしてライブを再開</div><div style="font-size:12px;color:#cbb8ff">音が止まっていたので一時停止しました</div></div>');
+ const st=document.createElement('style');st.textContent='#acFix.hidden{display:none!important}';document.head.appendChild(st);
+ let bad=0;const F=$('acFix');
+ const fix=e=>{e&&e.preventDefault();try{initAudio();AC.resume().then(()=>{bad=0;F.classList.add('hidden');}).catch(()=>{});}catch(err){}};
+ F.addEventListener('pointerdown',fix);
+ setInterval(()=>{if(state==='play'&&AC&&AC.state!=='running'){bad++;try{AC.resume().catch(()=>{});}catch(e){}if(bad>=3)F.classList.remove('hidden');}
+   else{bad=0;if(!F.classList.contains('hidden'))F.classList.add('hidden');}},400);
+ // アプリに戻ってきた時・画面をタップした時にも念のため再開
+ document.addEventListener('pointerdown',()=>{if(state==='play'&&AC&&AC.state!=='running'){try{AC.resume();}catch(e){}}},true);
 }
 }
 
