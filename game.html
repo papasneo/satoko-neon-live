@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.06-1002';</script>
+<head><script>window.SNL_BUILD='2026.12.06-1019';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2633,7 +2633,7 @@ window.showMulPop=()=>{const I=coinMulInfo(),N={out:'👗 衣装',light:'🔦 �
  const done=()=>{store.news=store.news||{};store.news[NID]=1;save();$('gnPop').classList.add('hidden');};
  $('gnOk').onclick=done;$('gnGift').onclick=()=>{done();window.openGiftOv();};
  if(!(store.news||{})[NID]){const t0=Date.now();const tick=()=>{const home=$('home');
-   const busy=[...document.querySelectorAll('.spop')].some(p=>p.id!=='gnPop'&&!p.classList.contains('hidden'))||document.querySelector('.gf-pop')||(!store.name&&!window.__nmDone);
+   const busy=[...document.querySelectorAll('.spop')].some(p=>p.id!=='gnPop'&&!p.classList.contains('hidden'))||document.querySelector('.gf-pop')||(!store.name&&!window.__nmDone)||['calib','settings','ozRes','mpOv','giftOv'].some(i=>{const e=document.getElementById(i);return e&&!e.classList.contains('hidden');})||state!=='title';
    if(home&&!home.classList.contains('hidden')&&!busy&&!document.getElementById('boot')){$('gnPop').classList.remove('hidden');}
    else if(Date.now()-t0<300000)setTimeout(tick,700);};setTimeout(tick,2600);}}
 // 入荷のお知らせ（在庫数・総数が前回より増えたら）
@@ -3684,6 +3684,7 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
   '↻ ポーズ画面に「最初からやり直す」ボタンを追加',
   '🔧 ボタンに縦線が入る表示を全画面で修正',
   '💡 曲が始まる前のロード画面に、便利なTIPSを表示',
+  '🎯 音ズレテストPRO：設定画面から始めた時に画面が切り替わらない不具合を修正',
   '🎁 ログインボーナスを受け取る前にアプリ更新すると消えてしまう不具合を修正（受け取るボタンを押した時に付与）',
   '🎯 音ズレ調整に「音ズレテストPRO」を追加（専用曲をライブ画面でプレイしてズレを測定。目を閉じて音だけで測るモードも）'
  ]},
@@ -5206,14 +5207,16 @@ const _hl=hitLane;hitLane=function(l,pid,x,y){const O=window.OZP;if(O&&O.blind&&
 $('ozGo').onclick=()=>{try{initAudio();if(AC.state!=='running')AC.resume();}catch(e){}
   window.STORYPLAY=null;window.IKU=null;if(!PS)PS=[songIdx,diff];
   window.OZP={d:[],t:[],miss:0,mode:pm?'blind':'eye',blind:!!pm,ofs:store.ofs};
-  C.classList.add('hidden');$('home')&&$('home').classList.add('hidden');
+  // 設定画面から開いた時も、上に重なっている画面を全部閉じてライブ画面へ
+  ['calib','settings','home','shopOv','cards','rankOv','dailyOv','mpOv'].forEach(i=>{const e=$(i);e&&e.classList.add('hidden');});
+  document.querySelectorAll('.spop,.sv-b').forEach(e=>e.id?e.classList.add('hidden'):e.remove());
   if(!AUDIO.ozpro)AUDIO.ozpro=synth();if(SONGS.indexOf(OZS)<0)SONGS.push(OZS);songIdx=SONGS.indexOf(OZS);diff=1;startGame();};
 const _jg=judge;judge=function(n,k,d){_jg(n,k,d);const O=window.OZP;if(!O||!G||n.tail||state!=='play')return;
   const ms=Math.round(d*1000);O.d.push(ms);O.t.push(n.t);
   const a=Math.round(O.d.reduce((p,c)=>p+c,0)/O.d.length),H=$('ozHb');H.textContent=Math.abs(ms)<=15?'ジャスト':ms<0?`${-ms}ms 早い`:`${ms}ms 遅い`;
   H.style.color=Math.abs(ms)<=15?'#3dff8b':ms<0?'#7ff6ff':'#ff9ad8';$('ozHc').textContent='平均 '+fm(a)+'（'+O.d.length+'打）';};
 const _ms=missCore;missCore=function(n){_ms(n);if(window.OZP&&state==='play'&&n&&n.t!=null)window.OZP.miss++;};
-const _sg=startGame;startGame=function(){if(window.OZP){const O=window.OZP;O.d=[];O.t=[];O.miss=0;}_sg.apply(this,arguments);const on=!!window.OZP;$('ozHud').style.display=on?'block':'none';if(on){if(PS){store.song=PS[0];store.diff=PS[1];save();}$('ozHb').textContent='—';$('ozHc').textContent=window.OZP.blind?'目を閉じて「カッ」に合わせてどこでもタップ':'音に合わせてタップ！';}};
+const _sg=startGame;startGame=function(){document.querySelectorAll('.sv-b').forEach(e=>e.remove());if(window.OZP){const O=window.OZP;O.d=[];O.t=[];O.miss=0;}_sg.apply(this,arguments);const on=!!window.OZP;$('ozHud').style.display=on?'block':'none';if(on){if(PS){store.song=PS[0];store.diff=PS[1];save();}$('ozHb').textContent='—';$('ozHc').textContent=window.OZP.blind?'目を閉じて「カッ」に合わせてどこでもタップ':'音に合わせてタップ！';}};
 function show(){const O=window.OZP;window.OZP=null;$('ozHud').style.display='none';
   state='result';clearInterval(schedTimer);setFeverAudio(false);killMaster();$('pauseBtn').classList.add('hidden');$('pause').classList.add('hidden');
   const D=O.d,n=D.length,I=$('ozIn');
@@ -5241,6 +5244,8 @@ function show(){const O=window.OZP;window.OZP=null;$('ozHud').style.display='non
   $('ozRes').classList.remove('hidden');
   $('ozAg').onclick=()=>{$('ozRes').classList.add('hidden');toTitle();$('ozGo').click();};
   $('ozBk').onclick=()=>{$('ozRes').classList.add('hidden');toTitle();C.classList.remove('hidden');tab(true);};}
+// ライブ中はさとこの吹き出しを出さない
+{const st=document.createElement('style');st.textContent='body.playing .sv-b{display:none!important}';document.head.appendChild(st);setInterval(()=>document.body.classList.toggle('playing',state==='play'||state==='pause'),500);}
 const _fz=finish;finish=function(){if(window.OZP&&state==='play'){show();return;}return _fz.apply(this,arguments);};
 const _tt=toTitle;toTitle=function(){const O=window.OZP;if(O&&(state==='play'||state==='pause')&&O.d.length>=12){show();return;}window.OZP=null;$('ozHud').style.display='none';restore();return _tt.apply(this,arguments);};
 }
