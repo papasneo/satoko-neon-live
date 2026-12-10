@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>window.SNL_BUILD='2026.12.06-1659';</script>
+<head><script>window.SNL_BUILD='2026.12.10-1657';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0018">
@@ -2898,22 +2898,40 @@ const mpLk=()=>{const l=$('hmMusicLk');if(l)l.style.display=store.mp?'none':'';}
 .sx-ta{width:100%;height:70px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font:11px/1.4 monospace;padding:8px;resize:none;user-select:text;-webkit-user-select:text;margin:6px 0}
 .sx-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .sx-note{font-size:11px;color:#c9b8f0;font-weight:700;line-height:1.5}`;document.head.appendChild(c10);}
-$('stClose').insertAdjacentHTML('beforebegin',`<div class="st-box" id="stSave"><div class="st-h">セーブデータの引っ越し</div>
- <div class="sx-note">アプリ版へ移るときや機種変更のときに使います。「コピー」で出てきた文字を、移動先の同じ場所に貼り付けて「読み込む」を押してね。</div>
- <textarea class="sx-ta" id="sxTa" placeholder="ここに引っ越しコードが出ます／貼り付けます"></textarea>
- <div class="sx-row"><button class="btn sm cyan" id="sxOut">コピー</button><button class="btn sm" id="sxIn">読み込む</button></div></div>`);
-const sxEnc=()=>{try{return 'SNL1:'+btoa(unescape(encodeURIComponent(JSON.stringify(store))));}catch(e){return '';}};
-$('sxOut').onclick=async()=>{const t=sxEnc(),ta=$('sxTa');ta.value=t;ta.focus();ta.select();
-  let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){try{ok=document.execCommand('copy');}catch(e2){}}
-  toast(ok?'📋 コピーしたよ！移動先で貼り付けてね':'コードを長押しして全部コピーしてね');};
-$('sxIn').onclick=()=>{const v=$('sxTa').value.trim();
-  if(!v.startsWith('SNL1:')){toast('引っ越しコードを貼り付けてね');return;}
-  let d;try{d=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));}catch(e){toast('コードが読み込めませんでした');return;}
+$('stClose').insertAdjacentHTML('beforebegin',`<div class="st-box" id="stSave"><div class="st-h">📱 機種変更・データ引き継ぎ</div>
+ <div class="sx-note">スマホを変える時は、<b>今のスマホ</b>でコードを出して、<b>新しいスマホ</b>で貼り付けてね。コイン・カード・衣装・ベストスコア・ストーリー・ランキングの記録が全部引き継がれます。</div>
+ <div class="sx-step"><b>① 今のスマホで</b></div>
+ <div class="sx-row"><button class="btn sm cyan" id="sxOut">引き継ぎコードを出す</button><button class="btn sm cyan" id="sxSend">自分に送る</button></div>
+ <div class="sx-step"><b>② 新しいスマホで</b>（コードを下の枠に貼り付け）</div>
+ <textarea class="sx-ta" id="sxTa" placeholder="ここに引き継ぎコードが出ます／貼り付けます"></textarea>
+ <div class="sx-row"><button class="btn sm" id="sxIn">このコードを読み込む</button></div>
+ <div class="sx-note" style="font-size:11px;opacity:.8">※コードは人に教えないでね（あなたのデータそのものです）</div></div>`);
+{const st=document.createElement('style');st.textContent='#stSave .sx-step{font-size:13px;color:#7ff6ff;margin:10px 0 4px;text-align:left}#stSave .sx-row .btn{flex:1}';document.head.appendChild(st);
+ const box=$('stSave'),first=$('settings').querySelector('.st-box');if(first&&first!==box&&first.nextSibling)first.parentNode.insertBefore(box,first.nextSibling);}
+const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);};
+const b64d=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;};
+// 圧縮して短いコードに（対応してない端末は従来形式）
+const sxEnc=async()=>{const js=JSON.stringify(store);
+  try{if(window.CompressionStream){const cs=new Blob([js]).stream().pipeThrough(new CompressionStream('deflate'));const u=new Uint8Array(await new Response(cs).arrayBuffer());return 'SNL2:'+b64e(u);}}catch(e){}
+  try{return 'SNL1:'+btoa(unescape(encodeURIComponent(js)));}catch(e){return '';}};
+const sxDec=async v=>{v=v.replace(/\s+/g,'');
+  if(v.startsWith('SNL2:')){const ds=new Blob([b64d(v.slice(5))]).stream().pipeThrough(new DecompressionStream('deflate'));return JSON.parse(await new Response(ds).text());}
+  if(v.startsWith('SNL1:'))return JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));
+  throw new Error('nocode');};
+const sxCopy=async t=>{let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){try{const ta=$('sxTa');ta.focus();ta.select();ok=document.execCommand('copy');}catch(e2){}}return ok;};
+$('sxOut').onclick=async()=>{const t=await sxEnc(),ta=$('sxTa');if(!t){toast('コードを作れませんでした');return;}ta.value=t;ta.focus();ta.select();
+  toast((await sxCopy(t))?'📋 コピーしたよ！新しいスマホで貼り付けてね':'コードを長押しして全部コピーしてね');};
+$('sxSend').onclick=async()=>{const t=await sxEnc();if(!t)return;$('sxTa').value=t;
+  const msg='【Satoko Fever 引き継ぎコード】\n新しいスマホで「せってい」→「機種変更・データ引き継ぎ」の枠に貼り付けてね\n\n'+t;
+  if(navigator.share){try{await navigator.share({text:msg});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  toast((await sxCopy(t))?'📋 コピーしたよ！LINEのKeepメモ等に貼っておいてね':'コードを長押しして全部コピーしてね');};
+$('sxIn').onclick=async()=>{let v=$('sxTa').value.trim();const m=v.match(/SNL[12]:[A-Za-z0-9+/=\s]+/);if(!m){toast('引き継ぎコード（SNL…で始まる文字）を貼り付けてね');return;}
+  let d;try{d=await sxDec(m[0]);}catch(e){toast('コードが読み込めませんでした。最後まで全部コピーできてるか確認してね');return;}
   if(!d||typeof d!=='object'||!d.best){toast('コードが読み込めませんでした');return;}
-  const b=$('sxIn');if(!b.dataset.cf){b.dataset.cf=1;b.textContent='上書きする？もう一度押す';toast('今のデータが上書きされます。よければもう一度押してね');setTimeout(()=>{delete b.dataset.cf;b.textContent='読み込む';},5000);return;}
+  const b=$('sxIn');if(!b.dataset.cf){b.dataset.cf=1;const nb=Object.keys(d.best||{}).length;
+    b.textContent='上書きする？もう一度押す';toast(`「${d.name||'名前なし'}」🪙${(d.coin||0).toLocaleString()} のデータです。今のデータは上書きされます`);setTimeout(()=>{delete b.dataset.cf;b.textContent='このコードを読み込む';},6000);return;}
   try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){toast('保存できませんでした');return;}
-  toast('読み込みました！再起動します');setTimeout(()=>location.reload(),800);};
-
+  toast('引き継ぎ完了！再起動します');setTimeout(()=>location.reload(),900);};
 
 // ---------- ロード画面（曲読み込み中） ----------
 {const c9=document.createElement('style');c9.textContent=`
@@ -3695,6 +3713,7 @@ PRICE.card.DY=700;PRICE.card.SE=600;PRICE.card.SEL=1000;
   '↻ ポーズ画面に「最初からやり直す」ボタンを追加',
   '🔧 ボタンに縦線が入る表示を全画面で修正',
   '💡 曲が始まる前のロード画面に、便利なTIPSを表示',
+  '📱 設定の「機種変更・データ引き継ぎ」を見やすく（コードを短く・自分に送るボタン付き）',
   '📤 設定画面に「このゲームをシェア」ボタンを追加（LINE・X・URLコピー）',
   '🎉 ギフト交換で5%の確率で「大当たり」！ギフトが2つ出てくるように',
   '🔈 ライブ開始時に音が止まったまま0:00で固まることがある不具合に対策（自動で復帰／タップで再開）',
@@ -4934,7 +4953,7 @@ if(!/github\.io$/.test(location.hostname)){
   $('homeCoin').insertAdjacentHTML('afterend','<button id="mgBar">📱 WEB版に引っ越しました（タップで案内）</button>');
   const mgShow=()=>{$('mgPop').classList.remove('hidden');};
   $('mgBar').onclick=e=>{e.stopPropagation();mgShow();};
-  $('mgCopy').onclick=async()=>{const t=sxEnc(),ta=$('mgTa');ta.value=t;ta.style.display='block';ta.focus();ta.select();
+  $('mgCopy').onclick=async()=>{const t=await sxEnc(),ta=$('mgTa');ta.value=t;ta.style.display='block';ta.focus();ta.select();
     let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){try{ok=document.execCommand('copy');}catch(e2){}}
     toast(ok?'📋 コピーしたよ！WEB版のせっていに貼り付けてね':'下のコードを長押しして全部コピーしてね');};
   $('mgOpen').onclick=()=>toast('WEB版を別タブで開きます');
